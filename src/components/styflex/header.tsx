@@ -10,6 +10,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ChevronDown, Menu } from 'lucide-react';
 import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
+import { LanguageSwitcher } from '../language-switcher';
+import { ThemeToggle } from '../theme-toggle';
 
 const navLinks = [
   { href: '#abos', label: 'Abos' },
@@ -48,26 +50,36 @@ export function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
         </nav>
-        <div className="md:hidden">
-          <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <nav className="flex flex-col space-y-4 mt-8">
-                 {navLinks.map((link) => (
-                  <Link key={link.href} href={link.href} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
-                    {link.label}
-                  </Link>
-                ))}
-                <h3 className="text-lg font-bold pt-4">Für Unternehmen</h3>
-                 <Link href="#" className="text-muted-foreground hover:text-primary font-medium transition">Anmelden</Link>
-                 <Link href="#" className="text-muted-foreground hover:text-primary font-medium transition">Startseite</Link>
-              </nav>
-            </SheetContent>
-          </Sheet>
+        <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-2">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
+          <div className="md:hidden">
+            <Sheet>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon">
+                  <Menu />
+                </Button>
+              </SheetTrigger>
+              <SheetContent>
+                <nav className="flex flex-col space-y-4 mt-8">
+                   {navLinks.map((link) => (
+                    <Link key={link.href} href={link.href} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
+                      {link.label}
+                    </Link>
+                  ))}
+                  <h3 className="text-lg font-bold pt-4">Für Unternehmen</h3>
+                   <Link href="#" className="text-muted-foreground hover:text-primary font-medium transition">Anmelden</Link>
+                   <Link href="#" className="text-muted-foreground hover:text-primary font-medium transition">Startseite</Link>
+                </nav>
+                <div className="mt-8 flex items-center gap-4">
+                  <LanguageSwitcher />
+                  <ThemeToggle />
+                </div>
+              </SheetContent>
+            </Sheet>
+          </div>
         </div>
       </div>
     </header>
