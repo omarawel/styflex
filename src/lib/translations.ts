@@ -5,12 +5,13 @@ export const translations = {
     navLinks: [
       { href: '#abos', label: 'Abos' },
       { href: '#vip', label: 'VIP' },
+      { href: '/vip-stylists', label: 'VIP Stylisten' },
       { href: '#salons', label: 'Salons' },
       { href: '#shop', label: 'Shop' },
     ],
     loggedInNavLinks: [
         { href: '/dashboard', label: 'Dashboard' },
-        { href: '/vip-stylists', label: 'VIP Stylisten' },
+        { href: '/bookings', label: 'Termine' },
     ],
     forBusinesses: 'Für Unternehmen',
     signInOrRegister: 'Anmelden oder registrieren',
@@ -334,12 +335,13 @@ export const translations = {
     navLinks: [
       { href: '#abos', label: 'Subscriptions' },
       { href: '#vip', label: 'VIP' },
+      { href: '/vip-stylists', label: 'VIP Stylists' },
       { href: '#salons', label: 'Salons' },
       { href: '#shop', label: 'Shop' },
     ],
     loggedInNavLinks: [
         { href: '/dashboard', label: 'Dashboard' },
-        { href: '/vip-stylists', label: 'VIP Stylists' },
+        { href: '/bookings', label: 'Bookings' },
     ],
     forBusinesses: 'For Businesses',
     signInOrRegister: 'Sign in or register',
