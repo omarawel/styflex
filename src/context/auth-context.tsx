@@ -15,13 +15,14 @@ import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 
 
 // Extend the User type to include a custom role property
-interface UserWithRole extends User {
+interface AuthUser extends User {
   role?: string;
   onboardingCompleted?: boolean;
+  [key: string]: any; // Allow for other properties from Firestore
 }
 
 interface AuthContextType {
-  user: UserWithRole | null;
+  user: AuthUser | null;
   loading: boolean;
   signUp: (email: string, pass: string, role: string) => Promise<any>;
   signIn: (email: string, pass: string) => Promise<any>;
@@ -35,7 +36,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const auth = getAuth(app);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const [user, setUser] = useState<UserWithRole | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchUserData = async (firebaseUser: User) => {
@@ -43,12 +44,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const userDoc = await getDoc(userDocRef);
     if (userDoc.exists()) {
         const userData = userDoc.data();
-        const userWithRole: UserWithRole = { 
+        const userWithData: AuthUser = { 
             ...firebaseUser, 
+            ...userData,
             role: userData.role || 'customer',
             onboardingCompleted: userData.onboardingCompleted || false,
         };
-        setUser(userWithRole);
+        setUser(userWithData);
     } else {
         // Fallback if doc doesn't exist for some reason
         setUser({ ...firebaseUser, role: 'customer', onboardingCompleted: false });
@@ -90,7 +92,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
     await setDoc(userDocRef, userData);
 
-    const userWithRole: UserWithRole = { ...firebaseUser, ...userData };
+    const userWithRole: AuthUser = { ...firebaseUser, ...userData };
     setUser(userWithRole);
 
     return userCredential;
