@@ -5,7 +5,7 @@ import { PlayCircle } from "lucide-react";
 
 export function HeroSection() {
   return (
-    <section id="hero" className="relative min-h-[600px] flex items-center justify-center text-center bg-card py-20">
+    <section id="hero" className="relative flex items-center justify-center text-center bg-card py-16 md:py-20">
       <div className="container mx-auto px-4">
         <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
           Die führende Software für Salons und Spas
@@ -24,14 +24,14 @@ export function HeroSection() {
             </Link>
           </Button>
         </div>
-        <div className="mt-12">
+        <div className="mt-12 w-full max-w-md mx-auto md:max-w-4xl">
           <Image 
             src="https://picsum.photos/1200/600"
             alt="Salon Booking Software"
             width={1200}
             height={600}
             data-ai-hint="salon software"
-            className="rounded-2xl shadow-lg mx-auto max-w-4xl" 
+            className="rounded-2xl shadow-lg w-full h-auto" 
           />
         </div>
       </div>
