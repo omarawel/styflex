@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -5,6 +6,7 @@ import { useLanguage } from "@/context/language-context";
 import { useCart } from "@/context/cart-context";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 export function ShopSection() {
   const { t } = useLanguage();
@@ -29,7 +31,9 @@ export function ShopSection() {
         <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
           {t('shopSubtitle')}
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+
+        {/* Desktop Grid */}
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-8">
           {products.map((product: {name: string, brand: string, price: string, description: string, imgSrc: string, hint: string}) => (
             <div key={product.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col">
               <Image 
@@ -50,6 +54,44 @@ export function ShopSection() {
             </div>
           ))}
         </div>
+
+        {/* Mobile Carousel */}
+        <div className="md:hidden">
+            <Carousel opts={{ loop: true }} className="w-full max-w-xs mx-auto">
+                <CarouselContent>
+                    {products.map((product: {name: string, brand: string, price: string, description: string, imgSrc: string, hint: string}) => (
+                        <CarouselItem key={product.name}>
+                            <div className="p-1">
+                                <div className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col h-full">
+                                    <Image 
+                                        src={product.imgSrc}
+                                        alt={product.name}
+                                        width={400}
+                                        height={300}
+                                        data-ai-hint={product.hint}
+                                        className="w-full h-56 object-cover" 
+                                    />
+                                    <div className="p-6 flex flex-col flex-grow">
+                                        <h3 className="text-xl font-bold text-foreground mb-2">{product.name}</h3>
+                                        <p className="text-sm text-muted-foreground mb-2">{product.brand}</p>
+                                        <p className="text-2xl font-bold text-primary mb-4">{product.price}</p>
+                                        <p className="text-muted-foreground mb-6 flex-grow">{product.description}</p>
+                                        <Button className="w-full text-lg mt-auto" onClick={() => handleAddToCart(product)}>{t('addToCart')}</Button>
+                                    </div>
+                                </div>
+                            </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <CarouselPrevious className="ml-10" />
+                <CarouselNext className="mr-10" />
+            </Carousel>
+        </div>
+        
+        <div className="text-center mt-12">
+            <Button variant="outline" size="lg">{t('seeMore')}</Button>
+        </div>
+
       </div>
     </section>
   );

@@ -20,6 +20,9 @@ export const translations = {
     // Language Switcher
     changeLanguage: 'Sprache ändern',
 
+    // General
+    seeMore: 'Mehr sehen',
+
     // Hero Section
     heroTitle: 'Die führende Software für Salons und Spas',
     heroSubtitle: 'Einfache, flexible und leistungsstarke Buchungssoftware für dein Unternehmen.',
@@ -305,7 +308,6 @@ export const translations = {
     email: 'E-Mail',
     phone: 'Telefon',
     address: 'Adresse',
-    followUs: 'Folge uns',
     sendMessage: 'Sende uns eine Nachricht',
     name: 'Name',
     message: 'Nachricht',
@@ -320,6 +322,7 @@ export const translations = {
     privacy: 'Datenschutz',
     terms: 'AGB',
     imprint: 'Impressum',
+    followUs: 'Folge uns',
 
   },
   en: {
@@ -341,6 +344,9 @@ export const translations = {
 
     // Language Switcher
     changeLanguage: 'Change language',
+    
+    // General
+    seeMore: 'See More',
 
     // Hero Section
     heroTitle: 'The Leading Software for Salons and Spas',
@@ -627,7 +633,6 @@ export const translations = {
     email: 'Email',
     phone: 'Phone',
     address: 'Address',
-    followUs: 'Follow us',
     sendMessage: 'Send us a message',
     name: 'Name',
     message: 'Message',
@@ -642,6 +647,7 @@ export const translations = {
     privacy: 'Privacy',
     terms: 'Terms',
     imprint: 'Imprint',
+    followUs: 'Follow us',
   },
 };
 
