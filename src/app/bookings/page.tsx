@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, MapPin, Scissors, Tag } from "lucide-react";
+import { Calendar, Clock, Tag } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -54,20 +54,26 @@ export default function BookingsPage() {
   if (loading || isLoadingBookings) {
      return (
         <div className="p-4 md:p-8">
-            <Skeleton className="h-8 w-48 mb-8" />
-            <div className="space-y-6">
-              {[...Array(3)].map((_, i) => (
-                <Card key={i}>
-                  <CardHeader>
-                    <Skeleton className="h-6 w-1/2" />
-                    <Skeleton className="h-4 w-1/3 mt-2" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-4 w-full" />
-                    <Skeleton className="h-4 w-3/4 mt-2" />
-                  </CardContent>
-                </Card>
-              ))}
+             <div className="max-w-3xl mx-auto">
+                <Skeleton className="h-8 w-48 mb-8" />
+                <div className="space-y-6">
+                  {[...Array(3)].map((_, i) => (
+                    <Card key={i}>
+                      <CardHeader>
+                        <Skeleton className="h-6 w-1/2" />
+                        <Skeleton className="h-4 w-1/3 mt-2" />
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <Skeleton className="h-5 w-3/4" />
+                        <Skeleton className="h-5 w-1/2" />
+                         <div className="flex justify-end gap-2 mt-4">
+                           <Skeleton className="h-10 w-24" />
+                           <Skeleton className="h-10 w-24" />
+                         </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
             </div>
         </div>
      )

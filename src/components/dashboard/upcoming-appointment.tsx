@@ -1,9 +1,10 @@
 
+
 'use client'
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, MapPin, Scissors } from "lucide-react";
+import { Calendar, Clock, Scissors } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useEffect, useState } from "react";
 import { collection, query, where, getDocs, orderBy, limit, Timestamp } from "firebase/firestore";

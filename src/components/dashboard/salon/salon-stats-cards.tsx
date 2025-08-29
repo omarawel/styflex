@@ -1,25 +1,85 @@
 
+
+'use client';
+
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Calendar, Users, DollarSign, Star } from "lucide-react";
-
-const stats = [
-  { title: "Today's Bookings", value: "8", icon: <Calendar className="w-6 h-6 text-primary" /> },
-  { title: "Total Revenue (Month)", value: "€4,250", icon: <DollarSign className="w-6 h-6 text-primary" /> },
-  { title: "New Clients (Month)", value: "23", icon: <Users className="w-6 h-6 text-primary" /> },
-  { title: "Average Rating", value: "4.9", icon: <Star className="w-6 h-6 text-primary" /> },
-];
+import { useAuth } from "@/context/auth-context";
+import { useEffect, useState } from "react";
+import { collection, query, where, getDocs, Timestamp, getCountFromServer } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { startOfDay, endOfDay } from "date-fns";
 
 export function SalonStatsCards() {
+  const { user } = useAuth();
+  const [stats, setStats] = useState({
+    todaysBookings: 0,
+    totalClients: 0,
+    avgRating: 'N/A', // Placeholder as there's no rating system yet
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      if (!user?.salonName) {
+        setLoading(false);
+        return;
+      }
+      
+      try {
+        // 1. Get today's bookings
+        const today = new Date();
+        const startOfToday = startOfDay(today);
+        const endOfToday = endOfDay(today);
+        const bookingsQuery = query(
+          collection(db, "bookings"),
+          where("salon", "==", user.salonName),
+          where("date", ">=", startOfToday),
+          where("date", "<=", endOfToday)
+        );
+        const bookingsSnapshot = await getCountFromServer(bookingsQuery);
+        const todaysBookingsCount = bookingsSnapshot.data().count;
+
+        // 2. Get total unique clients
+        const allBookingsQuery = query(collection(db, "bookings"), where("salon", "==", user.salonName));
+        const allBookingsSnapshot = await getDocs(allBookingsQuery);
+        const uniqueClientIds = new Set(allBookingsSnapshot.docs.map(doc => doc.data().userId));
+        const totalClientsCount = uniqueClientIds.size;
+        
+        setStats({
+          todaysBookings: todaysBookingsCount,
+          totalClients: totalClientsCount,
+          avgRating: '4.9', // Keep as placeholder until implemented
+        });
+
+      } catch (error) {
+        console.error("Failed to fetch salon stats", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [user]);
+  
+  const statsCards = [
+    { title: "Heutige Buchungen", value: stats.todaysBookings, icon: <Calendar className="w-6 h-6 text-primary" /> },
+    { title: "Umsatz (Platzhalter)", value: "€0,00", icon: <DollarSign className="w-6 h-6 text-primary" /> },
+    { title: "Gesamte Kunden", value: stats.totalClients, icon: <Users className="w-6 h-6 text-primary" /> },
+    { title: "Durchschn. Bewertung", value: stats.avgRating, icon: <Star className="w-6 h-6 text-primary" /> },
+  ];
+
+
   return (
     <>
-      {stats.map((stat) => (
+      {statsCards.map((stat) => (
         <Card key={stat.title}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">{stat.title}</CardTitle>
             {stat.icon}
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stat.value}</div>
+            <div className="text-2xl font-bold">{loading ? '...' : stat.value}</div>
           </CardContent>
         </Card>
       ))}
