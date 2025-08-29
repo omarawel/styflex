@@ -77,6 +77,87 @@ export const translations = {
       },
     ],
 
+    // Trending and New Section
+    newOnStyflex: "Neu bei Styflex",
+    trending: "Trending",
+    newSalonsList: [
+        {
+            name: "Debbie Beck - Nails & B...",
+            location: "Rustenburgerweg 84, Heerhugo...",
+            imgSrc: "https://picsum.photos/400/250?random=41",
+            hint: "nail salon interior",
+            rating: 4.8,
+            reviews: 4,
+            category: "Nägel"
+        },
+        {
+            name: "Ivan Martynov Hair",
+            location: "Bermondsey, London",
+            imgSrc: "https://picsum.photos/400/250?random=42",
+            hint: "modern hair salon",
+            rating: 5.0,
+            reviews: 26,
+            category: "Schönheitssalon"
+        },
+        {
+            name: "The Classic Cut",
+            location: "Innenstadt",
+            imgSrc: "https://picsum.photos/400/250?random=43",
+            hint: "classic barbershop",
+            rating: 4.9,
+            reviews: 112,
+            category: "Barber"
+        },
+        {
+            name: "Wellness Oase",
+            location: "Kurviertel",
+            imgSrc: "https://picsum.photos/400/250?random=44",
+            hint: "spa relaxing",
+            rating: 4.8,
+            reviews: 78,
+            category: "Spa"
+        }
+    ],
+    trendingSalonsList: [
+        {
+            name: "Ginis Nails",
+            location: "Stadtbezirk 1",
+            imgSrc: "https://picsum.photos/400/250?random=51",
+            hint: "pedicure chairs",
+            rating: 5.0,
+            reviews: 1876,
+            category: "Nägel"
+        },
+        {
+            name: "Retro 36 Barber",
+            location: "Veldhoven, Veldh...",
+            imgSrc: "https://picsum.photos/400/250?random=52",
+            hint: "retro barber chair",
+            rating: 4.9,
+            reviews: 436,
+            category: "Barber"
+        },
+        {
+            name: "Urban Hair",
+            location: "Hafen",
+            imgSrc: "https://picsum.photos/400/250?random=53",
+            hint: "urban hair salon",
+            rating: 4.8,
+            reviews: 502,
+            category: "Salon"
+        },
+        {
+            name: "Beauty Lounge",
+            location: "Pempelfort",
+            imgSrc: "https://picsum.photos/400/250?random=54",
+            hint: "elegant beauty lounge",
+            rating: 4.9,
+            reviews: 812,
+            category: "Kosmetik"
+        }
+    ],
+
+
     // Benefits Section
     benefitsTitle: 'Warum StyFlex wählen?',
     benefitsSubtitle: 'Vorteile für Endkunden und Salons.',
@@ -407,6 +488,86 @@ export const translations = {
       },
     ],
 
+     // Trending and New Section
+    newOnStyflex: "New on Styflex",
+    trending: "Trending",
+    newSalonsList: [
+        {
+            name: "Debbie Beck - Nails & B...",
+            location: "Rustenburgerweg 84, Heerhugo...",
+            imgSrc: "https://picsum.photos/400/250?random=41",
+            hint: "nail salon interior",
+            rating: 4.8,
+            reviews: 4,
+            category: "Nails"
+        },
+        {
+            name: "Ivan Martynov Hair",
+            location: "Bermondsey, London",
+            imgSrc: "https://picsum.photos/400/250?random=42",
+            hint: "modern hair salon",
+            rating: 5.0,
+            reviews: 26,
+            category: "Beauty Salon"
+        },
+        {
+            name: "The Classic Cut",
+            location: "City Center",
+            imgSrc: "https://picsum.photos/400/250?random=43",
+            hint: "classic barbershop",
+            rating: 4.9,
+            reviews: 112,
+            category: "Barber"
+        },
+        {
+            name: "Wellness Oasis",
+            location: "Spa District",
+            imgSrc: "https://picsum.photos/400/250?random=44",
+            hint: "spa relaxing",
+            rating: 4.8,
+            reviews: 78,
+            category: "Spa"
+        }
+    ],
+    trendingSalonsList: [
+        {
+            name: "Ginis Nails",
+            location: "District 1",
+            imgSrc: "https://picsum.photos/400/250?random=51",
+            hint: "pedicure chairs",
+            rating: 5.0,
+            reviews: 1876,
+            category: "Nails"
+        },
+        {
+            name: "Retro 36 Barber",
+            location: "Veldhoven, Veldh...",
+            imgSrc: "https://picsum.photos/400/250?random=52",
+            hint: "retro barber chair",
+            rating: 4.9,
+            reviews: 436,
+            category: "Barber"
+        },
+        {
+            name: "Urban Hair",
+            location: "Harbor",
+            imgSrc: "https://picsum.photos/400/250?random=53",
+            hint: "urban hair salon",
+            rating: 4.8,
+            reviews: 502,
+            category: "Salon"
+        },
+        {
+            name: "Beauty Lounge",
+            location: "Pempelfort",
+            imgSrc: "https://picsum.photos/400/250?random=54",
+            hint: "elegant beauty lounge",
+            rating: 4.9,
+            reviews: 812,
+            category: "Cosmetics"
+        }
+    ],
+
     // Benefits Section
     benefitsTitle: 'Why Choose StyFlex?',
     benefitsSubtitle: 'Benefits for end customers and salons.',
@@ -664,3 +825,4 @@ export const translations = {
 export type TranslationKey = keyof typeof translations.de;
 
     
+

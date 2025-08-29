@@ -38,6 +38,7 @@ import AdminNfcCardsPage from './admin/nfc-cards/page';
 import AdminProductsPage from './admin/products/page';
 import { FeaturedSalonsSection } from '@/components/styflex/featured-salons-section';
 import FeaturedSalonsPage from './featured-salons/page';
+import { TrendingAndNewSection } from '@/components/styflex/trending-and-new-section';
 
 
 export default function Home() {
@@ -105,6 +106,7 @@ export default function Home() {
             <HeroSection />
             <ServiceCategories />
             <FeaturedSalonsSection />
+            <TrendingAndNewSection />
             <BenefitsSection />
             <PlatformSection />
             <IndustryChoice />
