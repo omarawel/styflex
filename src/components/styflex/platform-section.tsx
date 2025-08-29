@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useLanguage } from "@/context/language-context";
@@ -15,7 +16,7 @@ export function PlatformSection() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {platforms.map((platform: {title: string, description: string, imgSrc: string, hint: string}) => (
-            <div key={platform.title} className="bg-card rounded-2xl shadow-md overflow-hidden">
+            <div key={platform.title} className="bg-card rounded-2xl shadow-md overflow-hidden border-2 border-primary/20">
               <Image 
                 src={platform.imgSrc}
                 alt={platform.title}

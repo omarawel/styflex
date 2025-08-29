@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -15,7 +16,7 @@ export function NfcCardsSection() {
           {t('nfcSubtitle')}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-card rounded-2xl shadow-md p-8 text-center">
+          <div className="bg-card rounded-2xl shadow-md p-8 text-center border-2 border-primary/20">
             <h3 className="text-2xl font-bold text-foreground mb-4">{t('standardCard')}</h3>
             <p className="text-lg text-muted-foreground mb-4">{t('standardCardText')}</p>
             <p className="text-3xl font-bold text-primary mb-6">€14.99</p>
@@ -27,7 +28,7 @@ export function NfcCardsSection() {
             <p className="text-3xl font-bold text-primary mb-6">€29.99</p>
             <Button className="w-full text-lg">{t('orderPremium')}</Button>
           </div>
-          <div className="bg-card rounded-2xl shadow-md p-8 text-center">
+          <div className="bg-card rounded-2xl shadow-md p-8 text-center border-2 border-primary/20">
             <h3 className="text-2xl font-bold text-foreground mb-4">{t('proCard')}</h3>
             <p className="text-lg text-muted-foreground mb-4">{t('proCardText')}</p>
             <p className="text-3xl font-bold text-primary mb-6">€39.99</p>

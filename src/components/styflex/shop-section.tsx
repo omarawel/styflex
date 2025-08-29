@@ -35,7 +35,7 @@ export function ShopSection() {
         {/* Desktop Grid */}
         <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-8">
           {products.map((product: {name: string, brand: string, price: string, description: string, imgSrc: string, hint: string}) => (
-            <div key={product.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col">
+            <div key={product.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20">
               <Image 
                 src={product.imgSrc}
                 alt={product.name}
@@ -62,7 +62,7 @@ export function ShopSection() {
                     {products.map((product: {name: string, brand: string, price: string, description: string, imgSrc: string, hint: string}) => (
                         <CarouselItem key={product.name} className="basis-full">
                             <div className="p-1">
-                                <div className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col h-full">
+                                <div className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col h-full border-2 border-primary/20">
                                     <Image 
                                         src={product.imgSrc}
                                         alt={product.name}

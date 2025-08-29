@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useLanguage } from "@/context/language-context";
@@ -14,15 +15,15 @@ export function ManagementSection() {
           {t('managementSubtitle')}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-card rounded-2xl shadow-md p-6">
+          <div className="bg-card rounded-2xl shadow-md p-6 border-2 border-primary/20">
             <h3 className="text-xl font-bold text-foreground mb-2">{t('bookings')}</h3>
             <p className="text-muted-foreground">{t('bookingsText')}</p>
           </div>
-          <div className="bg-card rounded-2xl shadow-md p-6">
+          <div className="bg-card rounded-2xl shadow-md p-6 border-2 border-primary/20">
             <h3 className="text-xl font-bold text-foreground mb-2">{t('customers')}</h3>
             <p className="text-muted-foreground">{t('customersText')}</p>
           </div>
-          <div className="bg-card rounded-2xl shadow-md p-6">
+          <div className="bg-card rounded-2xl shadow-md p-6 border-2 border-primary/20">
             <h3 className="text-xl font-bold text-foreground mb-2">{t('revenue')}</h3>
             <p className="text-muted-foreground">{t('revenueText')}</p>
           </div>

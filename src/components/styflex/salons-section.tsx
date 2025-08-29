@@ -94,7 +94,7 @@ export function SalonsSection() {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                             {filteredSalons.map((salon) => (
-                                <div key={salon.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col">
+                                <div key={salon.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20">
                                     <Image src={salon.imgSrc} alt={salon.name} width={400} height={250} data-ai-hint={salon.hint} className="w-full h-56 object-cover" />
                                     <div className="p-6 flex flex-col flex-grow">
                                         {salon.badge === 'Premium Badge' ? (
@@ -120,13 +120,13 @@ export function SalonsSection() {
                     </>
                 )}
 
-                <div className="mt-16 bg-secondary/50 rounded-2xl p-8 text-center">
+                <div className="mt-16 bg-secondary/50 rounded-2xl p-8 text-center border-2 border-primary/20">
                     <h3 className="text-2xl font-bold mb-4 text-foreground">{t('premiumBadgeProgram')}</h3>
                     <p className="text-lg text-muted-foreground mb-6 max-w-2xl mx-auto">
                         {t('premiumBadgeSubtitle')}
                     </p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="bg-card rounded-xl p-6 shadow-md">
+                        <div className="bg-card rounded-xl p-6 shadow-md border-2 border-primary/20">
                             <h4 className="text-xl font-bold mb-3 text-foreground">{t('standardBadge')}</h4>
                             <p className="text-muted-foreground mb-4">{t('standardBadgeText')}</p>
                             <ul className="text-muted-foreground text-sm space-y-2 text-left list-disc list-inside">
