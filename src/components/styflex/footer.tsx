@@ -2,12 +2,25 @@
 'use client';
 
 import Link from "next/link";
-import Image from "next/image";
 import { Github, Twitter, Facebook, Instagram } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
+import { useEffect, useState } from "react";
+import { getSettings, type SocialLinks } from "@/lib/firebase/settings-service";
 
 export function Footer() {
   const { t } = useLanguage();
+  const [socialLinks, setSocialLinks] = useState<SocialLinks | null>(null);
+
+  useEffect(() => {
+    async function fetchLinks() {
+      const settings = await getSettings();
+      if (settings?.socialLinks) {
+        setSocialLinks(settings.socialLinks);
+      }
+    }
+    fetchLinks();
+  }, []);
+
   return (
     <footer className="bg-gray-900 text-white py-12">
       <div className="container mx-auto px-4">
@@ -37,18 +50,26 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-bold mb-4">{t('followUs')}</h3>
             <div className="flex space-x-4">
-              <a href="#" className="text-gray-400 hover:text-white">
-                <Github className="w-6 h-6" />
-              </a>
-              <a href="#" className="text-gray-400 hover:text-white">
-                <Twitter className="w-6 h-6" />
-              </a>
-              <a href="#" className="text-gray-400 hover:text-white">
-                <Facebook className="w-6 h-6" />
-              </a>
-               <a href="#" className="text-gray-400 hover:text-white">
-                <Instagram className="w-6 h-6" />
-              </a>
+              {socialLinks?.github && (
+                <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
+                  <Github className="w-6 h-6" />
+                </a>
+              )}
+              {socialLinks?.twitter && (
+                <a href={socialLinks.twitter} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
+                  <Twitter className="w-6 h-6" />
+                </a>
+              )}
+              {socialLinks?.facebook && (
+                <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
+                  <Facebook className="w-6 h-6" />
+                </a>
+              )}
+              {socialLinks?.instagram && (
+                <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
+                  <Instagram className="w-6 h-6" />
+                </a>
+              )}
             </div>
           </div>
         </div>

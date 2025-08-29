@@ -4,7 +4,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
@@ -194,14 +194,14 @@ export default function AdminDashboardPage() {
             </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-8">
             <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <CreditCard className="w-5 h-5" />
                         NFC-Karten verwalten
                     </CardTitle>
-                    <CardDescription>Erstellen und verwalten Sie NFC-Karten für Salons.</CardDescription>
+                    <CardDescription>Erstellen Sie NFC-Karten für Salons.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Button asChild className="w-full">
@@ -213,9 +213,9 @@ export default function AdminDashboardPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <ShoppingBag className="w-5 h-5" />
-                        Shop-Produkte verwalten
+                        Shop-Produkte
                     </CardTitle>
-                    <CardDescription>Verwalten Sie die Produkte im "Beauty Essentials" Shop.</CardDescription>
+                    <CardDescription>Verwalten Sie die Produkte im Shop.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Button asChild className="w-full">
@@ -229,11 +229,25 @@ export default function AdminDashboardPage() {
                         <ImageIcon className="w-5 h-5" />
                         Homepage-Bilder
                     </CardTitle>
-                    <CardDescription>Verwalten Sie die Bilder auf der Startseite.</CardDescription>
+                    <CardDescription>Verwalten Sie die Startseitenbilder.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Button asChild className="w-full">
                         <Link href="/admin/homepage-images">Bilder verwalten</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Share2 className="w-5 h-5" />
+                        Social Media
+                    </CardTitle>
+                    <CardDescription>Verwalten Sie Ihre Social-Media-Links.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild className="w-full">
+                        <Link href="/admin/social-media">Links verwalten</Link>
                     </Button>
                 </CardContent>
             </Card>

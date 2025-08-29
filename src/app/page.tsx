@@ -40,6 +40,7 @@ import { FeaturedSalonsSection } from '@/components/styflex/featured-salons-sect
 import FeaturedSalonsPage from './featured-salons/page';
 import { TrendingAndNewSection } from '@/components/styflex/trending-and-new-section';
 import AdminHomepageImagesPage from './admin/homepage-images/page';
+import AdminSocialMediaPage from './admin/social-media/page';
 
 
 export default function Home() {
@@ -62,6 +63,7 @@ export default function Home() {
   const isAdminProducts = pathname.startsWith('/admin/products');
   const isFeaturedSalons = pathname.startsWith('/featured-salons');
   const isAdminHomepageImages = pathname.startsWith('/admin/homepage-images');
+  const isAdminSocialMedia = pathname.startsWith('/admin/social-media');
 
 
   return (
@@ -105,6 +107,8 @@ export default function Home() {
             <FeaturedSalonsPage />
         ) : isAdminHomepageImages ? (
             <AdminHomepageImagesPage />
+        ) : isAdminSocialMedia ? (
+            <AdminSocialMediaPage />
         ) : (
           <>
             <HeroSection />
