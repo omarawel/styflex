@@ -2,6 +2,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, Settings, Calendar, Users, LineChart, Megaphone, UsersRound } from "lucide-react";
+import Link from "next/link";
 
 export function SalonQuickActions() {
   return (
@@ -11,11 +12,15 @@ export function SalonQuickActions() {
         <CardDescription>Quick actions for your business.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
-        <Button variant="outline">
-          <PlusCircle className="mr-2 h-4 w-4" /> Add New Service
+        <Button asChild variant="outline">
+          <Link href="/add-service">
+            <PlusCircle className="mr-2 h-4 w-4" /> Add New Service
+          </Link>
         </Button>
-        <Button variant="outline">
-          <Calendar className="mr-2 h-4 w-4" /> Manage Calendar
+        <Button asChild variant="outline">
+          <Link href="/manage-calendar">
+            <Calendar className="mr-2 h-4 w-4" /> Manage Calendar
+          </Link>
         </Button>
         <Button variant="outline">
           <Users className="mr-2 h-4 w-4" /> View Clients

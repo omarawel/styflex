@@ -25,6 +25,8 @@ import BookingsPage from './bookings/page';
 import VipStylistsPage from './vip-stylists/page';
 import AuthPage from './auth/page';
 import OnboardingPage from './onboarding/page';
+import AddServicePage from './add-service/page';
+import ManageCalendarPage from './manage-calendar/page';
 
 export default function Home() {
   const pathname = usePathname();
@@ -33,6 +35,8 @@ export default function Home() {
   const isVipStylists = pathname.startsWith('/vip-stylists');
   const isAuth = pathname.startsWith('/auth');
   const isOnboarding = pathname.startsWith('/onboarding');
+  const isAddService = pathname.startsWith('/add-service');
+  const isManageCalendar = pathname.startsWith('/manage-calendar');
 
 
   return (
@@ -50,6 +54,10 @@ export default function Home() {
             <AuthPage />
         ) : isOnboarding ? (
             <OnboardingPage />
+        ) : isAddService ? (
+            <AddServicePage />
+        ) : isManageCalendar ? (
+            <ManageCalendarPage />
         ) : (
           <>
             <HeroSection />
