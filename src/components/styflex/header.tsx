@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -8,8 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ChevronDown, Menu, ShoppingCart } from 'lucide-react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from '../ui/sheet';
+import { ChevronDown, Menu, ShoppingCart, LogIn, LogOut } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
 import React from 'react';
@@ -18,7 +19,12 @@ import { useCart } from '@/context/cart-context';
 import { CartSheet } from './cart-sheet';
 import { Badge } from '../ui/badge';
 
-export function Header() {
+type HeaderProps = {
+  isLoggedIn: boolean;
+  setIsLoggedIn: (isLoggedIn: boolean) => void;
+};
+
+export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const { t } = useLanguage();
   const { cartItems, setIsCartOpen } = useCart();
@@ -30,6 +36,18 @@ export function Header() {
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-2">
            <div className="hidden md:flex items-center gap-2">
+            <nav className="hidden md:flex gap-4">
+               {navLinks.map((link: { href: string; label: string }) => (
+                <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
+                  {link.label}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+           <div className="hidden md:flex items-center gap-2">
             <LanguageSwitcher />
             <ThemeToggle />
             <Button variant="ghost" size="icon" className="relative" onClick={() => setIsCartOpen(true)}>
@@ -39,8 +57,13 @@ export function Header() {
               )}
               <span className="sr-only">Warenkorb öffnen</span>
             </Button>
+            <Button variant="ghost" size="icon" onClick={() => setIsLoggedIn(!isLoggedIn)}>
+              {isLoggedIn ? <LogOut className="h-[1.2rem] w-[1.2rem]" /> : <LogIn className="h-[1.2rem] w-[1.2rem]" />}
+              <span className="sr-only">{isLoggedIn ? 'Logout' : 'Login'}</span>
+            </Button>
           </div>
         </div>
+
         <div className="md:hidden">
           <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
             <SheetTrigger asChild>
@@ -72,6 +95,10 @@ export function Header() {
                       <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{cartItems.length}</Badge>
                     )}
                   <span className="sr-only">Warenkorb öffnen</span>
+                </Button>
+                 <Button variant="ghost" size="icon" onClick={() => setIsLoggedIn(!isLoggedIn)}>
+                    {isLoggedIn ? <LogOut className="h-[1.2rem] w-[1.2rem]" /> : <LogIn className="h-[1.2rem] w-[1.2rem]" />}
+                    <span className="sr-only">{isLoggedIn ? 'Logout' : 'Login'}</span>
                 </Button>
               </div>
             </SheetContent>

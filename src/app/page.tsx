@@ -65,26 +65,10 @@ export default function Home() {
                   </SidebarMenuItem>
                 </>
               )}
-              <SidebarMenuItem>
-                 <Link href="/#shop" passHref>
-                    <SidebarMenuButton tooltip="Shop">
-                    <ShoppingBag />
-                    Shop
-                    </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
         <SidebarFooter>
-            <SidebarMenu>
-                <SidebarMenuItem>
-                    <SidebarMenuButton onClick={() => setIsLoggedIn(!isLoggedIn)}>
-                        {isLoggedIn ? <LogOut /> : <LogIn />}
-                        {isLoggedIn ? 'Logout' : 'Login'}
-                    </SidebarMenuButton>
-                </SidebarMenuItem>
-            </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
@@ -92,7 +76,7 @@ export default function Home() {
            <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
             <SidebarTrigger className="sm:hidden" />
             <div className="ml-auto">
-              <Header />
+              <Header isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
             </div>
           </header>
           
