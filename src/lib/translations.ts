@@ -203,7 +203,26 @@ export const translations = {
     moreCustomers: 'Mehr Kunden',
     moreCustomersText: 'Gewinne neue Kunden und verwandle sie in Stammgäste – auf der führenden Plattform für die Beauty-Branche. Tag für Tag.',
     testimonialAlt: 'Salon-Testimonial',
-    testimonialQuote: 'StyFlex hat unseren Salon revolutioniert. Wir haben mehr Kunden als je zuvor!',
+    testimonialsList: [
+        {
+            quote: "StyFlex hat unseren Salon revolutioniert. Wir haben mehr Kunden als je zuvor!",
+            author: "– Glam Studio Altstadt",
+            imgSrc: "https://picsum.photos/400/200?random=61",
+            hint: "happy customer"
+        },
+        {
+            quote: "Als Kundin liebe ich die Flexibilität. Endlich kann ich meine Termine so planen, wie es für mich am besten passt.",
+            author: "– Maria S., StyFlex Nutzerin",
+            imgSrc: "https://picsum.photos/400/200?random=62",
+            hint: "woman smiling"
+        },
+        {
+            quote: "Die Plattform ist unglaublich benutzerfreundlich und hat unseren administrativen Aufwand halbiert.",
+            author: "– The Modern Barber",
+            imgSrc: "https://picsum.photos/400/200?random=63",
+            hint: "barber at work"
+        },
+    ],
 
     // Payments Section
     paymentsTitle: 'Steigere deinen Umsatz mit Zahlungen',
@@ -611,7 +630,26 @@ export const translations = {
     moreCustomers: 'More Customers',
     moreCustomersText: 'Gain new customers and turn them into regulars – on the leading platform for the beauty industry. Day after day.',
     testimonialAlt: 'Salon Testimonial',
-    testimonialQuote: 'StyFlex has revolutionized our salon. We have more customers than ever before!',
+    testimonialsList: [
+        {
+            quote: "StyFlex has revolutionized our salon. We have more customers than ever before!",
+            author: "– Glam Studio Old Town",
+            imgSrc: "https://picsum.photos/400/200?random=61",
+            hint: "happy customer"
+        },
+        {
+            quote: "As a customer, I love the flexibility. I can finally schedule my appointments in a way that works best for me.",
+            author: "– Maria S., StyFlex User",
+            imgSrc: "https://picsum.photos/400/200?random=62",
+            hint: "woman smiling"
+        },
+        {
+            quote: "The platform is incredibly user-friendly and has cut our administrative workload in half.",
+            author: "– The Modern Barber",
+            imgSrc: "https://picsum.photos/400/200?random=63",
+            hint: "barber at work"
+        },
+    ],
     
     // Payments Section
     paymentsTitle: 'Increase Your Revenue with Payments',
@@ -821,6 +859,7 @@ export const translations = {
 export type TranslationKey = keyof typeof translations.de;
 
     
+
 
 
 

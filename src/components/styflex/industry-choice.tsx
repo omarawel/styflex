@@ -3,9 +3,13 @@
 
 import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-autoplay";
 
 export function IndustryChoice() {
   const { t } = useLanguage();
+  const testimonials = t('testimonialsList');
+
   return (
     <section className="py-16 bg-secondary/50">
       <div className="container mx-auto px-4">
@@ -24,20 +28,42 @@ export function IndustryChoice() {
             </p>
           </div>
           <div className="bg-card rounded-2xl p-6 shadow-md flex flex-col lg:w-1/2 border-2 border-primary/20">
-            <div className="relative w-full h-48 mb-4">
-                <Image 
-                    src="https://picsum.photos/400/200"
-                    alt={t('testimonialAlt')}
-                    layout="fill"
-                    objectFit="cover"
-                    data-ai-hint="happy customer"
-                    className="rounded-lg"
-                />
-            </div>
-            <blockquote className="text-muted-foreground italic flex-grow">
-              "{t('testimonialQuote')}"
-            </blockquote>
-            <p className="text-foreground font-medium mt-2">– Glam Studio Altstadt</p>
+             <Carousel 
+                opts={{ loop: true }}
+                plugins={[
+                    Autoplay({
+                        delay: 5000,
+                    }),
+                ]}
+                className="w-full"
+            >
+                <CarouselContent>
+                    {testimonials.map((testimonial: { quote: string; author: string, imgSrc: string, hint: string }, index: number) => (
+                        <CarouselItem key={index}>
+                            <div className="flex flex-col h-full">
+                                <div className="relative w-full h-48 mb-4">
+                                    <Image 
+                                        src={testimonial.imgSrc}
+                                        alt={t('testimonialAlt')}
+                                        layout="fill"
+                                        objectFit="cover"
+                                        data-ai-hint={testimonial.hint}
+                                        className="rounded-lg"
+                                    />
+                                </div>
+                                <blockquote className="text-muted-foreground italic flex-grow">
+                                  "{testimonial.quote}"
+                                </blockquote>
+                                <p className="text-foreground font-medium mt-2">{testimonial.author}</p>
+                            </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <div className="absolute -bottom-2 right-0 flex gap-2">
+                    <CarouselPrevious className="static translate-y-0" />
+                    <CarouselNext className="static translate-y-0" />
+                </div>
+            </Carousel>
           </div>
         </div>
       </div>
