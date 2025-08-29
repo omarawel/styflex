@@ -58,7 +58,7 @@ export function StatsCards() {
   ];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+    <>
       {statsData.map((stat) => (
         <Card key={stat.title}>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -70,6 +70,6 @@ export function StatsCards() {
           </CardContent>
         </Card>
       ))}
-    </div>
+    </>
   );
 }
