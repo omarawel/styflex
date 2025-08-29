@@ -2,10 +2,9 @@
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { DateRangePicker } from "@/components/analytics/date-range-picker";
-import { BarChart, LineChart, PieChart, Users, DollarSign, Calendar, TrendingUp } from "lucide-react";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { Users, DollarSign, Calendar, TrendingUp } from "lucide-react";
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Pie, PieChart as RechartsPieChart, Cell } from "recharts";
 
 const lineChartData = [
@@ -17,6 +16,13 @@ const lineChartData = [
   { date: 'Jun', revenue: 5500 },
 ];
 
+const lineChartConfig = {
+    revenue: {
+        label: "Umsatz",
+        color: "hsl(var(--primary))",
+    },
+} satisfies ChartConfig;
+
 const barChartData = [
   { service: 'Haarschnitt', bookings: 120 },
   { service: 'Färben', bookings: 80 },
@@ -25,10 +31,31 @@ const barChartData = [
   { service: 'Wellness', bookings: 40 },
 ];
 
+const barChartConfig = {
+    bookings: {
+        label: "Buchungen",
+        color: "hsl(var(--primary))",
+    },
+} satisfies ChartConfig;
+
 const pieChartData = [
     { name: 'Neukunden', value: 400, fill: 'hsl(var(--chart-1))' },
     { name: 'Stammkunden', value: 300, fill: 'hsl(var(--chart-2))' },
 ];
+
+const pieChartConfig = {
+    customers: {
+        label: "Kunden",
+    },
+    new: {
+        label: "Neukunden",
+        color: "hsl(var(--chart-1))",
+    },
+    returning: {
+        label: "Stammkunden",
+        color: "hsl(var(--chart-2))",
+    }
+} satisfies ChartConfig;
 
 
 export default function AnalyticsPage() {
@@ -92,17 +119,15 @@ export default function AnalyticsPage() {
                     <CardDescription>Ihr Umsatz der letzten 6 Monate.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="h-80 w-full">
-                        <ResponsiveContainer>
-                           <RechartsLineChart data={lineChartData}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="date" />
-                                <YAxis />
-                                <Tooltip content={<ChartTooltipContent />} />
-                                <Line type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2} activeDot={{ r: 8 }} />
-                            </RechartsLineChart>
-                        </ResponsiveContainer>
-                    </div>
+                    <ChartContainer config={lineChartConfig} className="h-80 w-full">
+                        <RechartsLineChart data={lineChartData}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="date" />
+                            <YAxis />
+                            <Tooltip content={<ChartTooltipContent />} />
+                            <Line type="monotone" dataKey="revenue" stroke="var(--color-revenue)" strokeWidth={2} activeDot={{ r: 8 }} />
+                        </RechartsLineChart>
+                    </ChartContainer>
                 </CardContent>
             </Card>
             <Card>
@@ -111,17 +136,15 @@ export default function AnalyticsPage() {
                     <CardDescription>Anzahl der Buchungen pro Service.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                     <div className="h-80 w-full">
-                         <ResponsiveContainer>
-                           <RechartsBarChart data={barChartData}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="service" />
-                                <YAxis />
-                                <Tooltip content={<ChartTooltipContent />} />
-                                <Bar dataKey="bookings" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                            </RechartsBarChart>
-                        </ResponsiveContainer>
-                    </div>
+                     <ChartContainer config={barChartConfig} className="h-80 w-full">
+                       <RechartsBarChart data={barChartData}>
+                            <CartesianGrid strokeDasharray="3 3" />
+                            <XAxis dataKey="service" />
+                            <YAxis />
+                            <Tooltip content={<ChartTooltipContent />} />
+                            <Bar dataKey="bookings" fill="var(--color-bookings)" radius={[4, 4, 0, 0]} />
+                        </RechartsBarChart>
+                    </ChartContainer>
                 </CardContent>
             </Card>
        </div>
@@ -132,18 +155,16 @@ export default function AnalyticsPage() {
                     <CardDescription>Verhältnis von Neu- zu Stammkunden.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                     <div className="h-64 w-full">
-                        <ResponsiveContainer>
-                           <RechartsPieChart>
-                                <Pie data={pieChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                                     {pieChartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={entry.fill} />
-                                    ))}
-                                </Pie>
-                                 <Tooltip content={<ChartTooltipContent />} />
-                            </RechartsPieChart>
-                        </ResponsiveContainer>
-                    </div>
+                     <ChartContainer config={pieChartConfig} className="h-64 w-full">
+                       <RechartsPieChart>
+                            <Pie data={pieChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
+                                 {pieChartData.map((entry, index) => (
+                                    <Cell key={`cell-${index}`} fill={entry.fill} />
+                                ))}
+                            </Pie>
+                             <Tooltip content={<ChartTooltipContent />} />
+                        </RechartsPieChart>
+                    </ChartContainer>
                 </CardContent>
             </Card>
             <Card className="lg:col-span-2">
