@@ -9,7 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ChevronDown, Menu, ShoppingCart, LogIn, LogOut } from 'lucide-react';
+import { ChevronDown, Menu, ShoppingCart, LogIn, LogOut, LayoutDashboard, Calendar } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
@@ -18,6 +18,7 @@ import { useLanguage } from '@/context/language-context';
 import { useCart } from '@/context/cart-context';
 import { CartSheet } from './cart-sheet';
 import { Badge } from '../ui/badge';
+import { usePathname } from 'next/navigation';
 
 type HeaderProps = {
   isLoggedIn: boolean;
@@ -28,22 +29,32 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const { t } = useLanguage();
   const { cartItems, setIsCartOpen } = useCart();
+  const pathname = usePathname();
 
   const navLinks = t('navLinks');
 
   return (
     <header className="bg-card shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-        <div className="flex items-center gap-2">
-           <div className="hidden md:flex items-center gap-2">
-            <nav className="hidden md:flex gap-4">
+        <div className="flex items-center gap-4">
+           <h1 className="text-2xl font-bold text-foreground">StyFlex Düsseldorf</h1>
+           <nav className="hidden md:flex gap-4">
                {navLinks.map((link: { href: string; label: string }) => (
                 <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
                   {link.label}
                 </Link>
               ))}
+              {isLoggedIn && (
+                <>
+                   <Link href="/dashboard" className={`text-sm font-medium hover:text-primary transition-colors ${pathname.startsWith('/dashboard') ? 'text-primary' : 'text-muted-foreground'}`}>
+                      Dashboard
+                    </Link>
+                    <Link href="/bookings" className={`text-sm font-medium hover:text-primary transition-colors ${pathname.startsWith('/bookings') ? 'text-primary' : 'text-muted-foreground'}`}>
+                      Bookings
+                    </Link>
+                </>
+              )}
             </nav>
-          </div>
         </div>
 
         <div className="flex items-center gap-2">
@@ -82,9 +93,16 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
                     {link.label}
                   </Link>
                 ))}
-                <h3 className="text-lg font-bold pt-4">{t('forBusinesses')}</h3>
-                  <Link href="#" onClick={() => setIsSheetOpen(false)} className="text-muted-foreground hover:text-primary font-medium transition">{t('signIn')}</Link>
-                  <Link href="#" onClick={() => setIsSheetOpen(false)} className="text-muted-foreground hover:text-primary font-medium transition">{t('home')}</Link>
+                 {isLoggedIn && (
+                    <>
+                      <Link href="/dashboard" onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
+                        Dashboard
+                      </Link>
+                      <Link href="/bookings" onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
+                        Bookings
+                      </Link>
+                    </>
+                  )}
               </nav>
               <div className="mt-8 flex items-center gap-4">
                 <LanguageSwitcher />
