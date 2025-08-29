@@ -1,8 +1,12 @@
 
+'use client';
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { useState } from "react";
+import { BookingFlow, type BookingState } from "@/components/styflex/booking-flow";
 
 const vipStylists = [
   {
@@ -36,6 +40,25 @@ const vipStylists = [
 ];
 
 export default function VipStylistsPage() {
+  const [booking, setBooking] = useState<BookingState | null>(null);
+
+  const startBooking = (stylistName: string) => {
+    // Mock services for VIP stylists
+    const vipServices = ['Exklusivberatung', 'Red Carpet Styling', 'Editorial Look'];
+    setBooking({
+        salon: stylistName, // Using stylist name as the "salon" for booking context
+        services: vipServices,
+        step: 1,
+        selectedServices: [],
+        selectedDate: null,
+        selectedTime: null,
+    });
+     setTimeout(() => {
+        document.getElementById('vip-stylist-booking-container')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
+  };
+
+
   return (
     <div className="p-4 md:p-8">
       <Card className="overflow-hidden">
@@ -56,22 +79,28 @@ export default function VipStylistsPage() {
             </div>
         </CardHeader>
         <CardContent className="p-4 md:p-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
-            {vipStylists.map((stylist) => (
-              <Card key={stylist.name} className="flex flex-col sm:flex-row items-center gap-6 p-6 bg-secondary/50">
-                <Avatar className="w-24 h-24 sm:w-32 sm:h-32 border-4 border-primary/50">
-                  <AvatarImage src={stylist.imgSrc} alt={stylist.name} data-ai-hint={stylist.hint} />
-                  <AvatarFallback>{stylist.name.charAt(0)}</AvatarFallback>
-                </Avatar>
-                <div className="text-center sm:text-left">
-                  <CardTitle className="text-2xl font-bold">{stylist.name}</CardTitle>
-                  <CardDescription className="text-primary font-medium mt-1">{stylist.specialty}</CardDescription>
-                  <p className="text-muted-foreground mt-3 text-sm">{stylist.description}</p>
-                  <Button className="mt-4">Termin anfragen</Button>
-                </div>
-              </Card>
-            ))}
-          </div>
+            {booking ? (
+              <div id="vip-stylist-booking-container">
+                  <BookingFlow booking={booking} setBooking={setBooking} />
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                {vipStylists.map((stylist) => (
+                  <Card key={stylist.name} className="flex flex-col sm:flex-row items-center gap-6 p-6 bg-secondary/50">
+                    <Avatar className="w-24 h-24 sm:w-32 sm:h-32 border-4 border-primary/50">
+                      <AvatarImage src={stylist.imgSrc} alt={stylist.name} data-ai-hint={stylist.hint} />
+                      <AvatarFallback>{stylist.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <div className="text-center sm:text-left">
+                      <CardTitle className="text-2xl font-bold">{stylist.name}</CardTitle>
+                      <CardDescription className="text-primary font-medium mt-1">{stylist.specialty}</CardDescription>
+                      <p className="text-muted-foreground mt-3 text-sm">{stylist.description}</p>
+                      <Button className="mt-4" onClick={() => startBooking(stylist.name)}>Termin anfragen</Button>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            )}
         </CardContent>
       </Card>
     </div>
