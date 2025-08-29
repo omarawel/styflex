@@ -7,6 +7,7 @@ import { Award, Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import Link from "next/link";
 
 export function FeaturedSalonsSection() {
   const { t } = useLanguage();
@@ -95,7 +96,9 @@ export function FeaturedSalonsSection() {
         </div>
 
         <div className="text-center mt-12">
-          <Button variant="outline" size="lg">{t('seeMore')}</Button>
+            <Button asChild variant="outline" size="lg">
+                <Link href="/featured-salons">{t('seeMore')}</Link>
+            </Button>
         </div>
       </div>
     </section>
