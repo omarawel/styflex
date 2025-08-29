@@ -3,13 +3,13 @@ export const translations = {
   de: {
     // Header
     navLinks: [
-      { href: '#abos', label: 'Abos' },
-      { href: '#vip', label: 'VIP' },
-      { href: '/vip-stylists', label: 'VIP Stylisten' },
-      { href: '#salons', label: 'Salons' },
-      { href: '#shop', label: 'Shop' },
-      { href: '/dashboard', label: 'Dashboard' },
-      { href: '/bookings', label: 'Termine' },
+      { href: '#abos', label: 'Abos', auth: false },
+      { href: '#vip', label: 'VIP', auth: false },
+      { href: '/vip-stylists', label: 'VIP Stylisten', auth: false },
+      { href: '#salons', label: 'Salons', auth: false },
+      { href: '#shop', label: 'Shop', auth: false },
+      { href: '/dashboard', label: 'Dashboard', auth: true },
+      { href: '/bookings', label: 'Termine', auth: true },
     ],
     forBusinesses: 'Für Unternehmen',
     signInOrRegister: 'Anmelden oder registrieren',
@@ -412,13 +412,13 @@ export const translations = {
   en: {
     // Header
     navLinks: [
-      { href: '#abos', label: 'Subscriptions' },
-      { href: '#vip', label: 'VIP' },
-      { href: '/vip-stylists', label: 'VIP Stylists' },
-      { href: '#salons', label: 'Salons' },
-      { href: '#shop', label: 'Shop' },
-      { href: '/dashboard', label: 'Dashboard' },
-      { href: '/bookings', label: 'Bookings' },
+      { href: '#abos', label: 'Subscriptions', auth: false },
+      { href: '#vip', label: 'VIP', auth: false },
+      { href: '/vip-stylists', label: 'VIP Stylists', auth: false },
+      { href: '#salons', label: 'Salons', auth: false },
+      { href: '#shop', label: 'Shop', auth: false },
+      { href: '/dashboard', label: 'Dashboard', auth: true },
+      { href: '/bookings', label: 'Bookings', auth: true },
     ],
     forBusinesses: 'For Businesses',
     signInOrRegister: 'Sign in or register',
@@ -821,5 +821,6 @@ export const translations = {
 export type TranslationKey = keyof typeof translations.de;
 
     
+
 
 

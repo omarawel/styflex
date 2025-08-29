@@ -31,7 +31,13 @@ export function Header() {
     router.push('/');
   };
 
-  const navLinks = t('navLinks');
+  const allNavLinks = t('navLinks');
+  const navLinks = allNavLinks.filter((link: { href: string; auth: boolean }) => {
+    if (link.auth) {
+      return isLoggedIn;
+    }
+    return true;
+  });
 
   return (
     <header className="bg-card shadow-sm sticky top-0 z-50">
