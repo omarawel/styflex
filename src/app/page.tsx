@@ -39,6 +39,7 @@ import AdminProductsPage from './admin/products/page';
 import { FeaturedSalonsSection } from '@/components/styflex/featured-salons-section';
 import FeaturedSalonsPage from './featured-salons/page';
 import { TrendingAndNewSection } from '@/components/styflex/trending-and-new-section';
+import AdminHomepageImagesPage from './admin/homepage-images/page';
 
 
 export default function Home() {
@@ -60,6 +61,7 @@ export default function Home() {
   const isAdminNfcCards = pathname.startsWith('/admin/nfc-cards');
   const isAdminProducts = pathname.startsWith('/admin/products');
   const isFeaturedSalons = pathname.startsWith('/featured-salons');
+  const isAdminHomepageImages = pathname.startsWith('/admin/homepage-images');
 
 
   return (
@@ -101,6 +103,8 @@ export default function Home() {
             <AdminProductsPage />
         ) : isFeaturedSalons ? (
             <FeaturedSalonsPage />
+        ) : isAdminHomepageImages ? (
+            <AdminHomepageImagesPage />
         ) : (
           <>
             <HeroSection />
@@ -113,8 +117,8 @@ export default function Home() {
             <PaymentsSection />
             <ManagementSection />
             <SubscriptionsSection />
-            <NfcCardsSection />
             <ComparisonSection />
+            <NfcCardsSection />
             <VipServiceSection />
             <ShopSection />
             <SalonsSection />
