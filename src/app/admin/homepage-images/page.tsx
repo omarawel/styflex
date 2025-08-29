@@ -131,6 +131,10 @@ function ImageCard({ image, onImageChange, onHintChange }: { image: ImageType; o
     return (
         <div className="space-y-4 p-4 border rounded-lg">
             <Image src={image.imgSrc} alt={image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
+             <div className="space-y-2">
+                <Label htmlFor={`url-${image.id}`}>Bild-URL</Label>
+                <Input id={`url-${image.id}`} value={image.imgSrc.startsWith('data:') ? '' : image.imgSrc} onChange={(e) => onImageChange(image.id, e.target.value)} placeholder="https://example.com/image.png" />
+            </div>
             <div className="space-y-2">
                 <Label htmlFor={`hint-${image.id}`}>{image.title} - AI Hint</Label>
                 <Input id={`hint-${image.id}`} value={image.hint} onChange={(e) => onHintChange(image.id, e.target.value)} />
@@ -138,7 +142,7 @@ function ImageCard({ image, onImageChange, onHintChange }: { image: ImageType; o
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
             <Button variant="outline" size="sm" className="w-full" onClick={handleButtonClick}>
                 <Upload className="mr-2 h-4 w-4" />
-                Bild ändern
+                Bild hochladen
             </Button>
         </div>
     );
