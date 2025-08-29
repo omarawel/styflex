@@ -106,8 +106,8 @@ export default function Home() {
             <HeroSection />
             <ServiceCategories />
             <FeaturedSalonsSection />
-            <TrendingAndNewSection />
             <BenefitsSection />
+            <TrendingAndNewSection />
             <PlatformSection />
             <IndustryChoice />
             <PaymentsSection />
