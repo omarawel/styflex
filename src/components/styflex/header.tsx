@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { ChevronDown, Menu } from 'lucide-react';
-import { Sheet, SheetContent, SheetTrigger } from '../ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
 
@@ -63,6 +63,7 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent>
+                <SheetTitle className="sr-only">Menü</SheetTitle>
                 <nav className="flex flex-col space-y-4 mt-8">
                    {navLinks.map((link) => (
                     <Link key={link.href} href={link.href} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
