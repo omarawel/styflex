@@ -1,3 +1,4 @@
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { Header } from "@/components/styflex/header";
 import { HeroSection } from "@/components/styflex/hero-section";
 import { ServiceCategories } from "@/components/styflex/service-categories";
@@ -15,30 +16,70 @@ import { SalonsSection } from "@/components/styflex/salons-section";
 import { FaqSection } from "@/components/styflex/faq-section";
 import { ContactSection } from "@/components/styflex/contact-section";
 import { Footer } from "@/components/styflex/footer";
-
+import { LayoutDashboard, Calendar, ShoppingBag, Settings, User } from "lucide-react";
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col bg-background">
-      <Header />
-      <main>
-        <HeroSection />
-        <ServiceCategories />
-        <BenefitsSection />
-        <PlatformSection />
-        <IndustryChoice />
-        <PaymentsSection />
-        <ManagementSection />
-        <SubscriptionsSection />
-        <ComparisonSection />
-        <VipServiceSection />
-        <NfcCardsSection />
-        <ShopSection />
-        <SalonsSection />
-        <FaqSection />
-        <ContactSection />
-      </main>
-      <Footer />
-    </div>
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2 p-2">
+            <h1 className="text-2xl font-bold text-foreground">StyFlex</h1>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarGroup>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Dashboard" isActive>
+                  <LayoutDashboard />
+                  Dashboard
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Bookings">
+                  <Calendar />
+                  Bookings
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Shop">
+                  <ShoppingBag />
+                  Shop
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            </SidebarMenu>
+          </SidebarGroup>
+        </SidebarContent>
+      </Sidebar>
+      <SidebarInset>
+        <div className="flex min-h-screen flex-col bg-background">
+          <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+            <SidebarTrigger className="sm:hidden" />
+            <div className="ml-auto">
+              <Header />
+            </div>
+          </header>
+          <main>
+            <HeroSection />
+            <ServiceCategories />
+            <BenefitsSection />
+            <PlatformSection />
+            <IndustryChoice />
+            <PaymentsSection />
+            <ManagementSection />
+            <SubscriptionsSection />
+            <ComparisonSection />
+            <VipServiceSection />
+            <NfcCardsSection />
+            <ShopSection />
+            <SalonsSection />
+            <FaqSection />
+            <ContactSection />
+          </main>
+          <Footer />
+        </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }
