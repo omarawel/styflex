@@ -1,10 +1,13 @@
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 const recentUsers = [
     { id: 1, name: "Anna Müller", email: "anna.m@example.com", role: "customer", date: "2024-07-28" },
@@ -17,6 +20,12 @@ const pendingSalons = [
     { id: 2, name: "Nail Art Deluxe", email: "nails@deluxe.com", date: "2024-07-25" },
 ];
 
+const recentTransactions = [
+    { id: "txn_1", user: "Anna Müller", amount: "€45.00", service: "Klassischer Haarschnitt", date: "2024-07-28", status: "Completed" },
+    { id: "txn_2", user: "Ben Weber", amount: "€22.50", service: "Produktkauf", date: "2024-07-27", status: "Completed" },
+    { id: "txn_3", user: "Glamour Studio", amount: "€49.99", service: "Premium Badge Gebühr", date: "2024-07-26", status: "Completed" },
+];
+
 export default function AdminDashboardPage() {
   return (
     <div className="p-4 md:p-8 space-y-8">
@@ -25,7 +34,7 @@ export default function AdminDashboardPage() {
         <p className="text-muted-foreground">Übersicht und Verwaltung der StyFlex-Plattform.</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
                 <CardTitle className="text-sm font-medium">Gesamte Benutzer</CardTitle>
@@ -56,9 +65,86 @@ export default function AdminDashboardPage() {
                 <p className="text-xs text-muted-foreground">Ziel: € 10.000</p>
             </CardContent>
         </Card>
+        <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+                <CardTitle className="text-sm font-medium">Ausstehende Genehmigungen</CardTitle>
+                <Bell className="w-4 h-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+                <div className="text-2xl font-bold">{pendingSalons.length}</div>
+                <p className="text-xs text-muted-foreground">Salons warten auf Freischaltung</p>
+            </CardContent>
+        </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <Card className="lg:col-span-1">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+                <Settings className="w-5 h-5" />
+                Plattform-Einstellungen
+            </CardTitle>
+            <CardDescription>Verwalten Sie globale Einstellungen und Ankündigungen.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="flex items-center justify-between space-x-2 p-4 border rounded-lg">
+                <Label htmlFor="maintenance-mode" className="flex flex-col space-y-1">
+                    <span>Wartungsmodus</span>
+                    <span className="font-normal leading-snug text-muted-foreground">
+                        Schaltet die Seite für Benutzer vorübergehend ab.
+                    </span>
+                </Label>
+                <Switch id="maintenance-mode" />
+            </div>
+             <div className="space-y-2">
+              <Label htmlFor="announcement">Globale Ankündigung (optional)</Label>
+              <Input id="announcement" placeholder="z.B. Geplante Wartung am Sonntag um 2 Uhr." />
+            </div>
+          </CardContent>
+          <CardFooter>
+            <Button className="w-full">Einstellungen speichern</Button>
+          </CardFooter>
+        </Card>
+
+        <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle>Ausstehende Salon-Genehmigungen</CardTitle>
+                <CardDescription>Diese Salons warten auf ihre Freischaltung.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Salon Name</TableHead>
+                            <TableHead>E-Mail</TableHead>
+                            <TableHead className="text-right">Aktion</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {pendingSalons.map(salon => (
+                            <TableRow key={salon.id}>
+                                <TableCell className="font-medium">{salon.name}</TableCell>
+                                <TableCell>{salon.email}</TableCell>
+                                <TableCell className="text-right space-x-2">
+                                    <Button size="sm" variant="outline">Ablehnen</Button>
+                                    <Button size="sm">Genehmigen</Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                         {pendingSalons.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={3} className="text-center text-muted-foreground">
+                                    Keine ausstehenden Genehmigungen.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+      </div>
+
+       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
             <CardHeader>
                 <CardTitle>Zuletzt registrierte Benutzer</CardTitle>
@@ -106,41 +192,43 @@ export default function AdminDashboardPage() {
         </Card>
         <Card>
             <CardHeader>
-                <CardTitle>Ausstehende Salon-Genehmigungen</CardTitle>
-                <CardDescription>Diese Salons warten auf ihre Freischaltung.</CardDescription>
+                 <CardTitle className="flex items-center gap-2">
+                    <DollarSign className="w-5 h-5" />
+                    Letzte Transaktionen
+                </CardTitle>
+                <CardDescription>Eine Übersicht der letzten finanziellen Aktivitäten.</CardDescription>
             </CardHeader>
             <CardContent>
                  <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Salon Name</TableHead>
-                            <TableHead>E-Mail</TableHead>
-                            <TableHead className="text-right">Aktion</TableHead>
+                            <TableHead>Benutzer</TableHead>
+                            <TableHead>Betrag</TableHead>
+                            <TableHead>Status</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {pendingSalons.map(salon => (
-                            <TableRow key={salon.id}>
-                                <TableCell className="font-medium">{salon.name}</TableCell>
-                                <TableCell>{salon.email}</TableCell>
-                                <TableCell className="text-right space-x-2">
-                                    <Button size="sm" variant="outline">Ablehnen</Button>
-                                    <Button size="sm">Genehmigen</Button>
+                        {recentTransactions.map(txn => (
+                            <TableRow key={txn.id}>
+                                <TableCell>
+                                    <div className="font-medium">{txn.user}</div>
+                                    <div className="text-sm text-muted-foreground">{txn.service}</div>
+                                </TableCell>
+                                <TableCell>{txn.amount}</TableCell>
+                                <TableCell>
+                                    <Badge variant={txn.status === 'Completed' ? 'default' : 'destructive'} 
+                                        className={txn.status === 'Completed' ? 'bg-green-600' : ''}>
+                                        {txn.status}
+                                    </Badge>
                                 </TableCell>
                             </TableRow>
                         ))}
-                         {pendingSalons.length === 0 && (
-                            <TableRow>
-                                <TableCell colSpan={3} className="text-center text-muted-foreground">
-                                    Keine ausstehenden Genehmigungen.
-                                </TableCell>
-                            </TableRow>
-                        )}
                     </TableBody>
                 </Table>
             </CardContent>
         </Card>
       </div>
+
     </div>
   );
 }
