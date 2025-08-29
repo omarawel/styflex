@@ -2,8 +2,9 @@
 'use client';
 
 import Link from 'next/link';
+import React from 'react';
 import { usePathname } from 'next/navigation';
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarHeader, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarHeader, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
 import { Header } from "@/components/styflex/header";
 import { HeroSection } from "@/components/styflex/hero-section";
 import { ServiceCategories } from "@/components/styflex/service-categories";
@@ -21,11 +22,17 @@ import { SalonsSection } from "@/components/styflex/salons-section";
 import { FaqSection } from "@/components/styflex/faq-section";
 import { ContactSection } from "@/components/styflex/contact-section";
 import { Footer } from "@/components/styflex/footer";
-import { LayoutDashboard, Calendar, ShoppingBag, Settings, User } from "lucide-react";
+import { LayoutDashboard, Calendar, ShoppingBag, LogIn, LogOut } from "lucide-react";
+import DashboardPage from './dashboard/page';
+import BookingsPage from './bookings/page';
 
 export default function Home() {
   const pathname = usePathname();
-  const isDashboard = pathname === '/dashboard';
+  const isDashboard = pathname.startsWith('/dashboard');
+  const isBookings = pathname.startsWith('/bookings');
+
+  // Simulated authentication state
+  const [isLoggedIn, setIsLoggedIn] = React.useState(false);
 
   return (
     <SidebarProvider>
@@ -38,22 +45,26 @@ export default function Home() {
         <SidebarContent>
           <SidebarGroup>
             <SidebarMenu>
-              <SidebarMenuItem>
-                <Link href="/dashboard" passHref>
-                  <SidebarMenuButton tooltip="Dashboard" isActive={pathname.startsWith('/dashboard')}>
-                    <LayoutDashboard />
-                    Dashboard
-                  </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                 <Link href="/bookings" passHref>
-                    <SidebarMenuButton tooltip="Bookings" isActive={pathname.startsWith('/bookings')}>
-                    <Calendar />
-                    Bookings
-                    </SidebarMenuButton>
-                </Link>
-              </SidebarMenuItem>
+              {isLoggedIn && (
+                <>
+                  <SidebarMenuItem>
+                    <Link href="/dashboard" passHref>
+                      <SidebarMenuButton tooltip="Dashboard" isActive={pathname.startsWith('/dashboard')}>
+                        <LayoutDashboard />
+                        Dashboard
+                      </SidebarMenuButton>
+                    </Link>
+                  </SidebarMenuItem>
+                  <SidebarMenuItem>
+                    <Link href="/bookings" passHref>
+                      <SidebarMenuButton tooltip="Bookings" isActive={pathname.startsWith('/bookings')}>
+                        <Calendar />
+                        Bookings
+                      </SidebarMenuButton>
+                    </Link>
+                  </SidebarMenuItem>
+                </>
+              )}
               <SidebarMenuItem>
                  <Link href="/#shop" passHref>
                     <SidebarMenuButton tooltip="Shop">
@@ -65,6 +76,16 @@ export default function Home() {
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
+        <SidebarFooter>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                    <SidebarMenuButton onClick={() => setIsLoggedIn(!isLoggedIn)}>
+                        {isLoggedIn ? <LogOut /> : <LogIn />}
+                        {isLoggedIn ? 'Logout' : 'Login'}
+                    </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarFooter>
       </Sidebar>
       <SidebarInset>
         <div className="flex min-h-screen flex-col bg-background">
@@ -75,29 +96,31 @@ export default function Home() {
             </div>
           </header>
           
-          {isDashboard ? (
-            <main>
-                {/* Dashboard content will be loaded via pages router */}
-            </main>
-          ) : (
-            <main>
-              <HeroSection />
-              <ServiceCategories />
-              <BenefitsSection />
-              <PlatformSection />
-              <IndustryChoice />
-              <PaymentsSection />
-              <ManagementSection />
-              <SubscriptionsSection />
-              <ComparisonSection />
-              <VipServiceSection />
-              <NfcCardsSection />
-              <ShopSection />
-              <SalonsSection />
-              <FaqSection />
-              <ContactSection />
-            </main>
-          )}
+          <main>
+            {isDashboard ? (
+                <DashboardPage />
+            ) : isBookings ? (
+                <BookingsPage />
+            ) : (
+              <>
+                <HeroSection />
+                <ServiceCategories />
+                <BenefitsSection />
+                <PlatformSection />
+                <IndustryChoice />
+                <PaymentsSection />
+                <ManagementSection />
+                <SubscriptionsSection />
+                <ComparisonSection />
+                <VipServiceSection />
+                <NfcCardsSection />
+                <ShopSection />
+                <SalonsSection />
+                <FaqSection />
+                <ContactSection />
+              </>
+            )}
+          </main>
 
           <Footer />
         </div>
