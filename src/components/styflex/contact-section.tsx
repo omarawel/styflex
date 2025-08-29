@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/context/language-context";
-import { Github, Twitter, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 
 export function ContactSection() {
   const { t } = useLanguage();
@@ -23,18 +23,6 @@ export function ContactSection() {
             <p className="text-muted-foreground mb-2"><strong>{t('email')}:</strong> support@styflex.de</p>
             <p className="text-muted-foreground mb-2"><strong>{t('phone')}:</strong> +49 211 12345678</p>
             <p className="text-muted-foreground mb-2"><strong>{t('address')}:</strong> Musterstraße 1, 40213 Düsseldorf, Deutschland</p>
-            <h3 className="text-2xl font-bold text-foreground mt-8 mb-4">{t('followUs')}</h3>
-            <div className="flex space-x-4">
-              <a href="#" className="text-muted-foreground hover:text-primary">
-                <Github className="w-6 h-6" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary">
-                <Twitter className="w-6 h-6" />
-              </a>
-              <a href="#" className="text-muted-foreground hover:text-primary">
-                <Mail className="w-6 h-6" />
-              </a>
-            </div>
           </div>
           <div>
             <h3 className="text-2xl font-bold text-foreground mb-4">{t('sendMessage')}</h3>
