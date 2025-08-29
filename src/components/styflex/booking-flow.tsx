@@ -98,6 +98,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                                 key={service} 
                                 variant={booking.selectedServices.includes(service) ? 'default' : 'outline'} 
                                 onClick={() => handleToggleService(service)}
+                                className="h-auto whitespace-normal py-2"
                             >
                                 {service}
                             </Button>
