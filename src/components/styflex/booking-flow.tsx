@@ -55,10 +55,11 @@ function BookingProgressBar({ step }: { step: number }) {
 
 export function BookingFlow({ booking, setBooking }: { booking: BookingState; setBooking: (state: BookingState | null) => void; }) {
     const { t } = useLanguage();
-    const { user } = useAuth();
+    const { user, loading: authLoading } = useAuth();
     const { toast } = useToast();
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isCheckingAuth, setIsCheckingAuth] = useState(false);
     
     const handleToggleService = (service: string) => {
         const newSelectedServices = booking.selectedServices.includes(service)
@@ -81,15 +82,27 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
     };
     
     const handleConfirmBooking = async () => {
-        if (!user) {
+        setIsCheckingAuth(true);
+
+        // This gives the auth state a moment to settle if it's still loading
+        if (authLoading) {
+            await new Promise(resolve => setTimeout(resolve, 500));
+        }
+
+        const currentUser = useAuth.getState().user;
+
+        if (!currentUser) {
             toast({
                 title: "Anmeldung erforderlich",
                 description: "Bitte melden Sie sich an, um einen Termin zu buchen.",
                 variant: "destructive",
             });
             router.push('/auth');
+            setIsCheckingAuth(false);
             return;
         }
+
+        setIsCheckingAuth(false);
 
         if (!booking.selectedDate || !booking.selectedTime || booking.selectedServices.length === 0) {
             toast({ title: "Fehlende Informationen", description: "Bitte füllen Sie alle Felder aus.", variant: "destructive" });
@@ -99,7 +112,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
         setIsSubmitting(true);
         try {
             await addDoc(collection(db, "bookings"), {
-                userId: user.uid,
+                userId: currentUser.uid,
                 salon: booking.salon,
                 services: booking.selectedServices,
                 date: booking.selectedDate,
@@ -123,6 +136,12 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
 
     const selectedServicesText = booking.selectedServices.join(', ');
 
+    const getButtonText = () => {
+        if (isCheckingAuth) return "Benutzer wird geprüft...";
+        if (isSubmitting) return "Wird gebucht...";
+        return t('bookWithBinding');
+    }
+
     return (
         <div id="booking-container" className="mb-16 bg-card rounded-2xl p-4 md:p-8 shadow-lg transition-all duration-500">
             <h3 className="text-2xl font-bold mb-6 text-foreground">{t('bookAppointmentAt')} {booking.salon}</h3>
@@ -138,7 +157,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                                 key={service} 
                                 variant={booking.selectedServices.includes(service) ? 'default' : 'outline'} 
                                 onClick={() => handleToggleService(service)}
-                                className="h-auto whitespace-normal py-2"
+                                className="h-auto whitespace-normal py-2 text-wrap"
                             >
                                 {service}
                             </Button>
@@ -187,8 +206,8 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                         <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
                         <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
                     </div>
-                    <Button className="mt-6 w-full md:w-auto" size="lg" onClick={handleConfirmBooking} disabled={isSubmitting}>
-                        {isSubmitting ? 'Wird gebucht...' : t('bookWithBinding')}
+                    <Button className="mt-6 w-full md:w-auto" size="lg" onClick={handleConfirmBooking} disabled={isSubmitting || isCheckingAuth}>
+                        {getButtonText()}
                     </Button>
                 </div>
             )}

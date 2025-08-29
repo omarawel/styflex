@@ -71,7 +71,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // Fallback if doc doesn't exist for some reason
         userWithData = { ...firebaseUser, role: 'customer', onboardingCompleted: false };
     }
-    setUser(userWithData);
+    // Set user state in Zustand store
+    useAuthStore.setState({ user: userWithData });
     return userWithData;
   }
 
@@ -80,9 +81,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (firebaseUser) {
         await fetchUserData(firebaseUser);
       } else {
-        setUser(null);
+        useAuthStore.setState({ user: null });
       }
-      setLoading(false);
+      useAuthStore.setState({ loading: false });
     });
     return () => unsubscribe();
   }, []);
@@ -90,9 +91,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const refreshUser = async () => {
     const currentUser = auth.currentUser;
     if (currentUser) {
-      setLoading(true);
+      useAuthStore.setState({ loading: true });
       await fetchUserData(currentUser);
-      setLoading(false);
+      useAuthStore.setState({ loading: false });
     }
   }
 
@@ -111,7 +112,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await setDoc(userDocRef, userData);
 
     const userWithRole: AuthUser = { ...firebaseUser, ...userData };
-    setUser(userWithRole);
+    useAuthStore.setState({ user: userWithRole });
 
     return userCredential;
   };
@@ -123,8 +124,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateUserOnboarding = async (data: any) => {
-    if (!user) throw new Error("User not authenticated");
-    const userDocRef = doc(db, "users", user.uid);
+    const currentUser = useAuthStore.getState().user;
+    if (!currentUser) throw new Error("User not authenticated");
+    const userDocRef = doc(db, "users", currentUser.uid);
     await updateDoc(userDocRef, {
         ...data,
         onboardingCompleted: true,
@@ -154,10 +156,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
+// This hook provides reactive state for components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  return context;
+  // Subscribe to Zustand store changes
+  const { user, loading } = useAuthStore();
+  return { ...context, user, loading };
 };
+
+// Add a static property to the hook for direct, non-reactive access to the store
+useAuth.getState = useAuthStore.getState;
