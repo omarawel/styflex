@@ -1,8 +1,9 @@
+
 'use client';
 
 import Link from "next/link";
 import Image from "next/image";
-import { Github, Twitter } from "lucide-react";
+import { Github, Twitter, Facebook, Instagram } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
 
 export function Footer() {
@@ -41,6 +42,12 @@ export function Footer() {
               </a>
               <a href="#" className="text-gray-400 hover:text-white">
                 <Twitter className="w-6 h-6" />
+              </a>
+              <a href="#" className="text-gray-400 hover:text-white">
+                <Facebook className="w-6 h-6" />
+              </a>
+               <a href="#" className="text-gray-400 hover:text-white">
+                <Instagram className="w-6 h-6" />
               </a>
             </div>
           </div>
