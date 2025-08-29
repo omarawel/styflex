@@ -1,12 +1,15 @@
 
+'use client';
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
 import { Upload } from "lucide-react";
+import React, { useState, useRef } from "react";
 
-const sections = {
+const initialSections = {
   hero: {
     title: "Hero Section",
     images: [
@@ -98,8 +101,28 @@ const sections = {
   }
 };
 
+type ImageType = { id: string; title: string; imgSrc: string; hint: string };
 
-function ImageCard({ image }: { image: { id: string, title: string, imgSrc: string, hint: string } }) {
+function ImageCard({ image, onImageChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; }) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleButtonClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                if (e.target?.result) {
+                    onImageChange(image.id, e.target.result as string);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
     return (
         <div className="space-y-4 p-4 border rounded-lg">
             <Image src={image.imgSrc} alt={image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
@@ -107,13 +130,15 @@ function ImageCard({ image }: { image: { id: string, title: string, imgSrc: stri
                 <Label htmlFor={`hint-${image.id}`}>{image.title} - AI Hint</Label>
                 <Input id={`hint-${image.id}`} defaultValue={image.hint} />
             </div>
-            <Button variant="outline" size="sm" className="w-full">
+            <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+            <Button variant="outline" size="sm" className="w-full" onClick={handleButtonClick}>
                 <Upload className="mr-2 h-4 w-4" />
                 Bild ändern
             </Button>
         </div>
-    )
+    );
 }
+
 
 function SectionCard({ section, children }: { section: { title: string, description?: string }, children: React.ReactNode }) {
     return (
@@ -134,6 +159,36 @@ function SectionCard({ section, children }: { section: { title: string, descript
 
 
 export default function AdminHomepageImagesPage() {
+  const [sections, setSections] = useState(initialSections);
+
+  const handleImageChange = (id: string, newSrc: string) => {
+      setSections(prevSections => {
+          const newSections = JSON.parse(JSON.stringify(prevSections)); // Deep copy
+          
+          for (const key in newSections) {
+              const section = newSections[key as keyof typeof newSections];
+              if (section.images) {
+                  const imageIndex = section.images.findIndex((img: ImageType) => img.id === id);
+                  if (imageIndex > -1) {
+                      section.images[imageIndex].imgSrc = newSrc;
+                      return newSections;
+                  }
+              }
+              if (section.groups) {
+                  for (const group of section.groups) {
+                       const imageIndex = group.images.findIndex((img: ImageType) => img.id === id);
+                       if (imageIndex > -1) {
+                           group.images[imageIndex].imgSrc = newSrc;
+                           return newSections;
+                       }
+                  }
+              }
+          }
+
+          return newSections;
+      });
+  };
+
   return (
     <div className="p-4 md:p-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
@@ -146,18 +201,18 @@ export default function AdminHomepageImagesPage() {
       <div className="space-y-8">
 
         <SectionCard section={sections.hero}>
-            <ImageCard image={sections.hero.images[0]} />
+            <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} />
         </SectionCard>
         
         <SectionCard section={sections.serviceCategories}>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} />)}
+                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
             </div>
         </SectionCard>
         
         <SectionCard section={sections.featuredSalons}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} />)}
+                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
             </div>
         </SectionCard>
         
@@ -166,7 +221,7 @@ export default function AdminHomepageImagesPage() {
                 <div key={group.title} className="mb-8 last:mb-0">
                     <h3 className="text-lg font-semibold mb-4 border-b pb-2">{group.title}</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {group.images.map(image => <ImageCard key={image.id} image={image} />)}
+                        {group.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
                     </div>
                 </div>
             ))}
@@ -174,31 +229,31 @@ export default function AdminHomepageImagesPage() {
         
         <SectionCard section={sections.platform}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} />)}
+                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
             </div>
         </SectionCard>
         
         <SectionCard section={sections.industryChoice}>
-             <ImageCard image={sections.industryChoice.images[0]} />
+             <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageChange} />
         </SectionCard>
 
         <SectionCard section={sections.payments}>
-             <ImageCard image={sections.payments.images[0]} />
+             <ImageCard image={sections.payments.images[0]} onImageChange={handleImageChange} />
         </SectionCard>
 
         <SectionCard section={sections.vip}>
-             <ImageCard image={sections.vip.images[0]} />
+             <ImageCard image={sections.vip.images[0]} onImageChange={handleImageChange} />
         </SectionCard>
         
         <SectionCard section={sections.shop}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} />)}
+                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
             </div>
         </SectionCard>
 
         <SectionCard section={sections.premierSalons}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} />)}
+                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
             </div>
         </SectionCard>
 
