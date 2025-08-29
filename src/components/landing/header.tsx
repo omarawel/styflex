@@ -79,9 +79,11 @@ export function Header() {
           <div className="hidden lg:flex items-center gap-2">
             <LanguageSwitcher />
             <ThemeToggle />
-            <Button variant="ghost">Anmelden</Button>
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
-              Registrieren
+            <Button asChild variant="ghost">
+              <Link href="/login">Anmelden</Link>
+            </Button>
+            <Button asChild className="bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
+              <Link href="/register">Registrieren</Link>
             </Button>
           </div>
 
@@ -94,7 +96,8 @@ export function Header() {
             </SheetTrigger>
             <SheetContent side="right">
               <SheetHeader>
-                <SheetTitle className="sr-only">Mobiles Menü</SheetTitle>
+                <SheetTitle>Menü</SheetTitle>
+                <span className="sr-only">Mobiles Menü</span>
               </SheetHeader>
               <div className="flex flex-col gap-6 p-6">
                 <Link href="/" className="flex items-center gap-2">
@@ -117,8 +120,12 @@ export function Header() {
                         <LanguageSwitcher />
                         <ThemeToggle />
                     </div>
-                  <Button variant="outline">Anmelden</Button>
-                  <Button>Registrieren</Button>
+                  <Button asChild variant="outline">
+                    <Link href="/login">Anmelden</Link>
+                  </Button>
+                  <Button asChild>
+                    <Link href="/register">Registrieren</Link>
+                  </Button>
                 </div>
               </div>
             </SheetContent>
