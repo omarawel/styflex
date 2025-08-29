@@ -6,28 +6,132 @@ import { Label } from "@/components/ui/label";
 import Image from "next/image";
 import { Upload } from "lucide-react";
 
-const homepageImages = {
+const sections = {
   hero: {
     title: "Hero Section",
-    imgSrc: "https://picsum.photos/1200/600",
-    hint: "salon software"
+    images: [
+        { id: "hero-main", title: "Hero Image", imgSrc: "https://picsum.photos/1200/600", hint: "salon software" }
+    ]
+  },
+  serviceCategories: {
+      title: "Top-Beauty-Dienstleistungen",
+      images: [
+          { id: "cat-salon", title: "Salon", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
+          { id: "cat-barber", title: "Barber", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
+          { id: "cat-haircolor", title: "Haarfarbe", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
+          { id: "cat-styling", title: "Styling", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
+      ]
+  },
+  featuredSalons: {
+      title: "Unsere Top Salons",
+      images: [
+          { id: "feat-luxury", title: "Luxury Cuts", imgSrc: "https://picsum.photos/400/250?random=31", hint: "luxury salon interior" },
+          { id: "feat-modern", title: "The Modern Barber", imgSrc: "https://picsum.photos/400/250?random=32", hint: "modern barber smiling" },
+          { id: "feat-colorista", title: "Colorista Studio", imgSrc: "https://picsum.photos/400/250?random=33", hint: "hair color specialist" },
+      ]
+  },
+  trendingAndNew: {
+      title: "Neu & Trending",
+      description: "Bilder für 'Neu bei Styflex' und 'Trending'",
+      groups: [
+          { 
+              title: "Neu bei Styflex",
+              images: [
+                  { id: "new-nails", title: "Debbie Beck - Nails", imgSrc: "https://picsum.photos/400/250?random=41", hint: "nail salon interior" },
+                  { id: "new-ivan", title: "Ivan Martynov Hair", imgSrc: "https://picsum.photos/400/250?random=42", hint: "modern hair salon" },
+                  { id: "new-classic", title: "The Classic Cut", imgSrc: "https://picsum.photos/400/250?random=43", hint: "classic barbershop" },
+                  { id: "new-wellness", title: "Wellness Oase", imgSrc: "https://picsum.photos/400/250?random=44", hint: "spa relaxing" },
+              ]
+          },
+          {
+              title: "Trending",
+              images: [
+                  { id: "trend-ginis", title: "Ginis Nails", imgSrc: "https://picsum.photos/400/250?random=51", hint: "pedicure chairs" },
+                  { id: "trend-retro", title: "Retro 36 Barber", imgSrc: "https://picsum.photos/400/250?random=52", hint: "retro barber chair" },
+                  { id: "trend-urban", title: "Urban Hair", imgSrc: "https://picsum.photos/400/250?random=53", hint: "urban hair salon" },
+                  { id: "trend-lounge", title: "Beauty Lounge", imgSrc: "https://picsum.photos/400/250?random=54", hint: "elegant beauty lounge" },
+              ]
+          }
+      ]
+  },
+  platform: {
+    title: "Eine Plattform für alle",
+    images: [
+      { id: "platform-salon", title: "Platform - Salon", imgSrc: "https://picsum.photos/400/300", hint: "salon interior" },
+      { id: "platform-barber", title: "Platform - Barber", imgSrc: "https://picsum.photos/400/301", hint: "barber shop" },
+      { id: "platform-customer", title: "Platform - Customer", imgSrc: "https://picsum.photos/400/302", hint: "customer smiling" },
+    ]
+  },
+  industryChoice: {
+      title: "Die bevorzugte Wahl der Branche",
+      images: [
+          { id: "industry-testimonial", title: "Testimonial Image", imgSrc: "https://picsum.photos/400/200", hint: "happy customer" }
+      ]
   },
   payments: {
-    title: "Payments Section",
-    imgSrc: "https://picsum.photos/800/600",
-    hint: "payment terminal"
+    title: "Zahlungen Section",
+    images: [
+        { id: "payments-main", title: "Payments Image", imgSrc: "https://picsum.photos/800/600", hint: "payment terminal" }
+    ]
   },
   vip: {
     title: "VIP Service Section",
-    imgSrc: "https://picsum.photos/800/601",
-    hint: "luxury beauty"
+    images: [
+        { id: "vip-main", title: "VIP Image", imgSrc: "https://picsum.photos/800/601", hint: "luxury beauty" }
+    ]
   },
-  platform: [
-    { title: "Platform - Salon", imgSrc: "https://picsum.photos/400/300", hint: "salon interior" },
-    { title: "Platform - Barber", imgSrc: "https://picsum.photos/400/301", hint: "barber shop" },
-    { title: "Platform - Customer", imgSrc: "https://picsum.photos/400/302", hint: "customer smiling" },
-  ]
+  shop: {
+      title: "Beauty Essentials Shop",
+      images: [
+          { id: "shop-wella", title: "Wella Organic Shampoo", imgSrc: "https://picsum.photos/400/310", hint: "shampoo bottle" },
+          { id: "shop-schwarzkopf", title: "Schwarzkopf Styling Gel", imgSrc: "https://picsum.photos/400/311", hint: "hair gel" },
+          { id: "shop-nivea", title: "Nivea Facial Cleanser", imgSrc: "https://picsum.photos/400/312", hint: "face cleanser" },
+      ]
+  },
+  premierSalons: {
+      title: "Entdecke Premier Salons",
+      images: [
+          { id: "premier-glam", title: "Glam Studio Altstadt", imgSrc: "https://picsum.photos/300/200", hint: "modern salon" },
+          { id: "premier-chic", title: "Chic Salon Oberkassel", imgSrc: "https://picsum.photos/300/201", hint: "classy salon" },
+          { id: "premier-elegance", title: "Elegance Spa Flingern", imgSrc: "https://picsum.photos/300/202", hint: "spa interior" },
+      ]
+  }
 };
+
+
+function ImageCard({ image }: { image: { id: string, title: string, imgSrc: string, hint: string } }) {
+    return (
+        <div className="space-y-4 p-4 border rounded-lg">
+            <Image src={image.imgSrc} alt={image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
+            <div className="space-y-2">
+                <Label htmlFor={`hint-${image.id}`}>{image.title} - AI Hint</Label>
+                <Input id={`hint-${image.id}`} defaultValue={image.hint} />
+            </div>
+            <Button variant="outline" size="sm" className="w-full">
+                <Upload className="mr-2 h-4 w-4" />
+                Bild ändern
+            </Button>
+        </div>
+    )
+}
+
+function SectionCard({ section, children }: { section: { title: string, description?: string }, children: React.ReactNode }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>{section.title}</CardTitle>
+                {section.description && <CardDescription>{section.description}</CardDescription>}
+            </CardHeader>
+            <CardContent>
+                {children}
+            </CardContent>
+            <CardFooter>
+                <Button>Änderungen für "{section.title}" speichern</Button>
+            </CardFooter>
+        </Card>
+    )
+}
+
 
 export default function AdminHomepageImagesPage() {
   return (
@@ -40,101 +144,63 @@ export default function AdminHomepageImagesPage() {
       </div>
 
       <div className="space-y-8">
-        <Card>
-          <CardHeader>
-            <CardTitle>{homepageImages.hero.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              <Image src={homepageImages.hero.imgSrc} alt={homepageImages.hero.title} width={600} height={300} className="rounded-lg shadow-md" />
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="hero-hint">AI Image Hint</Label>
-                  <Input id="hero-hint" defaultValue={homepageImages.hero.hint} />
-                </div>
-                <Button variant="outline">
-                  <Upload className="mr-2 h-4 w-4" />
-                  Bild ändern
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter>
-            <Button>Änderungen speichern</Button>
-          </CardFooter>
-        </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{homepageImages.payments.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              <Image src={homepageImages.payments.imgSrc} alt={homepageImages.payments.title} width={400} height={300} className="rounded-lg shadow-md" />
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="payments-hint">AI Image Hint</Label>
-                  <Input id="payments-hint" defaultValue={homepageImages.payments.hint} />
-                </div>
-                <Button variant="outline">
-                  <Upload className="mr-2 h-4 w-4" />
-                  Bild ändern
-                </Button>
-              </div>
+        <SectionCard section={sections.hero}>
+            <ImageCard image={sections.hero.images[0]} />
+        </SectionCard>
+        
+        <SectionCard section={sections.serviceCategories}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} />)}
             </div>
-          </CardContent>
-           <CardFooter>
-            <Button>Änderungen speichern</Button>
-          </CardFooter>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>{homepageImages.vip.title}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-              <Image src={homepageImages.vip.imgSrc} alt={homepageImages.vip.title} width={400} height={300} className="rounded-lg shadow-md" />
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="vip-hint">AI Image Hint</Label>
-                  <Input id="vip-hint" defaultValue={homepageImages.vip.hint} />
-                </div>
-                <Button variant="outline">
-                  <Upload className="mr-2 h-4 w-4" />
-                  Bild ändern
-                </Button>
-              </div>
+        </SectionCard>
+        
+        <SectionCard section={sections.featuredSalons}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} />)}
             </div>
-          </CardContent>
-           <CardFooter>
-            <Button>Änderungen speichern</Button>
-          </CardFooter>
-        </Card>
-
-         <Card>
-          <CardHeader>
-            <CardTitle>Platform Section</CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {homepageImages.platform.map((image) => (
-                <div key={image.title} className="space-y-4">
-                     <Image src={image.imgSrc} alt={image.title} width={400} height={300} className="rounded-lg shadow-md" />
-                     <div className="space-y-2">
-                        <Label htmlFor={`platform-hint-${image.title}`}>{image.title} - AI Hint</Label>
-                        <Input id={`platform-hint-${image.title}`} defaultValue={image.hint} />
-                     </div>
-                      <Button variant="outline" size="sm">
-                        <Upload className="mr-2 h-4 w-4" />
-                        Bild ändern
-                    </Button>
+        </SectionCard>
+        
+        <SectionCard section={sections.trendingAndNew}>
+            {sections.trendingAndNew.groups.map(group => (
+                <div key={group.title} className="mb-8 last:mb-0">
+                    <h3 className="text-lg font-semibold mb-4 border-b pb-2">{group.title}</h3>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        {group.images.map(image => <ImageCard key={image.id} image={image} />)}
+                    </div>
                 </div>
             ))}
-          </CardContent>
-           <CardFooter>
-            <Button>Alle Platform-Änderungen speichern</Button>
-          </CardFooter>
-        </Card>
+        </SectionCard>
+        
+        <SectionCard section={sections.platform}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} />)}
+            </div>
+        </SectionCard>
+        
+        <SectionCard section={sections.industryChoice}>
+             <ImageCard image={sections.industryChoice.images[0]} />
+        </SectionCard>
+
+        <SectionCard section={sections.payments}>
+             <ImageCard image={sections.payments.images[0]} />
+        </SectionCard>
+
+        <SectionCard section={sections.vip}>
+             <ImageCard image={sections.vip.images[0]} />
+        </SectionCard>
+        
+        <SectionCard section={sections.shop}>
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} />)}
+            </div>
+        </SectionCard>
+
+        <SectionCard section={sections.premierSalons}>
+             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} />)}
+            </div>
+        </SectionCard>
 
       </div>
     </div>
