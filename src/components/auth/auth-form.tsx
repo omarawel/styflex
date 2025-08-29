@@ -23,7 +23,7 @@ export function AuthForm() {
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const { signUp, signIn, user, refreshUser } = useAuth();
+  const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -57,20 +57,18 @@ export function AuthForm() {
 
     setIsLoading(true);
     try {
-      let userRole = role;
       if (isLogin) {
         const loggedInUser = await signIn(email, password);
-        await refreshUser(); // Ensure we have the latest user data including role
-        userRole = loggedInUser.role || 'customer';
         toast({ title: "Login erfolgreich", description: "Willkommen zurück!" });
-
+        redirectToDashboard(loggedInUser.role);
       } else {
         await signUp(email, password, role);
         toast({ title: "Registrierung erfolgreich", description: "Willkommen! Lass uns dein Profil einrichten." });
+        // After sign-up, the user state will update via the onAuthStateChanged listener,
+        // and the useEffect hook will handle the redirection.
+        // We can just push to the generic dashboard, and the logic will handle the rest.
+        router.push('/dashboard');
       }
-      // Manually get updated user role for redirection
-      const authUser = useAuth.getState().user;
-      redirectToDashboard(authUser?.role);
     } catch (error: any) {
       toast({
         title: "Fehler",

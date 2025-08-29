@@ -118,7 +118,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signIn = async (email: string, pass: string): Promise<AuthUser> => {
     const userCredential = await signInWithEmailAndPassword(auth, email, pass);
-    return await fetchUserData(userCredential.user);
+    const userWithData = await fetchUserData(userCredential.user);
+    return userWithData;
   };
 
   const updateUserOnboarding = async (data: any) => {
@@ -158,6 +159,5 @@ export const useAuth = () => {
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  // Expose Zustand's getState for immediate access if needed
-  return { ...context, getState: useAuthStore.getState };
+  return context;
 };
