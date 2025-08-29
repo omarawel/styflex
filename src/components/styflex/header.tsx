@@ -38,23 +38,31 @@ export function Header() {
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
            <Link href="/" className="text-2xl font-bold text-foreground">StyFlex</Link>
-           <nav className="hidden md:flex gap-4">
+           <nav className="hidden md:flex gap-2">
                {navLinks.map((link: { href: string; label: string }) => (
-                <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
-                  {link.label}
-                </Link>
+                <Button asChild variant="ghost" key={link.href}>
+                  <Link href={link.href} className="text-sm font-medium">
+                    {link.label}
+                  </Link>
+                </Button>
               ))}
               {isLoggedIn && (
                 <>
-                   <Link href="/dashboard" className={`text-sm font-medium hover:text-primary transition-colors ${pathname.startsWith('/dashboard') ? 'text-primary' : 'text-muted-foreground'}`}>
-                      Dashboard
-                    </Link>
-                    <Link href="/bookings" className={`text-sm font-medium hover:text-primary transition-colors ${pathname.startsWith('/bookings') ? 'text-primary' : 'text-muted-foreground'}`}>
-                      Bookings
-                    </Link>
-                    <Link href="/vip-stylists" className={`text-sm font-medium hover:text-primary transition-colors ${pathname.startsWith('/vip-stylists') ? 'text-primary' : 'text-muted-foreground'}`}>
-                      VIP Stylisten
-                    </Link>
+                   <Button asChild variant={pathname.startsWith('/dashboard') ? 'secondary' : 'ghost'}>
+                      <Link href="/dashboard" className="text-sm font-medium">
+                        Dashboard
+                      </Link>
+                    </Button>
+                    <Button asChild variant={pathname.startsWith('/bookings') ? 'secondary' : 'ghost'}>
+                      <Link href="/bookings" className="text-sm font-medium">
+                        Bookings
+                      </Link>
+                    </Button>
+                    <Button asChild variant={pathname.startsWith('/vip-stylists') ? 'secondary' : 'ghost'}>
+                      <Link href="/vip-stylists" className="text-sm font-medium">
+                        VIP Stylisten
+                      </Link>
+                    </Button>
                 </>
               )}
             </nav>
