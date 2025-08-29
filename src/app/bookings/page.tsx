@@ -1,68 +1,137 @@
 
 'use client';
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar } from "lucide-react";
+import { Calendar, Clock, MapPin, Scissors, Tag } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useEffect, useState } from "react";
+import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import type { Timestamp } from "firebase/firestore";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+
+interface Booking {
+  id: string;
+  salon: string;
+  services: string[];
+  date: Timestamp;
+  time: string;
+}
 
 export default function BookingsPage() {
   const { user, loading } = useAuth();
+  const [bookings, setBookings] = useState<Booking[]>([]);
+  const [isLoadingBookings, setIsLoadingBookings] = useState(true);
 
-  if (loading) {
+  useEffect(() => {
+    const fetchBookings = async () => {
+      if (user) {
+        try {
+          const q = query(
+            collection(db, "bookings"), 
+            where("userId", "==", user.uid),
+            orderBy("date", "desc")
+          );
+          const querySnapshot = await getDocs(q);
+          const userBookings = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
+          setBookings(userBookings);
+        } catch (error) {
+          console.error("Error fetching bookings: ", error);
+        } finally {
+          setIsLoadingBookings(false);
+        }
+      } else if (!loading) {
+        setIsLoadingBookings(false);
+      }
+    };
+
+    fetchBookings();
+  }, [user, loading]);
+
+  if (loading || isLoadingBookings) {
      return (
         <div className="p-4 md:p-8">
-            <Card>
-                <CardHeader>
-                    <Skeleton className="h-8 w-48" />
-                    <Skeleton className="h-4 w-64 mt-2" />
-                </CardHeader>
-                <CardContent>
-                    <div className="flex flex-col items-center justify-center text-center h-64 border-2 border-dashed rounded-lg">
-                        <Skeleton className="h-12 w-12 rounded-full" />
-                        <Skeleton className="h-6 w-40 mt-4" />
-                        <Skeleton className="h-4 w-56 mt-2" />
-                    </div>
-                </CardContent>
-            </Card>
+            <Skeleton className="h-8 w-48 mb-8" />
+            <div className="space-y-6">
+              {[...Array(3)].map((_, i) => (
+                <Card key={i}>
+                  <CardHeader>
+                    <Skeleton className="h-6 w-1/2" />
+                    <Skeleton className="h-4 w-1/3 mt-2" />
+                  </CardHeader>
+                  <CardContent>
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4 mt-2" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
         </div>
      )
   }
 
   return (
     <div className="p-4 md:p-8">
-        <div className="max-w-2xl mx-auto">
-            <h1 className="text-3xl font-bold mb-8">Termine</h1>
-            <Card>
-                <CardContent className="p-8">
-                {user ? (
-                    <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-64">
-                        <Calendar className="w-16 h-16 mb-6 text-primary" />
-                        <h2 className="text-2xl font-semibold text-foreground mb-2">Keine Termine</h2>
-                        <p className="mb-6">Wenn Sie eine Dienstleistung buchen, wird sie hier angezeigt.</p>
-                        <Button asChild>
+        <div className="max-w-3xl mx-auto">
+            <h1 className="text-3xl font-bold mb-8">Meine Termine</h1>
+            
+            {!user ? (
+                <Card>
+                    <CardContent className="p-8">
+                        <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-64">
+                            <Calendar className="w-16 h-16 mb-6" />
+                            <h2 className="text-2xl font-semibold text-foreground mb-2">Termine verwalten</h2>
+                            <p className="max-w-sm mb-6">Melde dich an oder registriere dich, um bevorstehende und vergangene Termine zu sehen.</p>
+                            <div className="flex flex-col sm:flex-row gap-4 w-full max-w-xs">
+                                <Button asChild className="w-full">
+                                    <Link href="/auth">Anmelden oder registrieren</Link>
+                                </Button>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            ) : bookings.length === 0 ? (
+                <Alert>
+                    <Calendar className="h-4 w-4" />
+                    <AlertTitle>Keine Termine gefunden</AlertTitle>
+                    <AlertDescription>
+                        Du hast noch keine Termine gebucht. Finde jetzt deinen nächsten Beauty-Termin!
+                         <Button asChild className="mt-4 w-full sm:w-auto">
                             <Link href="/#salons">Salons suchen</Link>
                         </Button>
-                    </div>
-                ) : (
-                    <div className="flex flex-col items-center justify-center text-center text-muted-foreground h-64">
-                        <Calendar className="w-16 h-16 mb-6" />
-                        <h2 className="text-2xl font-semibold text-foreground mb-2">Keine Termine</h2>
-                        <p className="max-w-sm mb-6">Melde dich an oder registriere dich, um bevorstehende und vergangene Termine zu verwalten</p>
-                        <div className="flex flex-col sm:flex-row gap-4 w-full max-w-xs">
-                             <Button asChild className="w-full">
-                                <Link href="/#salons">Salons suchen</Link>
-                            </Button>
-                            <Button asChild variant="outline" className="w-full">
-                                <Link href="/auth">Anmelden oder registrieren</Link>
-                            </Button>
+                    </AlertDescription>
+                </Alert>
+            ) : (
+              <div className="space-y-6">
+                {bookings.map(booking => (
+                  <Card key={booking.id}>
+                    <CardHeader>
+                       <h2 className="text-xl font-bold">{booking.salon}</h2>
+                       <p className="text-muted-foreground">
+                          {new Date(booking.date.seconds * 1000).toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                       </p>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        <div className="flex items-center gap-3 text-sm">
+                            <Tag className="w-4 h-4 text-primary" />
+                            <span className="font-medium">{booking.services.join(', ')}</span>
                         </div>
-                    </div>
-                )}
-                </CardContent>
-            </Card>
+                         <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                            <Clock className="w-4 h-4" />
+                            <span>{booking.time}</span>
+                        </div>
+                         <div className="flex justify-end gap-2 mt-4">
+                            <Button variant="outline">Termin ändern</Button>
+                            <Button variant="destructive">Stornieren</Button>
+                        </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
         </div>
     </div>
   );

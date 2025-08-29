@@ -1,11 +1,16 @@
 
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/language-context";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Check, User, Calendar as CalendarIcon, Clock, CheckCircle } from "lucide-react";
+import { useAuth } from '@/context/auth-context';
+import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { db } from '@/lib/firebase/config';
+import { useToast } from '@/hooks/use-toast';
+import { useRouter } from 'next/navigation';
 
 export type BookingState = {
   salon: string;
@@ -50,6 +55,10 @@ function BookingProgressBar({ step }: { step: number }) {
 
 export function BookingFlow({ booking, setBooking }: { booking: BookingState; setBooking: (state: BookingState | null) => void; }) {
     const { t } = useLanguage();
+    const { user } = useAuth();
+    const { toast } = useToast();
+    const router = useRouter();
+    const [isSubmitting, setIsSubmitting] = useState(false);
     
     const handleToggleService = (service: string) => {
         const newSelectedServices = booking.selectedServices.includes(service)
@@ -71,8 +80,39 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
         setBooking({ ...booking, selectedTime: time, step: 4 });
     };
     
-    const handleConfirmBooking = () => {
-        setBooking({ ...booking, step: 5 });
+    const handleConfirmBooking = async () => {
+        if (!user) {
+            toast({
+                title: "Anmeldung erforderlich",
+                description: "Bitte melden Sie sich an, um einen Termin zu buchen.",
+                variant: "destructive",
+            });
+            router.push('/auth');
+            return;
+        }
+
+        if (!booking.selectedDate || !booking.selectedTime || booking.selectedServices.length === 0) {
+            toast({ title: "Fehlende Informationen", description: "Bitte füllen Sie alle Felder aus.", variant: "destructive" });
+            return;
+        }
+
+        setIsSubmitting(true);
+        try {
+            await addDoc(collection(db, "bookings"), {
+                userId: user.uid,
+                salon: booking.salon,
+                services: booking.selectedServices,
+                date: booking.selectedDate,
+                time: booking.selectedTime,
+                createdAt: serverTimestamp(),
+            });
+            setBooking({ ...booking, step: 5 });
+        } catch (error) {
+            console.error("Error adding document: ", error);
+            toast({ title: "Fehler", description: "Ihre Buchung konnte nicht gespeichert werden.", variant: "destructive" });
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     const resetBooking = () => {
@@ -147,7 +187,9 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                         <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
                         <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
                     </div>
-                    <Button className="mt-6 w-full md:w-auto" size="lg" onClick={handleConfirmBooking}>{t('bookWithBinding')}</Button>
+                    <Button className="mt-6 w-full md:w-auto" size="lg" onClick={handleConfirmBooking} disabled={isSubmitting}>
+                        {isSubmitting ? 'Wird gebucht...' : t('bookWithBinding')}
+                    </Button>
                 </div>
             )}
 
@@ -162,7 +204,12 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                         <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
                         <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
                     </div>
-                    <Button className="mt-6 w-full md:w-auto" onClick={resetBooking}>{t('newBooking')}</Button>
+                    <div className="flex flex-col sm:flex-row gap-4 justify-center mt-6">
+                        <Button className="w-full sm:w-auto" onClick={resetBooking}>{t('newBooking')}</Button>
+                        <Button variant="outline" className="w-full sm:w-auto" asChild>
+                            <Link href="/bookings">Meine Termine ansehen</Link>
+                        </Button>
+                    </div>
                 </div>
             )}
             
