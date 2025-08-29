@@ -3,32 +3,27 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-    
-    function isAdmin() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
 
+    // Allow public read access to homepage images settings
     match /settings/homepageImages {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
-    
-    match /users/{userId} {
-      allow read, write: if isOwner(userId);
-      // Admins can update any user doc, e.g. for approval
-      allow update: if isAdmin();
-      // Admins can read all user docs
-      allow list: if isAdmin();
-    }
-    
+
+    // Users can create and manage their own bookings
     match /bookings/{bookingId} {
-      allow read, write: if isOwner(request.resource.data.userId);
+      allow read, write: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow create: if request.auth != null;
+    }
+
+    // Admins can read all user data and update salon approval status
+    match /users/{userId} {
+      // Admins can perform list, get, and update operations.
+      allow list, get, update: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      // Authenticated users can read their own data.
+      allow get: if request.auth != null && request.auth.uid == userId;
+       // Any authenticated user can create a user document (sign up)
+      allow create: if request.auth != null;
     }
   }
 }
-
-    
