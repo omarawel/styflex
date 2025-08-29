@@ -60,7 +60,7 @@ export function ShopSection() {
             <Carousel opts={{ loop: true }} className="w-full max-w-xs mx-auto">
                 <CarouselContent>
                     {products.map((product: {name: string, brand: string, price: string, description: string, imgSrc: string, hint: string}) => (
-                        <CarouselItem key={product.name}>
+                        <CarouselItem key={product.name} className="basis-full">
                             <div className="p-1">
                                 <div className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col h-full">
                                     <Image 

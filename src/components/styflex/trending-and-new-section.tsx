@@ -71,7 +71,7 @@ export function TrendingAndNewSection() {
                 <Carousel opts={{ align: "start", loop: true }} className="w-full">
                     <CarouselContent className="-ml-4">
                         {newSalons.map((salon: SalonCardProps) => (
-                            <CarouselItem key={salon.name} className="pl-4 basis-4/5">
+                            <CarouselItem key={salon.name} className="pl-4 basis-full">
                                 <SalonCard salon={salon} />
                             </CarouselItem>
                         ))}
@@ -103,7 +103,7 @@ export function TrendingAndNewSection() {
                 <Carousel opts={{ align: "start", loop: true }} className="w-full">
                     <CarouselContent className="-ml-4">
                         {trendingSalons.map((salon: SalonCardProps) => (
-                            <CarouselItem key={salon.name} className="pl-4 basis-4/5">
+                            <CarouselItem key={salon.name} className="pl-4 basis-full">
                                 <SalonCard salon={salon} />
                             </CarouselItem>
                         ))}

@@ -59,7 +59,7 @@ export function FeaturedSalonsSection() {
             <Carousel opts={{ loop: true }} className="w-full max-w-sm mx-auto">
                 <CarouselContent>
                     {featuredSalons.map((salon: {name: string, location: string, imgSrc: string, hint: string, rating: number, reviews: number}) => (
-                         <CarouselItem key={salon.name}>
+                         <CarouselItem key={salon.name} className="basis-full">
                              <div className="p-1">
                                 <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col transform hover:-translate-y-2 transition-transform duration-300 h-full">
                                     <div className="relative">
