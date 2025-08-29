@@ -160,7 +160,7 @@ function SectionCard({ section, children, onSave, isSaving }: { section: { title
             </CardContent>
             <CardFooter>
                 <Button onClick={onSave} disabled={isSaving}>
-                    {isSaving ? 'Wird gespeichert...' : `Änderungen für "${section.title}" speichern`}
+                    {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
                 </Button>
             </CardFooter>
         </Card>
