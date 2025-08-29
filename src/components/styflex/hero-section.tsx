@@ -1,0 +1,40 @@
+import { Button } from "@/components/ui/button";
+import Image from "next/image";
+import Link from "next/link";
+import { PlayCircle } from "lucide-react";
+
+export function HeroSection() {
+  return (
+    <section id="hero" className="relative min-h-[600px] flex items-center justify-center text-center bg-card py-20">
+      <div className="container mx-auto px-4">
+        <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 leading-tight">
+          Die führende Software für Salons und Spas
+        </h1>
+        <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
+          Einfache, flexible und leistungsstarke Buchungssoftware für dein Unternehmen in Düsseldorf.
+        </p>
+        <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
+          <Button size="lg" className="bg-foreground text-background hover:bg-foreground/80 text-lg font-medium">
+            Jetzt loslegen
+          </Button>
+          <Button asChild variant="link" size="lg" className="text-foreground hover:text-primary transition text-lg font-medium">
+            <Link href="#">
+              <PlayCircle className="w-6 h-6 mr-2" />
+              Einführung ansehen
+            </Link>
+          </Button>
+        </div>
+        <div className="mt-12">
+          <Image 
+            src="https://picsum.photos/1200/600"
+            alt="Salon Booking Software"
+            width={1200}
+            height={600}
+            data-ai-hint="salon software"
+            className="rounded-2xl shadow-lg mx-auto max-w-4xl" 
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

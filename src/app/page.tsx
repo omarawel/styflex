@@ -1,23 +1,42 @@
-import { CtaSection } from '@/components/landing/cta-section';
-import { FeaturesSection } from '@/components/landing/features-section';
-import { Footer } from '@/components/landing/footer';
-import { Header } from '@/components/landing/header';
-import { HeroSection } from '@/components/landing/hero-section';
-import { ShopSection } from '@/components/landing/shop-section';
-import { TestimonialsSection } from '@/components/landing/testimonials-section';
-import { VipSection } from '@/components/landing/vip-section';
+import { Header } from "@/components/styflex/header";
+import { HeroSection } from "@/components/styflex/hero-section";
+import { ServiceCategories } from "@/components/styflex/service-categories";
+import { BenefitsSection } from "@/components/styflex/benefits-section";
+import { PlatformSection } from "@/components/styflex/platform-section";
+import { IndustryChoice } from "@/components/styflex/industry-choice";
+import { PaymentsSection } from "@/components/styflex/payments-section";
+import { ManagementSection } from "@/components/styflex/management-section";
+import { SubscriptionsSection } from "@/components/styflex/subscriptions-section";
+import { ComparisonSection } from "@/components/styflex/comparison-section";
+import { VipServiceSection } from "@/components/styflex/vip-service-section";
+import { NfcCardsSection } from "@/components/styflex/nfc-cards-section";
+import { ShopSection } from "@/components/styflex/shop-section";
+import { SalonsSection } from "@/components/styflex/salons-section";
+import { FaqSection } from "@/components/styflex/faq-section";
+import { ContactSection } from "@/components/styflex/contact-section";
+import { Footer } from "@/components/styflex/footer";
+
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col bg-background">
       <Header />
-      <main className="flex-1">
+      <main>
         <HeroSection />
-        <FeaturesSection />
-        <TestimonialsSection />
-        <VipSection />
+        <ServiceCategories />
+        <BenefitsSection />
+        <PlatformSection />
+        <IndustryChoice />
+        <PaymentsSection />
+        <ManagementSection />
+        <SubscriptionsSection />
+        <ComparisonSection />
+        <VipServiceSection />
+        <NfcCardsSection />
         <ShopSection />
-        <CtaSection />
+        <SalonsSection />
+        <FaqSection />
+        <ContactSection />
       </main>
       <Footer />
     </div>
