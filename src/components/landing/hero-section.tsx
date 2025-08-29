@@ -3,9 +3,9 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
+import Autoplay from 'embla-carousel-autoplay';
 import Image from 'next/image';
 import Link from 'next/link';
-import Autoplay from "embla-carousel-autoplay"
 
 const carouselImages = [
   { src: 'https://picsum.photos/1920/1080', alt: 'Modernes Salon-Interieur', hint: 'salon interior' },
@@ -16,7 +16,7 @@ const carouselImages = [
 export function HeroSection() {
   return (
     <section className="relative h-screen w-full">
-      <Carousel 
+      <Carousel
         className="absolute inset-0 h-full w-full"
         plugins={[Autoplay({ delay: 5000, stopOnInteraction: false })]}
         opts={{ loop: true }}
@@ -46,7 +46,7 @@ export function HeroSection() {
 
       <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-white">
         <div className="container">
-          <h1 className="font-headline text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-8xl">
+          <h1 className="font-headline text-4xl font-extrabold tracking-tight sm:text-6xl lg:text-8xl">
             Revolutionieren Sie Ihre Schönheitsroutine
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg sm:text-xl lg:text-2xl">
