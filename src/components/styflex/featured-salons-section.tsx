@@ -23,7 +23,7 @@ export function FeaturedSalonsSection() {
         salon: salon.name,
         services: mockServices,
         step: 1,
-        selectedService: null,
+        selectedServices: [],
         selectedDate: null,
         selectedTime: null,
     });

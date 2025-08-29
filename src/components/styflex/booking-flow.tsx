@@ -11,7 +11,7 @@ export type BookingState = {
   salon: string;
   services: string[];
   step: number;
-  selectedService: string | null;
+  selectedServices: string[];
   selectedDate: Date | null;
   selectedTime: string | null;
 };
@@ -51,8 +51,15 @@ function BookingProgressBar({ step }: { step: number }) {
 export function BookingFlow({ booking, setBooking }: { booking: BookingState; setBooking: (state: BookingState | null) => void; }) {
     const { t } = useLanguage();
     
-    const handleServiceSelect = (service: string) => {
-        setBooking({ ...booking, selectedService: service, step: 2 });
+    const handleToggleService = (service: string) => {
+        const newSelectedServices = booking.selectedServices.includes(service)
+            ? booking.selectedServices.filter(s => s !== service)
+            : [...booking.selectedServices, service];
+        setBooking({ ...booking, selectedServices: newSelectedServices });
+    };
+
+    const handleNextStep = () => {
+        setBooking({ ...booking, step: booking.step + 1 });
     };
 
     const handleDateSelect = (date: Date | undefined) => {
@@ -74,6 +81,8 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
 
     const availableTimes = ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
 
+    const selectedServicesText = booking.selectedServices.join(', ');
+
     return (
         <div id="booking-container" className="mb-16 bg-card rounded-2xl p-4 md:p-8 shadow-lg transition-all duration-500">
             <h3 className="text-2xl font-bold mb-6 text-foreground">{t('bookAppointmentAt')} {booking.salon}</h3>
@@ -85,15 +94,26 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                     <h4 className="font-bold text-lg mb-4">{t('chooseService')}</h4>
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                         {booking.services.map(service => (
-                            <Button key={service} variant="outline" onClick={() => handleServiceSelect(service)}>{service}</Button>
+                            <Button 
+                                key={service} 
+                                variant={booking.selectedServices.includes(service) ? 'default' : 'outline'} 
+                                onClick={() => handleToggleService(service)}
+                            >
+                                {service}
+                            </Button>
                         ))}
                     </div>
+                    {booking.selectedServices.length > 0 && (
+                        <div className="mt-6 flex justify-end">
+                            <Button onClick={handleNextStep}>Weiter</Button>
+                        </div>
+                    )}
                 </div>
             )}
             
             {booking.step === 2 && (
                 <div>
-                    <h4 className="font-bold text-lg mb-4">{t('chooseDate', { service: booking.selectedService })}</h4>
+                    <h4 className="font-bold text-lg mb-4">{t('chooseDate', { service: selectedServicesText })}</h4>
                     <div className="flex justify-center">
                          <CalendarComponent
                             mode="single"
@@ -108,7 +128,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
 
             {booking.step === 3 && (
                 <div>
-                    <h4 className="font-bold text-lg mb-4">{t('chooseTime', { service: booking.selectedService, date: booking.selectedDate?.toLocaleDateString('de-DE') })}</h4>
+                    <h4 className="font-bold text-lg mb-4">{t('chooseTime', { service: selectedServicesText, date: booking.selectedDate?.toLocaleDateString('de-DE') })}</h4>
                     <div className="grid grid-cols-3 md:grid-cols-4 gap-4">
                         {availableTimes.map(time => (
                             <Button key={time} variant="outline" onClick={() => handleTimeSelect(time)}>{time}</Button>
@@ -122,7 +142,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                     <h4 className="font-bold text-lg mb-4">{t('confirmBooking')}</h4>
                     <div className="space-y-2 text-muted-foreground bg-secondary/50 p-4 rounded-lg">
                         <p><strong>{t('salon')}:</strong> {booking.salon}</p>
-                        <p><strong>{t('service')}:</strong> {booking.selectedService}</p>
+                        <p><strong>{t('service')}:</strong> {selectedServicesText}</p>
                         <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
                         <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
                     </div>
@@ -137,7 +157,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                     <p className="text-muted-foreground mb-4">{t('bookingThanks')}</p>
                     <div className="space-y-1 text-muted-foreground bg-secondary/50 p-4 rounded-lg inline-block">
                         <p><strong>{t('salon')}:</strong> {booking.salon}</p>
-                        <p><strong>{t('service')}:</strong> {booking.selectedService}</p>
+                        <p><strong>{t('service')}:</strong> {selectedServicesText}</p>
                         <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
                         <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
                     </div>

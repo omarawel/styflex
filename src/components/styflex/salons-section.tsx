@@ -60,7 +60,7 @@ export function SalonsSection() {
             salon: salonName,
             services: services,
             step: 1,
-            selectedService: null,
+            selectedServices: [],
             selectedDate: null,
             selectedTime: null,
         });
