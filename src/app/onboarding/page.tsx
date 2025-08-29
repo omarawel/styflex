@@ -9,7 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 export default function OnboardingPage() {
   const { user, loading } = useAuth();
 
-  if (loading) {
+  if (loading || !user) {
     return (
       <div className="container mx-auto max-w-3xl py-12">
         <div className="space-y-4">
@@ -27,7 +27,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="container mx-auto max-w-3xl py-12">
-      {user?.role === 'salon' ? <SalonOnboardingForm /> : <OnboardingForm />}
+      {user.role === 'salon' ? <SalonOnboardingForm /> : <OnboardingForm />}
     </div>
   );
 }
