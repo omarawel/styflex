@@ -1,0 +1,55 @@
+
+'use client';
+
+import { useLanguage } from "@/context/language-context";
+import Image from "next/image";
+import { Award, Star } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export function FeaturedSalonsSection() {
+  const { t } = useLanguage();
+  const featuredSalons = t('featuredSalonsList');
+
+  return (
+    <section className="py-16 bg-secondary/50">
+      <div className="container mx-auto px-4">
+        <h2 className="text-3xl md:text-5xl font-bold text-center mb-6 text-foreground">
+          {t('featuredSalonsTitle')}
+        </h2>
+        <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
+          {t('featuredSalonsSubtitle')}
+        </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          {featuredSalons.map((salon: {name: string, location: string, imgSrc: string, hint: string, rating: number, reviews: number}) => (
+            <div key={salon.name} className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col transform hover:-translate-y-2 transition-transform duration-300">
+              <div className="relative">
+                <Image 
+                    src={salon.imgSrc} 
+                    alt={salon.name} 
+                    width={400} 
+                    height={250} 
+                    data-ai-hint={salon.hint} 
+                    className="w-full h-56 object-cover" 
+                />
+                 <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground">
+                    <Award className="w-4 h-4 mr-1"/>
+                    {t('topSalon')}
+                </Badge>
+              </div>
+              <div className="p-6 flex flex-col flex-grow">
+                <h4 className="text-xl font-bold text-foreground mb-2">{salon.name}</h4>
+                <p className="text-muted-foreground text-sm mb-2">{salon.location}</p>
+                <div className="flex items-center text-sm text-muted-foreground mb-4">
+                    <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
+                    <span>{salon.rating} ({salon.reviews} {t('reviews')})</span>
+                </div>
+                <Button className="w-full mt-auto">{t('bookNow')}</Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

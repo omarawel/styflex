@@ -36,6 +36,7 @@ import NotificationsPage from './notifications/page';
 import AdminDashboardPage from './admin/dashboard/page';
 import AdminNfcCardsPage from './admin/nfc-cards/page';
 import AdminProductsPage from './admin/products/page';
+import { FeaturedSalonsSection } from '@/components/styflex/featured-salons-section';
 
 
 export default function Home() {
@@ -99,6 +100,7 @@ export default function Home() {
           <>
             <HeroSection />
             <ServiceCategories />
+            <FeaturedSalonsSection />
             <BenefitsSection />
             <PlatformSection />
             <IndustryChoice />

@@ -1,3 +1,4 @@
+
 export const translations = {
   de: {
     // Header
@@ -35,6 +36,37 @@ export const translations = {
       { name: "Barber", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
       { name: "Haarfarbe", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
       { name: "Styling", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
+    ],
+
+    // Featured Salons
+    featuredSalonsTitle: "Unsere Top Salons",
+    featuredSalonsSubtitle: "Entdecken Sie von unserem Team handverlesene Salons, die für ihren außergewöhnlichen Service und ihre Qualität bekannt sind.",
+    topSalon: "Top Salon",
+    featuredSalonsList: [
+       {
+        name: "Luxury Cuts",
+        location: "Stadtzentrum",
+        imgSrc: "https://picsum.photos/400/250?random=31",
+        hint: "luxury salon interior",
+        rating: 5.0,
+        reviews: 215,
+      },
+      {
+        name: "The Modern Barber",
+        location: "Kreativviertel",
+        imgSrc: "https://picsum.photos/400/250?random=32",
+        hint: "modern barber smiling",
+        rating: 4.9,
+        reviews: 189,
+      },
+      {
+        name: "Colorista Studio",
+        location: "Altstadt",
+        imgSrc: "https://picsum.photos/400/250?random=33",
+        hint: "hair color specialist",
+        rating: 4.9,
+        reviews: 150,
+      },
     ],
 
     // Benefits Section
@@ -213,7 +245,7 @@ export const translations = {
     premiumBadge: "Premium Badge",
     premiumBadgeText: "Erhalte nach 3 Monaten (€49.99 Gebühr).",
     premiumBadgeFeatures: [
-        "„Empfohlen von StyFlex“",
+        '"Empfohlen von StyFlex"',
         "70% Provision auf Zusatzleistungen",
         "Zugang zu exklusiven Events"
     ],
@@ -326,6 +358,37 @@ export const translations = {
       { name: "Barber", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
       { name: "Hair Color", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
       { name: "Styling", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
+    ],
+
+    // Featured Salons
+    featuredSalonsTitle: "Our Top Salons",
+    featuredSalonsSubtitle: "Discover salons handpicked by our team, known for their exceptional service and quality.",
+    topSalon: "Top Salon",
+    featuredSalonsList: [
+      {
+        name: "Luxury Cuts",
+        location: "City Center",
+        imgSrc: "https://picsum.photos/400/250?random=31",
+        hint: "luxury salon interior",
+        rating: 5.0,
+        reviews: 215,
+      },
+      {
+        name: "The Modern Barber",
+        location: "Creative District",
+        imgSrc: "https://picsum.photos/400/250?random=32",
+        hint: "modern barber smiling",
+        rating: 4.9,
+        reviews: 189,
+      },
+      {
+        name: "Colorista Studio",
+        location: "Old Town",
+        imgSrc: "https://picsum.photos/400/250?random=33",
+        hint: "hair color specialist",
+        rating: 4.9,
+        reviews: 150,
+      },
     ],
 
     // Benefits Section
