@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -10,17 +12,10 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { AdminHeader } from "@/components/admin/admin-header";
 import Link from "next/link";
-
-const recentUsers = [
-    { id: 1, name: "Anna Müller", email: "anna.m@example.com", role: "customer", date: "2024-07-28" },
-    { id: 2, name: "Glamour Studio", email: "contact@glamour-studio.de", role: "salon", date: "2024-07-28" },
-    { id: 3, name: "Ben Weber", email: "ben.w@example.com", role: "customer", date: "2024-07-27" },
-];
-
-const pendingSalons = [
-    { id: 1, name: "Barber Bros", email: "info@barberbros.de", date: "2024-07-26" },
-    { id: 2, name: "Nail Art Deluxe", email: "nails@deluxe.com", date: "2024-07-25" },
-];
+import React, { useEffect, useState } from "react";
+import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, type AdminUser } from "@/lib/firebase/admin-service";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const recentTransactions = [
     { id: "txn_1", user: "Anna Müller", amount: "€45.00", service: "Klassischer Haarschnitt", date: "2024-07-28", status: "Completed" },
@@ -28,7 +23,100 @@ const recentTransactions = [
     { id: "txn_3", user: "Glamour Studio", amount: "€49.99", service: "Premium Badge Gebühr", date: "2024-07-26", status: "Completed" },
 ];
 
+function AdminDashboardPageLoader() {
+    return (
+        <div className="p-4 md:p-8 space-y-8">
+            <AdminHeader />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {[...Array(4)].map((_, i) => (
+                    <Card key={i}>
+                        <CardHeader className="flex flex-row items-center justify-between pb-2">
+                            <Skeleton className="h-4 w-2/3" />
+                            <Skeleton className="h-4 w-4" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="h-8 w-1/3" />
+                            <Skeleton className="h-3 w-1/2 mt-2" />
+                        </CardContent>
+                    </Card>
+                ))}
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <Card className="lg:col-span-2">
+                    <CardHeader>
+                        <Skeleton className="h-6 w-1/2" />
+                        <Skeleton className="h-4 w-3/4" />
+                    </CardHeader>
+                    <CardContent>
+                        <Skeleton className="h-10 w-full" />
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <Skeleton className="h-6 w-1/2" />
+                        <Skeleton className="h-4 w-3/4" />
+                    </CardHeader>
+                    <CardContent>
+                        <Skeleton className="h-10 w-full" />
+                    </CardContent>
+                </Card>
+            </div>
+        </div>
+    )
+}
+
 export default function AdminDashboardPage() {
+    const [recentUsers, setRecentUsers] = useState<AdminUser[]>([]);
+    const [pendingSalons, setPendingSalons] = useState<AdminUser[]>([]);
+    const [loading, setLoading] = useState(true);
+    const { toast } = useToast();
+
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const [users, salons] = await Promise.all([
+                getRecentUsers(3),
+                getPendingSalons()
+            ]);
+            setRecentUsers(users);
+            setPendingSalons(salons);
+        } catch (error) {
+            console.error("Failed to fetch admin data:", error);
+            toast({ title: "Fehler", description: "Daten konnten nicht geladen werden.", variant: "destructive" });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchData();
+    }, []);
+    
+    const handleApproveSalon = async (uid: string) => {
+        try {
+            await approveSalon(uid);
+            toast({ title: "Erfolg", description: "Salon wurde genehmigt." });
+            fetchData(); // Refresh data
+        } catch (error) {
+            toast({ title: "Fehler", description: "Salon konnte nicht genehmigt werden.", variant: "destructive" });
+        }
+    }
+
+    const handleRejectSalon = async (uid: string) => {
+        try {
+            await rejectSalon(uid);
+            toast({ title: "Erfolg", description: "Salon wurde abgelehnt." });
+            fetchData(); // Refresh data
+        } catch (error) {
+            toast({ title: "Fehler", description: "Salon konnte nicht abgelehnt werden.", variant: "destructive" });
+        }
+    }
+    
+    if (loading) {
+        return <AdminDashboardPageLoader />;
+    }
+
+
   return (
     <div className="p-4 md:p-8 space-y-8">
       <AdminHeader />
@@ -197,12 +285,12 @@ export default function AdminDashboardPage() {
                     </TableHeader>
                     <TableBody>
                         {pendingSalons.map(salon => (
-                            <TableRow key={salon.id}>
-                                <TableCell className="font-medium">{salon.name}</TableCell>
+                            <TableRow key={salon.uid}>
+                                <TableCell className="font-medium">{salon.salonName || salon.email}</TableCell>
                                 <TableCell>{salon.email}</TableCell>
                                 <TableCell className="text-right space-x-2">
-                                    <Button size="sm" variant="outline">Ablehnen</Button>
-                                    <Button size="sm">Genehmigen</Button>
+                                    <Button size="sm" variant="outline" onClick={() => handleRejectSalon(salon.uid)}>Ablehnen</Button>
+                                    <Button size="sm" onClick={() => handleApproveSalon(salon.uid)}>Genehmigen</Button>
                                 </TableCell>
                             </TableRow>
                         ))}
@@ -237,15 +325,15 @@ export default function AdminDashboardPage() {
                     </TableHeader>
                     <TableBody>
                         {recentUsers.map(user => (
-                            <TableRow key={user.id}>
+                            <TableRow key={user.uid}>
                                 <TableCell>
-                                    <div className="font-medium">{user.name}</div>
+                                    <div className="font-medium">{user.salonName || user.name || 'N/A'}</div>
                                     <div className="text-sm text-muted-foreground">{user.email}</div>
                                 </TableCell>
                                 <TableCell>
                                     <Badge variant={user.role === 'salon' ? 'secondary' : 'outline'}>{user.role}</Badge>
                                 </TableCell>
-                                <TableCell>{user.date}</TableCell>
+                                <TableCell>{user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -324,3 +412,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    

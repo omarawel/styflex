@@ -11,7 +11,7 @@ import {
   User,
 } from 'firebase/auth';
 import { app, db } from '@/lib/firebase/config';
-import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
 
 // Zustand for immediate state access
 import { create } from 'zustand';
@@ -20,6 +20,7 @@ import { create } from 'zustand';
 interface AuthUser extends User {
   role?: string;
   onboardingCompleted?: boolean;
+  approved?: boolean;
   [key: string]: any; // Allow for other properties from Firestore
 }
 
@@ -66,10 +67,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             ...userData,
             role: userData.role || 'customer',
             onboardingCompleted: userData.onboardingCompleted || false,
+            approved: userData.approved || false,
         };
     } else {
         // Fallback if doc doesn't exist for some reason
-        userWithData = { ...firebaseUser, role: 'customer', onboardingCompleted: false };
+        userWithData = { ...firebaseUser, role: 'customer', onboardingCompleted: false, approved: false };
     }
     // Set user state in Zustand store
     useAuthStore.setState({ user: userWithData });
@@ -101,18 +103,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
     const firebaseUser = userCredential.user;
     
-    // Save the user's role to Firestore
     const userDocRef = doc(db, 'users', firebaseUser.uid);
-    const userData = {
+    const userData: any = {
       uid: firebaseUser.uid,
       email: firebaseUser.email,
       role: role,
-      onboardingCompleted: false, // Set onboarding as incomplete
+      onboardingCompleted: false,
+      createdAt: serverTimestamp(),
     };
+    if (role === 'salon') {
+      userData.approved = false; // Salons must be approved
+    }
+
     await setDoc(userDocRef, userData);
 
-    const userWithRole: AuthUser = { ...firebaseUser, ...userData };
-    useAuthStore.setState({ user: userWithRole });
+    const userWithData: AuthUser = { ...firebaseUser, ...userData };
+    useAuthStore.setState({ user: userWithData });
 
     return userCredential;
   };
@@ -169,3 +175,5 @@ export const useAuth = () => {
 
 // Add a static property to the hook for direct, non-reactive access to the store
 useAuth.getState = useAuthStore.getState;
+
+    
