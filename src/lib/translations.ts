@@ -8,10 +8,8 @@ export const translations = {
       { href: '/vip-stylists', label: 'VIP Stylisten' },
       { href: '#salons', label: 'Salons' },
       { href: '#shop', label: 'Shop' },
-    ],
-    loggedInNavLinks: [
-        { href: '/dashboard', label: 'Dashboard' },
-        { href: '/bookings', label: 'Termine' },
+      { href: '/dashboard', label: 'Dashboard' },
+      { href: '/bookings', label: 'Termine' },
     ],
     forBusinesses: 'Für Unternehmen',
     signInOrRegister: 'Anmelden oder registrieren',
@@ -419,10 +417,8 @@ export const translations = {
       { href: '/vip-stylists', label: 'VIP Stylists' },
       { href: '#salons', label: 'Salons' },
       { href: '#shop', label: 'Shop' },
-    ],
-    loggedInNavLinks: [
-        { href: '/dashboard', label: 'Dashboard' },
-        { href: '/bookings', label: 'Bookings' },
+      { href: '/dashboard', label: 'Dashboard' },
+      { href: '/bookings', label: 'Bookings' },
     ],
     forBusinesses: 'For Businesses',
     signInOrRegister: 'Sign in or register',
@@ -825,4 +821,5 @@ export const translations = {
 export type TranslationKey = keyof typeof translations.de;
 
     
+
 

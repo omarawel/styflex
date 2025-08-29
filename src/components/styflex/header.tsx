@@ -32,7 +32,6 @@ export function Header() {
   };
 
   const navLinks = t('navLinks');
-  const loggedInNavLinks = t('loggedInNavLinks');
 
   return (
     <header className="bg-card shadow-sm sticky top-0 z-50">
@@ -41,23 +40,12 @@ export function Header() {
            <Link href="/" className="text-2xl font-bold text-foreground">StyFlex</Link>
            <nav className="hidden md:flex gap-2">
                {navLinks.map((link: { href: string; label: string }) => (
-                <Button asChild variant="ghost" key={link.href}>
+                <Button asChild variant={pathname.startsWith(link.href) && link.href !== '/' ? 'secondary' : 'ghost'} key={link.href}>
                   <Link href={link.href} className="text-sm font-medium">
                     {link.label}
                   </Link>
                 </Button>
               ))}
-              {isLoggedIn && (
-                <>
-                  {loggedInNavLinks.map((link: { href: string; label: string }) => (
-                     <Button asChild variant={pathname.startsWith(link.href) ? 'secondary' : 'ghost'} key={link.href}>
-                        <Link href={link.href} className="text-sm font-medium">
-                          {link.label}
-                        </Link>
-                      </Button>
-                  ))}
-                </>
-              )}
             </nav>
         </div>
 
@@ -106,15 +94,6 @@ export function Header() {
                     {link.label}
                   </Link>
                 ))}
-                 {isLoggedIn && (
-                    <>
-                      {loggedInNavLinks.map((link: { href: string, label: string }) => (
-                        <Link key={link.href} href={link.href} onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
-                          {link.label}
-                        </Link>
-                      ))}
-                    </>
-                  )}
               </nav>
               <div className="mt-8 flex items-center gap-4">
                 <LanguageSwitcher />
