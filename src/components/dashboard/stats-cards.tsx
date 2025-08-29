@@ -4,8 +4,8 @@ import { Calendar, Heart, ShoppingBag } from "lucide-react";
 
 const stats = [
   { title: "Upcoming Bookings", value: "2", icon: <Calendar className="w-6 h-6 text-primary" /> },
-  { title: "Favorite Salons", value: "5", icon: <Heart className="w-6 h-6 text-red-500" /> },
-  { title: "Total Orders", value: "12", icon: <ShoppingBag className="w-6 h-6 text-green-500" /> },
+  { title: "Favorite Salons", value: "5", icon: <Heart className="w-6 h-6 text-primary" /> },
+  { title: "Total Orders", value: "12", icon: <ShoppingBag className="w-6 h-6 text-primary" /> },
 ];
 
 export function StatsCards() {

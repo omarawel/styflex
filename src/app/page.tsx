@@ -32,7 +32,7 @@ export default function Home() {
       <Sidebar>
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
-            <h1 className="text-2xl font-bold text-foreground">StyFlex</h1>
+            <h1 className="text-2xl font-bold text-foreground">StyFlex Düsseldorf</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
