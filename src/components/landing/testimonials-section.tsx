@@ -44,34 +44,38 @@ export function TestimonialsSection() {
             Hören Sie von echten Nutzern, die ihre Schönheitsroutinen mit Styflex verändert haben.
           </p>
         </div>
-        <Carousel
-          className="mt-16 w-full max-w-4xl mx-auto"
-          plugins={[Autoplay({ delay: 5000, stopOnInteraction: true })]}
-          opts={{ align: "start", loop: true }}
-        >
-          <CarouselContent>
-            {testimonials.map((testimonial, index) => (
-              <CarouselItem key={index} className="md:basis-1/2 lg:basis-1/3">
-                <div className="p-1">
-                  <Card>
-                    <CardContent className="flex flex-col items-center justify-center p-6 text-center h-64">
-                       <div className="flex text-yellow-400 mb-4">
-                        {[...Array(5)].map((_, i) => <Star key={i} fill="currentColor" className="h-5 w-5" />)}
-                      </div>
-                      <p className="italic text-muted-foreground">"{testimonial.quote}"</p>
-                      <div className="mt-4">
-                        <p className="font-semibold">{testimonial.name}</p>
-                        <p className="text-sm text-muted-foreground">{testimonial.title}</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
-        </Carousel>
+        <div className="relative mt-16 w-full max-w-4xl mx-auto">
+          <Carousel
+            className="w-full"
+            plugins={[Autoplay({ delay: 5000, stopOnInteraction: true })]}
+            opts={{ align: "start", loop: true }}
+          >
+            <CarouselContent className="-ml-4">
+              {testimonials.map((testimonial, index) => (
+                <CarouselItem key={index} className="pl-4 md:basis-1/2 lg:basis-1/3">
+                  <div className="p-1">
+                    <Card>
+                      <CardContent className="flex flex-col items-center justify-center p-6 text-center h-64">
+                         <div className="flex text-yellow-400 mb-4">
+                          {[...Array(5)].map((_, i) => <Star key={i} fill="currentColor" className="h-5 w-5" />)}
+                        </div>
+                        <p className="italic text-muted-foreground">"{testimonial.quote}"</p>
+                        <div className="mt-4">
+                          <p className="font-semibold">{testimonial.name}</p>
+                          <p className="text-sm text-muted-foreground">{testimonial.title}</p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <div className="mt-8 flex justify-center gap-2">
+              <CarouselPrevious className="static -translate-y-0" />
+              <CarouselNext className="static -translate-y-0" />
+            </div>
+          </Carousel>
+        </div>
       </div>
     </section>
   );
