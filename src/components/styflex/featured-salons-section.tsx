@@ -90,8 +90,10 @@ export function FeaturedSalonsSection() {
                         </CarouselItem>
                     ))}
                 </CarouselContent>
-                <CarouselPrevious className="ml-12" />
-                <CarouselNext className="mr-12" />
+                 <div className="flex justify-center items-center gap-4 mt-4">
+                    <CarouselPrevious />
+                    <CarouselNext />
+                </div>
             </Carousel>
         </div>
 

@@ -76,6 +76,10 @@ export function TrendingAndNewSection() {
                             </CarouselItem>
                         ))}
                     </CarouselContent>
+                    <div className="flex justify-center items-center gap-4 mt-4">
+                        <CarouselPrevious />
+                        <CarouselNext />
+                    </div>
                 </Carousel>
             </div>
         </div>
@@ -104,6 +108,10 @@ export function TrendingAndNewSection() {
                             </CarouselItem>
                         ))}
                     </CarouselContent>
+                    <div className="flex justify-center items-center gap-4 mt-4">
+                        <CarouselPrevious />
+                        <CarouselNext />
+                    </div>
                 </Carousel>
             </div>
         </div>

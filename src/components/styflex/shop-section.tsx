@@ -83,8 +83,10 @@ export function ShopSection() {
                         </CarouselItem>
                     ))}
                 </CarouselContent>
-                <CarouselPrevious className="ml-10" />
-                <CarouselNext className="mr-10" />
+                <div className="flex justify-center items-center gap-4 mt-4">
+                    <CarouselPrevious />
+                    <CarouselNext />
+                </div>
             </Carousel>
         </div>
         
