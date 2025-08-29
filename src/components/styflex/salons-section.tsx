@@ -9,6 +9,7 @@ import { useLanguage } from "@/context/language-context";
 import { Star, Award } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { BookingFlow, BookingState } from "./booking-flow";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 
 const allSalons = [
@@ -69,6 +70,30 @@ export function SalonsSection() {
         }, 100);
     };
 
+    const renderSalonCard = (salon: typeof allSalons[0]) => (
+        <div key={salon.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20 h-full">
+            <Image src={salon.imgSrc} alt={salon.name} width={400} height={250} data-ai-hint={salon.hint} className="w-full h-56 object-cover" />
+            <div className="p-6 flex flex-col flex-grow">
+                {salon.badge === 'Premium Badge' ? (
+                     <Badge className="bg-yellow-400 text-yellow-900 hover:bg-yellow-400/90 w-fit mb-2">
+                        <Award className="w-4 h-4 mr-1"/>
+                        {t('premiumBadge')}
+                     </Badge>
+                ) : (
+                    <div className="h-7 mb-2"></div>
+                )}
+                <h4 className="text-xl font-bold text-foreground mb-2">{salon.name}</h4>
+                <div className="flex items-center text-sm text-muted-foreground mb-2">
+                    <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
+                    <span>{salon.rating} ({salon.reviews} {t('reviews')})</span>
+                </div>
+                <p className="text-muted-foreground mb-1">{salon.location}</p>
+                <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {salon.services}</p>
+                <Button className="w-full mt-auto" onClick={() => startBooking(salon.name, salon.services.split(', '))}>{t('bookNow')}</Button>
+            </div>
+        </div>
+    );
+
     return (
         <section id="salons" className="py-16 bg-background">
             <div className="container mx-auto px-4">
@@ -92,30 +117,27 @@ export function SalonsSection() {
                                 onChange={(e) => setSearchTerm(e.target.value)}
                             />
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {filteredSalons.map((salon) => (
-                                <div key={salon.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20">
-                                    <Image src={salon.imgSrc} alt={salon.name} width={400} height={250} data-ai-hint={salon.hint} className="w-full h-56 object-cover" />
-                                    <div className="p-6 flex flex-col flex-grow">
-                                        {salon.badge === 'Premium Badge' ? (
-                                             <Badge className="bg-yellow-400 text-yellow-900 hover:bg-yellow-400/90 w-fit mb-2">
-                                                <Award className="w-4 h-4 mr-1"/>
-                                                {t('premiumBadge')}
-                                             </Badge>
-                                        ) : (
-                                            <div className="h-7 mb-2"></div>
-                                        )}
-                                        <h4 className="text-xl font-bold text-foreground mb-2">{salon.name}</h4>
-                                        <div className="flex items-center text-sm text-muted-foreground mb-2">
-                                            <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
-                                            <span>{salon.rating} ({salon.reviews} {t('reviews')})</span>
-                                        </div>
-                                        <p className="text-muted-foreground mb-1">{salon.location}</p>
-                                        <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {salon.services}</p>
-                                        <Button className="w-full mt-auto" onClick={() => startBooking(salon.name, salon.services.split(', '))}>{t('bookNow')}</Button>
-                                    </div>
+                        {/* Desktop Grid */}
+                        <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                            {filteredSalons.map((salon) => renderSalonCard(salon))}
+                        </div>
+                        {/* Mobile Carousel */}
+                        <div className="md:hidden">
+                            <Carousel opts={{ loop: true }} className="w-full max-w-xs mx-auto">
+                                <CarouselContent>
+                                    {filteredSalons.map((salon) => (
+                                        <CarouselItem key={salon.name} className="basis-full">
+                                            <div className="p-1 h-full">
+                                                {renderSalonCard(salon)}
+                                            </div>
+                                        </CarouselItem>
+                                    ))}
+                                </CarouselContent>
+                                <div className="flex justify-center items-center gap-4 mt-4">
+                                    <CarouselPrevious />
+                                    <CarouselNext />
                                 </div>
-                            ))}
+                            </Carousel>
                         </div>
                     </>
                 )}
