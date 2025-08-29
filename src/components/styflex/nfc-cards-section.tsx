@@ -3,9 +3,35 @@
 
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/language-context";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "../ui/carousel";
 
 export function NfcCardsSection() {
   const { t } = useLanguage();
+
+  const cards = [
+    {
+      title: t('standardCard'),
+      text: t('standardCardText'),
+      price: "€14.99",
+      cta: t('orderStandard'),
+      borderClass: "border-2 border-primary/20",
+    },
+    {
+      title: t('premiumCard'),
+      text: t('premiumCardText'),
+      price: "€29.99",
+      cta: t('orderPremium'),
+      borderClass: "border-2 border-primary",
+    },
+    {
+      title: t('proCard'),
+      text: t('proCardText'),
+      price: "€39.99",
+      cta: t('orderPro'),
+      borderClass: "border-2 border-primary/20",
+    },
+  ];
+
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
@@ -15,25 +41,40 @@ export function NfcCardsSection() {
         <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
           {t('nfcSubtitle')}
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="bg-card rounded-2xl shadow-md p-8 text-center border-2 border-primary/20">
-            <h3 className="text-2xl font-bold text-foreground mb-4">{t('standardCard')}</h3>
-            <p className="text-lg text-muted-foreground mb-4">{t('standardCardText')}</p>
-            <p className="text-3xl font-bold text-primary mb-6">€14.99</p>
-            <Button className="w-full text-lg">{t('orderStandard')}</Button>
-          </div>
-          <div className="bg-card rounded-2xl shadow-md p-8 text-center border-2 border-primary">
-            <h3 className="text-2xl font-bold text-foreground mb-4">{t('premiumCard')}</h3>
-            <p className="text-lg text-muted-foreground mb-4">{t('premiumCardText')}</p>
-            <p className="text-3xl font-bold text-primary mb-6">€29.99</p>
-            <Button className="w-full text-lg">{t('orderPremium')}</Button>
-          </div>
-          <div className="bg-card rounded-2xl shadow-md p-8 text-center border-2 border-primary/20">
-            <h3 className="text-2xl font-bold text-foreground mb-4">{t('proCard')}</h3>
-            <p className="text-lg text-muted-foreground mb-4">{t('proCardText')}</p>
-            <p className="text-3xl font-bold text-primary mb-6">€39.99</p>
-            <Button className="w-full text-lg">{t('orderPro')}</Button>
-          </div>
+        {/* Desktop Grid */}
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-8">
+          {cards.map((card) => (
+             <div key={card.title} className={`bg-card rounded-2xl shadow-md p-8 text-center ${card.borderClass}`}>
+              <h3 className="text-2xl font-bold text-foreground mb-4">{card.title}</h3>
+              <p className="text-lg text-muted-foreground mb-4">{card.text}</p>
+              <p className="text-3xl font-bold text-primary mb-6">{card.price}</p>
+              <Button className="w-full text-lg">{card.cta}</Button>
+            </div>
+          ))}
+        </div>
+
+        {/* Mobile Carousel */}
+        <div className="md:hidden">
+            <Carousel opts={{ loop: true }} className="w-full max-w-xs mx-auto">
+                <CarouselContent>
+                    {cards.map((card) => (
+                        <CarouselItem key={card.title} className="basis-full">
+                           <div className="p-1">
+                             <div className={`bg-card rounded-2xl shadow-md p-8 text-center h-full ${card.borderClass}`}>
+                                <h3 className="text-2xl font-bold text-foreground mb-4">{card.title}</h3>
+                                <p className="text-lg text-muted-foreground mb-4">{card.text}</p>
+                                <p className="text-3xl font-bold text-primary mb-6">{card.price}</p>
+                                <Button className="w-full text-lg">{card.cta}</Button>
+                              </div>
+                           </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                <div className="flex justify-center items-center gap-4 mt-4">
+                    <CarouselPrevious />
+                    <CarouselNext />
+                </div>
+            </Carousel>
         </div>
       </div>
     </section>
