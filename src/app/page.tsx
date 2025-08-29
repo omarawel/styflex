@@ -1,4 +1,9 @@
-import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarHeader, SidebarContent, SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
+
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { SidebarProvider, Sidebar, SidebarTrigger, SidebarInset, SidebarHeader, SidebarContent, SidebarGroup, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { Header } from "@/components/styflex/header";
 import { HeroSection } from "@/components/styflex/hero-section";
 import { ServiceCategories } from "@/components/styflex/service-categories";
@@ -19,6 +24,9 @@ import { Footer } from "@/components/styflex/footer";
 import { LayoutDashboard, Calendar, ShoppingBag, Settings, User } from "lucide-react";
 
 export default function Home() {
+  const pathname = usePathname();
+  const isDashboard = pathname === '/dashboard';
+
   return (
     <SidebarProvider>
       <Sidebar>
@@ -31,22 +39,28 @@ export default function Home() {
           <SidebarGroup>
             <SidebarMenu>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Dashboard" isActive>
-                  <LayoutDashboard />
-                  Dashboard
-                </SidebarMenuButton>
+                <Link href="/dashboard" passHref>
+                  <SidebarMenuButton tooltip="Dashboard" isActive={pathname.startsWith('/dashboard')}>
+                    <LayoutDashboard />
+                    Dashboard
+                  </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Bookings">
-                  <Calendar />
-                  Bookings
-                </SidebarMenuButton>
+                 <Link href="/bookings" passHref>
+                    <SidebarMenuButton tooltip="Bookings" isActive={pathname.startsWith('/bookings')}>
+                    <Calendar />
+                    Bookings
+                    </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
               <SidebarMenuItem>
-                <SidebarMenuButton tooltip="Shop">
-                  <ShoppingBag />
-                  Shop
-                </SidebarMenuButton>
+                 <Link href="/#shop" passHref>
+                    <SidebarMenuButton tooltip="Shop">
+                    <ShoppingBag />
+                    Shop
+                    </SidebarMenuButton>
+                </Link>
               </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroup>
@@ -54,29 +68,37 @@ export default function Home() {
       </Sidebar>
       <SidebarInset>
         <div className="flex min-h-screen flex-col bg-background">
-          <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+           <header className="sticky top-0 z-40 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
             <SidebarTrigger className="sm:hidden" />
             <div className="ml-auto">
               <Header />
             </div>
           </header>
-          <main>
-            <HeroSection />
-            <ServiceCategories />
-            <BenefitsSection />
-            <PlatformSection />
-            <IndustryChoice />
-            <PaymentsSection />
-            <ManagementSection />
-            <SubscriptionsSection />
-            <ComparisonSection />
-            <VipServiceSection />
-            <NfcCardsSection />
-            <ShopSection />
-            <SalonsSection />
-            <FaqSection />
-            <ContactSection />
-          </main>
+          
+          {isDashboard ? (
+            <main>
+                {/* Dashboard content will be loaded via pages router */}
+            </main>
+          ) : (
+            <main>
+              <HeroSection />
+              <ServiceCategories />
+              <BenefitsSection />
+              <PlatformSection />
+              <IndustryChoice />
+              <PaymentsSection />
+              <ManagementSection />
+              <SubscriptionsSection />
+              <ComparisonSection />
+              <VipServiceSection />
+              <NfcCardsSection />
+              <ShopSection />
+              <SalonsSection />
+              <FaqSection />
+              <ContactSection />
+            </main>
+          )}
+
           <Footer />
         </div>
       </SidebarInset>
