@@ -22,11 +22,15 @@ export function SalonQuickActions() {
             <Calendar className="mr-2 h-4 w-4" /> Manage Calendar
           </Link>
         </Button>
-        <Button variant="outline">
-          <Users className="mr-2 h-4 w-4" /> View Clients
+        <Button asChild variant="outline">
+          <Link href="/clients">
+            <Users className="mr-2 h-4 w-4" /> View Clients
+          </Link>
         </Button>
-         <Button variant="outline">
-          <LineChart className="mr-2 h-4 w-4" /> Analytics & Reports
+         <Button asChild variant="outline">
+          <Link href="/analytics">
+            <LineChart className="mr-2 h-4 w-4" /> Analytics & Reports
+          </Link>
         </Button>
          <Button variant="outline">
           <Megaphone className="mr-2 h-4 w-4" /> Marketing Tools

@@ -27,6 +27,8 @@ import AuthPage from './auth/page';
 import OnboardingPage from './onboarding/page';
 import AddServicePage from './add-service/page';
 import ManageCalendarPage from './manage-calendar/page';
+import ClientsPage from './clients/page';
+import AnalyticsPage from './analytics/page';
 
 export default function Home() {
   const pathname = usePathname();
@@ -37,6 +39,8 @@ export default function Home() {
   const isOnboarding = pathname.startsWith('/onboarding');
   const isAddService = pathname.startsWith('/add-service');
   const isManageCalendar = pathname.startsWith('/manage-calendar');
+  const isClients = pathname.startsWith('/clients');
+  const isAnalytics = pathname.startsWith('/analytics');
 
 
   return (
@@ -58,6 +62,10 @@ export default function Home() {
             <AddServicePage />
         ) : isManageCalendar ? (
             <ManageCalendarPage />
+        ) : isClients ? (
+            <ClientsPage />
+        ) : isAnalytics ? (
+            <AnalyticsPage />
         ) : (
           <>
             <HeroSection />
