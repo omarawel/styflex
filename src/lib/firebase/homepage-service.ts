@@ -1,6 +1,8 @@
 
 import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
-import { db } from "./config";
+import { db, storage } from "./config";
+import { ref, uploadString, getDownloadURL } from "firebase/storage";
+import type { ImageType } from "@/app/admin/homepage-images/page";
 
 const HOMEPAGE_IMAGES_DOC_ID = "homepageImages";
 const SETTINGS_COLLECTION_ID = "settings";
@@ -22,11 +24,40 @@ export async function getHomepageImages() {
     }
 }
 
+// Helper function to upload an image if it's a new data URI
+async function uploadImageIfNeeded(image: ImageType): Promise<ImageType> {
+    if (image.imgSrc.startsWith('data:')) {
+        const storageRef = ref(storage, `homepage-images/${image.id}-${new Date().getTime()}`);
+        const snapshot = await uploadString(storageRef, image.imgSrc, 'data_url');
+        const downloadURL = await getDownloadURL(snapshot.ref);
+        return { ...image, imgSrc: downloadURL };
+    }
+    return image;
+}
+
+
 export async function updateHomepageImages(data: object) {
-     try {
-        // Use setDoc with merge: true to create the document if it doesn't exist,
-        // or update it if it does. This simplifies the logic.
-        await setDoc(docRef, data, { merge: true });
+    try {
+        const processedData = JSON.parse(JSON.stringify(data));
+
+        for (const sectionKey in processedData) {
+            const section = processedData[sectionKey];
+            
+            if (section.images && Array.isArray(section.images)) {
+                section.images = await Promise.all(section.images.map(uploadImageIfNeeded));
+            }
+
+            if (section.groups && Array.isArray(section.groups)) {
+                for (const group of section.groups) {
+                     if (group.images && Array.isArray(group.images)) {
+                        group.images = await Promise.all(group.images.map(uploadImageIfNeeded));
+                    }
+                }
+            }
+        }
+
+        await setDoc(docRef, processedData, { merge: true });
+
     } catch (error) {
         console.error("Error updating homepage images:", error);
         throw error;

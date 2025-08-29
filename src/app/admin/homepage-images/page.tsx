@@ -194,7 +194,13 @@ export default function AdminHomepageImagesPage() {
   useEffect(() => {
     async function loadData() {
         const data = await getHomepageImages();
-        setSections(data || initialSectionsData);
+        // A simple merge to ensure new sections from code are added if not in DB
+        if (data) {
+            const mergedData = { ...initialSectionsData, ...data };
+            setSections(mergedData);
+        } else {
+            setSections(initialSectionsData);
+        }
     }
     loadData();
   }, []);
@@ -257,6 +263,13 @@ export default function AdminHomepageImagesPage() {
             title: "Gespeichert!",
             description: `Die Änderungen für "${sectionData.title}" wurden erfolgreich gespeichert.`,
         });
+        // Optional: reload data from firebase to get the new URLs
+        const updatedData = await getHomepageImages();
+         if (updatedData) {
+            const mergedData = { ...initialSectionsData, ...updatedData };
+            setSections(mergedData);
+        }
+
     } catch (error) {
          toast({
             title: "Fehler",
