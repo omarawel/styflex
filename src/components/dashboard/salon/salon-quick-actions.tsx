@@ -1,7 +1,7 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Settings, Calendar, Users } from "lucide-react";
+import { PlusCircle, Settings, Calendar, Users, LineChart, Megaphone, UsersRound } from "lucide-react";
 
 export function SalonQuickActions() {
   return (
@@ -19,6 +19,15 @@ export function SalonQuickActions() {
         </Button>
         <Button variant="outline">
           <Users className="mr-2 h-4 w-4" /> View Clients
+        </Button>
+         <Button variant="outline">
+          <LineChart className="mr-2 h-4 w-4" /> Analytics & Reports
+        </Button>
+         <Button variant="outline">
+          <Megaphone className="mr-2 h-4 w-4" /> Marketing Tools
+        </Button>
+         <Button variant="outline">
+          <UsersRound className="mr-2 h-4 w-4" /> Manage Staff
         </Button>
         <Button variant="outline">
           <Settings className="mr-2 h-4 w-4" /> Edit Salon Profile
