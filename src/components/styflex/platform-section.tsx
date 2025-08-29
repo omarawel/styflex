@@ -1,35 +1,20 @@
+'use client';
+
+import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
 
-const platforms = [
-  {
-    title: "Salon",
-    description: "Für Friseursalons in Düsseldorf, die mehr Kunden erreichen möchten.",
-    imgSrc: "https://picsum.photos/400/300",
-    hint: "salon interior"
-  },
-  {
-    title: "Barber",
-    description: "Für Barbershops, die moderne Buchungslösungen suchen.",
-    imgSrc: "https://picsum.photos/400/301",
-    hint: "barber shop"
-  },
-  {
-    title: "Kunden",
-    description: "Für Kunden, die einfach und schnell Termine buchen möchten.",
-    imgSrc: "https://picsum.photos/400/302",
-    hint: "customer smiling"
-  }
-]
-
 export function PlatformSection() {
+  const { t } = useLanguage();
+  const platforms = t('platforms');
+
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
         <h2 className="text-3xl md:text-5xl font-bold text-center mb-12 text-foreground">
-          Eine Plattform für alle
+          {t('platformTitle')}
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {platforms.map(platform => (
+          {platforms.map((platform: {title: string, description: string, imgSrc: string, hint: string}) => (
             <div key={platform.title} className="bg-card rounded-2xl shadow-md overflow-hidden">
               <Image 
                 src={platform.imgSrc}

@@ -1,45 +1,24 @@
+'use client';
+
 import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
 
-const products = [
-  {
-    name: "Wella Organic Shampoo",
-    brand: "Von Wella Professionals",
-    price: "€24.99",
-    description: "Nachhaltiges Shampoo.",
-    imgSrc: "https://picsum.photos/400/310",
-    hint: "shampoo bottle"
-  },
-  {
-    name: "Schwarzkopf Styling Gel",
-    brand: "Von Schwarzkopf",
-    price: "€19.99",
-    description: "Langanhaltender Halt.",
-    imgSrc: "https://picsum.photos/400/311",
-    hint: "hair gel"
-  },
-  {
-    name: "Nivea Facial Cleanser",
-    brand: "Von Nivea",
-    price: "€29.99",
-    description: "Sanfte Reinigung.",
-    imgSrc: "https://picsum.photos/400/312",
-    hint: "face cleanser"
-  },
-]
-
 export function ShopSection() {
+  const { t } = useLanguage();
+  const products = t('products');
+
   return (
     <section id="shop" className="py-16 bg-secondary/50">
       <div className="container mx-auto px-4">
         <h2 className="text-3xl md:text-5xl font-bold text-center mb-6 text-foreground">
-          Shop Düsseldorfs Beauty Essentials
+          {t('shopTitle')}
         </h2>
         <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
-          Premium-Produkte von deutschen Marken. Kaufe 3, erhalte das günstigste gratis!
+          {t('shopSubtitle')}
         </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {products.map((product) => (
+          {products.map((product: {name: string, brand: string, price: string, description: string, imgSrc: string, hint: string}) => (
             <div key={product.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col">
               <Image 
                 src={product.imgSrc}
@@ -54,7 +33,7 @@ export function ShopSection() {
                 <p className="text-sm text-muted-foreground mb-2">{product.brand}</p>
                 <p className="text-2xl font-bold text-primary mb-4">{product.price}</p>
                 <p className="text-muted-foreground mb-6 flex-grow">{product.description}</p>
-                <Button className="w-full text-lg mt-auto">In den Warenkorb</Button>
+                <Button className="w-full text-lg mt-auto">{t('addToCart')}</Button>
               </div>
             </div>
           ))}

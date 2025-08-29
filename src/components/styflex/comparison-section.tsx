@@ -1,66 +1,71 @@
+'use client';
+
+import { useLanguage } from "@/context/language-context";
+
 export function ComparisonSection() {
+  const { t } = useLanguage();
   return (
     <section className="py-16 bg-secondary/50">
       <div className="container mx-auto px-4">
         <h2 className="text-3xl md:text-5xl font-bold text-center mb-6 text-foreground">
-          StyFlex Abonnement vs. Herkömmlicher Friseur
+          {t('comparisonTitle')}
         </h2>
         <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
-          Wie schneidet StyFlex im Vergleich zu einem herkömmlichen Friseurbesuch ohne Abo ab? (Basisleistungen: 30–40 € pro Besuch)
+          {t('comparisonSubtitle')}
         </p>
         <div className="overflow-x-auto bg-card rounded-lg shadow-md">
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-accent">
-                <th className="p-4 text-accent-foreground font-bold">Merkmale</th>
-                <th className="p-4 text-accent-foreground font-bold">StyFlex Basic (Jährlich)</th>
-                <th className="p-4 text-accent-foreground font-bold">StyFlex Premium (Jährlich)</th>
-                <th className="p-4 text-accent-foreground font-bold">StyFlex Pro (Jährlich)</th>
-                <th className="p-4 text-accent-foreground font-bold">Herkömmliche Friseurbesuche</th>
+                <th className="p-4 text-accent-foreground font-bold">{t('features')}</th>
+                <th className="p-4 text-accent-foreground font-bold">{t('styflexBasicYearly')}</th>
+                <th className="p-4 text-accent-foreground font-bold">{t('styflexPremiumYearly')}</th>
+                <th className="p-4 text-accent-foreground font-bold">{t('styflexProYearly')}</th>
+                <th className="p-4 text-accent-foreground font-bold">{t('traditionalHairdresserVisits')}</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-b">
-                <td className="p-4 text-card-foreground/90 font-medium">Kosten pro Jahr</td>
-                <td className="p-4 text-muted-foreground">215,89 € (~17,99 €/Monat)</td>
-                <td className="p-4 text-muted-foreground">431,89 € (~35,99 €/Monat)</td>
-                <td className="p-4 text-muted-foreground">647,89 € (~53,99 €/Monat)</td>
-                <td className="p-4 text-muted-foreground">360–480 €</td>
+                <td className="p-4 text-card-foreground/90 font-medium">{t('costPerYear')}</td>
+                <td className="p-4 text-muted-foreground">€215.89 (~€17.99/{t('month')})</td>
+                <td className="p-4 text-muted-foreground">€431.89 (~€35.99/{t('month')})</td>
+                <td className="p-4 text-muted-foreground">€647.89 (~€53.99/{t('month')})</td>
+                <td className="p-4 text-muted-foreground">€360–€480</td>
               </tr>
               <tr className="border-b">
-                <td className="p-4 text-card-foreground/90 font-medium">Anzahl der Basisleistungen</td>
-                <td className="p-4 text-muted-foreground">12 (1 pro Monat)</td>
-                <td className="p-4 text-muted-foreground">24 (2 pro Monat)</td>
-                <td className="p-4 text-muted-foreground">36 (3 pro Monat)</td>
-                <td className="p-4 text-muted-foreground">12 (bei 1 Besuch pro Monat)</td>
+                <td className="p-4 text-card-foreground/90 font-medium">{t('numberOfBasicServices')}</td>
+                <td className="p-4 text-muted-foreground">12 (1/{t('month')})</td>
+                <td className="p-4 text-muted-foreground">24 (2/{t('month')})</td>
+                <td className="p-4 text-muted-foreground">36 (3/{t('month')})</td>
+                <td className="p-4 text-muted-foreground">12 ({t('if1VisitPerMonth')})</td>
               </tr>
               <tr className="border-b">
-                <td className="p-4 text-card-foreground/90 font-medium">Kosten pro Basisleistung</td>
-                <td className="p-4 text-muted-foreground">~17,99 €</td>
-                <td className="p-4 text-muted-foreground">~17,99 €</td>
-                <td className="p-4 text-muted-foreground">~17,99 €</td>
-                <td className="p-4 text-muted-foreground">30–40 €</td>
+                <td className="p-4 text-card-foreground/90 font-medium">{t('costPerBasicService')}</td>
+                <td className="p-4 text-muted-foreground">~€17.99</td>
+                <td className="p-4 text-muted-foreground">~€17.99</td>
+                <td className="p-4 text-muted-foreground">~€17.99</td>
+                <td className="p-4 text-muted-foreground">€30–€40</td>
               </tr>
               <tr className="border-b">
-                <td className="p-4 text-card-foreground/90 font-medium">Rabatt auf Zusatzleistungen</td>
+                <td className="p-4 text-card-foreground/90 font-medium">{t('discountOnAdditionalServices')}</td>
                 <td className="p-4 text-muted-foreground">5%</td>
                 <td className="p-4 text-muted-foreground">10%</td>
                 <td className="p-4 text-muted-foreground">20%</td>
-                <td className="p-4 text-muted-foreground">Keine</td>
+                <td className="p-4 text-muted-foreground">{t('none')}</td>
               </tr>
               <tr className="border-b">
-                <td className="p-4 text-card-foreground/90 font-medium">Treueprogramm</td>
-                <td className="p-4 text-muted-foreground">Ja</td>
-                <td className="p-4 text-muted-foreground">Ja</td>
-                <td className="p-4 text-muted-foreground">Ja</td>
-                <td className="p-4 text-muted-foreground">Selten</td>
+                <td className="p-4 text-card-foreground/90 font-medium">{t('loyaltyProgram')}</td>
+                <td className="p-4 text-muted-foreground">{t('yes')}</td>
+                <td className="p-4 text-muted-foreground">{t('yes')}</td>
+                <td className="p-4 text-muted-foreground">{t('yes')}</td>
+                <td className="p-4 text-muted-foreground">{t('rarely')}</td>
               </tr>
               <tr>
-                <td className="p-4 text-card-foreground/90 font-medium">Zusätzliche Vorteile</td>
-                <td className="p-4 text-muted-foreground">Green-Option, einfache Buchung</td>
-                <td className="p-4 text-muted-foreground">Bessere Zeiten, mehr Leistungen</td>
-                <td className="p-4 text-muted-foreground">Priorität, höchste Rabatte</td>
-                <td className="p-4 text-muted-foreground">Keine</td>
+                <td className="p-4 text-card-foreground/90 font-medium">{t('additionalBenefits')}</td>
+                <td className="p-4 text-muted-foreground">{t('basicBenefits')}</td>
+                <td className="p-4 text-muted-foreground">{t('premiumBenefits')}</td>
+                <td className="p-4 text-muted-foreground">{t('proBenefits')}</td>
+                <td className="p-4 text-muted-foreground">{t('none')}</td>
               </tr>
             </tbody>
           </table>
