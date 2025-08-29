@@ -19,7 +19,7 @@ type SalonCardProps = {
 
 function SalonCard({ salon }: { salon: SalonCardProps }) {
     return (
-        <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col transform hover:-translate-y-2 transition-transform duration-300 h-full">
+        <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col transform hover:-translate-y-2 transition-transform duration-300 h-full border-2 border-primary/20">
             <div className="relative">
                 <Image 
                     src={salon.imgSrc} 
@@ -120,4 +120,5 @@ export function TrendingAndNewSection() {
     </section>
   );
 }
+
 
