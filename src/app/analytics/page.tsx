@@ -6,6 +6,7 @@ import { DateRangePicker } from "@/components/analytics/date-range-picker";
 import { Users, DollarSign, Calendar, TrendingUp } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart";
 import { Bar, BarChart as RechartsBarChart, Line, LineChart as RechartsLineChart, CartesianGrid, XAxis, YAxis, Tooltip, ResponsiveContainer, Pie, PieChart as RechartsPieChart, Cell } from "recharts";
+import { Button } from "@/components/ui/button";
 
 const lineChartData = [
   { date: 'Jan', revenue: 4000 },
@@ -124,7 +125,7 @@ export default function AnalyticsPage() {
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="date" />
                             <YAxis />
-                            <Tooltip content={<ChartTooltipContent />} />
+                            <ChartTooltip content={<ChartTooltipContent />} />
                             <Line type="monotone" dataKey="revenue" stroke="var(--color-revenue)" strokeWidth={2} activeDot={{ r: 8 }} />
                         </RechartsLineChart>
                     </ChartContainer>
@@ -141,7 +142,7 @@ export default function AnalyticsPage() {
                             <CartesianGrid strokeDasharray="3 3" />
                             <XAxis dataKey="service" />
                             <YAxis />
-                            <Tooltip content={<ChartTooltipContent />} />
+                            <ChartTooltip content={<ChartTooltipContent />} />
                             <Bar dataKey="bookings" fill="var(--color-bookings)" radius={[4, 4, 0, 0]} />
                         </RechartsBarChart>
                     </ChartContainer>
@@ -162,7 +163,7 @@ export default function AnalyticsPage() {
                                     <Cell key={`cell-${index}`} fill={entry.fill} />
                                 ))}
                             </Pie>
-                             <Tooltip content={<ChartTooltipContent />} />
+                             <ChartTooltip content={<ChartTooltipContent />} />
                         </RechartsPieChart>
                     </ChartContainer>
                 </CardContent>
