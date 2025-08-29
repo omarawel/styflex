@@ -14,15 +14,15 @@ export function IndustryChoice() {
         <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
           {t('industryChoiceSubtitle')}
         </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-card rounded-2xl p-6 shadow-md">
+        <div className="flex flex-col lg:flex-row gap-8">
+          <div className="bg-card rounded-2xl p-6 shadow-md lg:w-1/2">
             <p className="text-5xl font-bold text-primary mb-4">26%</p>
             <h3 className="text-xl font-bold text-foreground mb-2">{t('moreCustomers')}</h3>
             <p className="text-muted-foreground">
               {t('moreCustomersText')}
             </p>
           </div>
-          <div className="bg-card rounded-2xl p-6 shadow-md flex flex-col">
+          <div className="bg-card rounded-2xl p-6 shadow-md flex flex-col lg:w-1/2">
             <div className="relative w-full h-48 mb-4">
                 <Image 
                     src="https://picsum.photos/400/200"
