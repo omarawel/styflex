@@ -8,16 +8,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ChevronDown, Menu } from 'lucide-react';
-import { Sheet, SheetContent, SheetTitle, SheetTrigger, SheetDescription } from '../ui/sheet';
+import { ChevronDown, Menu, ShoppingCart } from 'lucide-react';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
 import React from 'react';
 import { useLanguage } from '@/context/language-context';
+import { useCart } from '@/context/cart-context';
+import { CartSheet } from './cart-sheet';
+import { Badge } from '../ui/badge';
 
 export function Header() {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const { t } = useLanguage();
+  const { cartItems, setIsCartOpen } = useCart();
 
   const navLinks = t('navLinks');
 
@@ -54,6 +58,13 @@ export function Header() {
           <div className="hidden md:flex items-center gap-2">
             <LanguageSwitcher />
             <ThemeToggle />
+            <Button variant="ghost" size="icon" className="relative" onClick={() => setIsCartOpen(true)}>
+              <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
+              {cartItems.length > 0 && (
+                <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{cartItems.length}</Badge>
+              )}
+              <span className="sr-only">Warenkorb öffnen</span>
+            </Button>
           </div>
           <div className="md:hidden">
             <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
@@ -63,8 +74,10 @@ export function Header() {
                 </Button>
               </SheetTrigger>
               <SheetContent>
-                <SheetTitle className="sr-only">Menü</SheetTitle>
-                <SheetDescription className="sr-only">Hauptnavigation und Einstellungen</SheetDescription>
+                <SheetHeader>
+                  <SheetTitle>Menü</SheetTitle>
+                  <SheetDescription className="sr-only">Hauptnavigation und Einstellungen</SheetDescription>
+                </SheetHeader>
                 <nav className="flex flex-col space-y-4 mt-8">
                    {navLinks.map((link: { href: string, label: string }) => (
                     <Link key={link.href} href={link.href} onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
@@ -78,12 +91,20 @@ export function Header() {
                 <div className="mt-8 flex items-center gap-4">
                   <LanguageSwitcher />
                   <ThemeToggle />
+                  <Button variant="ghost" size="icon" className="relative" onClick={() => { setIsSheetOpen(false); setIsCartOpen(true); }}>
+                    <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
+                     {cartItems.length > 0 && (
+                        <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{cartItems.length}</Badge>
+                     )}
+                    <span className="sr-only">Warenkorb öffnen</span>
+                  </Button>
                 </div>
               </SheetContent>
             </Sheet>
           </div>
         </div>
       </div>
+      <CartSheet />
     </header>
   );
 }

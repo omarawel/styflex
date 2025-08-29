@@ -2,11 +2,23 @@
 
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/language-context";
+import { useCart } from "@/context/cart-context";
 import Image from "next/image";
+import { useToast } from "@/hooks/use-toast";
 
 export function ShopSection() {
   const { t } = useLanguage();
+  const { addToCart } = useCart();
+  const { toast } = useToast();
   const products = t('products');
+
+  const handleAddToCart = (product: any) => {
+    addToCart(product);
+    toast({
+      title: "Produkt hinzugefügt",
+      description: `${product.name} wurde zum Warenkorb hinzugefügt.`,
+    });
+  };
 
   return (
     <section id="shop" className="py-16 bg-secondary/50">
@@ -33,7 +45,7 @@ export function ShopSection() {
                 <p className="text-sm text-muted-foreground mb-2">{product.brand}</p>
                 <p className="text-2xl font-bold text-primary mb-4">{product.price}</p>
                 <p className="text-muted-foreground mb-6 flex-grow">{product.description}</p>
-                <Button className="w-full text-lg mt-auto">{t('addToCart')}</Button>
+                <Button className="w-full text-lg mt-auto" onClick={() => handleAddToCart(product)}>{t('addToCart')}</Button>
               </div>
             </div>
           ))}
