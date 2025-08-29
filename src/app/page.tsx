@@ -33,6 +33,7 @@ import MarketingPage from './marketing/page';
 import StaffPage from './staff/page';
 import SettingsPage from './settings/page';
 import NotificationsPage from './notifications/page';
+import AdminDashboardPage from './admin/dashboard/page';
 
 export default function Home() {
   const pathname = usePathname();
@@ -49,6 +50,7 @@ export default function Home() {
   const isStaff = pathname.startsWith('/staff');
   const isSettings = pathname.startsWith('/settings');
   const isNotifications = pathname.startsWith('/notifications');
+  const isAdminDashboard = pathname.startsWith('/admin/dashboard');
 
 
   return (
@@ -82,6 +84,8 @@ export default function Home() {
             <SettingsPage />
         ) : isNotifications ? (
             <NotificationsPage />
+        ) : isAdminDashboard ? (
+            <AdminDashboardPage />
         ) : (
           <>
             <HeroSection />
