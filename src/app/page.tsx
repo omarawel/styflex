@@ -114,8 +114,8 @@ export default function Home() {
             <ManagementSection />
             <SubscriptionsSection />
             <ComparisonSection />
-            <VipServiceSection />
             <NfcCardsSection />
+            <VipServiceSection />
             <ShopSection />
             <SalonsSection />
             <FaqSection />
