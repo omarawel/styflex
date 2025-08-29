@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { AdminHeader } from "@/components/admin/admin-header";
 
 const recentUsers = [
     { id: 1, name: "Anna Müller", email: "anna.m@example.com", role: "customer", date: "2024-07-28" },
@@ -29,10 +30,7 @@ const recentTransactions = [
 export default function AdminDashboardPage() {
   return (
     <div className="p-4 md:p-8 space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Übersicht und Verwaltung der StyFlex-Plattform.</p>
-      </div>
+      <AdminHeader />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <Card>
