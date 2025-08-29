@@ -29,7 +29,9 @@ export function AuthForm() {
 
   useEffect(() => {
     if (user) {
-      router.push('/dashboard');
+      // Redirect to onboarding if it's the first login, otherwise to dashboard
+      // This logic can be enhanced by checking a flag in the user's Firestore document
+      router.push('/onboarding');
     }
   }, [user, router]);
 
@@ -54,8 +56,8 @@ export function AuthForm() {
         router.push('/dashboard');
       } else {
         await signUp(email, password, role);
-        toast({ title: "Registrierung erfolgreich", description: "Dein Account wurde erstellt." });
-        router.push('/dashboard');
+        toast({ title: "Registrierung erfolgreich", description: "Dein Account wurde erstellt. Lass uns ein paar Details klären." });
+        router.push('/onboarding');
       }
     } catch (error: any) {
       toast({

@@ -24,6 +24,7 @@ import DashboardPage from './dashboard/page';
 import BookingsPage from './bookings/page';
 import VipStylistsPage from './vip-stylists/page';
 import AuthPage from './auth/page';
+import OnboardingPage from './onboarding/page';
 
 export default function Home() {
   const pathname = usePathname();
@@ -31,6 +32,7 @@ export default function Home() {
   const isBookings = pathname.startsWith('/bookings');
   const isVipStylists = pathname.startsWith('/vip-stylists');
   const isAuth = pathname.startsWith('/auth');
+  const isOnboarding = pathname.startsWith('/onboarding');
 
 
   return (
@@ -46,6 +48,8 @@ export default function Home() {
             <VipStylistsPage />
         ) : isAuth ? (
             <AuthPage />
+        ) : isOnboarding ? (
+            <OnboardingPage />
         ) : (
           <>
             <HeroSection />
