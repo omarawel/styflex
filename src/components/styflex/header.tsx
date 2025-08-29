@@ -53,11 +53,6 @@ export function Header() {
                         Dashboard
                       </Link>
                     </Button>
-                    <Button asChild variant={pathname.startsWith('/bookings') ? 'secondary' : 'ghost'}>
-                      <Link href="/bookings" className="text-sm font-medium">
-                        Bookings
-                      </Link>
-                    </Button>
                     <Button asChild variant={pathname.startsWith('/vip-stylists') ? 'secondary' : 'ghost'}>
                       <Link href="/vip-stylists" className="text-sm font-medium">
                         VIP Stylisten
@@ -117,9 +112,6 @@ export function Header() {
                     <>
                       <Link href="/dashboard" onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
                         Dashboard
-                      </Link>
-                      <Link href="/bookings" onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
-                        Bookings
                       </Link>
                       <Link href="/vip-stylists" onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
                         VIP Stylisten
