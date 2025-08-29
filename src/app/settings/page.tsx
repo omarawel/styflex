@@ -1,11 +1,13 @@
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from "@/components/ui/badge";
+import { Check, Star } from "lucide-react";
 
 const timeOptions = [
     'geschlossen', '08:00 - 17:00', '09:00 - 18:00', '10:00 - 19:00', '11:00 - 20:00',
@@ -30,10 +32,11 @@ export default function SettingsPage() {
             <p className="text-muted-foreground">Verwalten Sie hier Ihr öffentliches Profil und Ihre Salon-Details.</p>
         </div>
         <Tabs defaultValue="profile">
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="profile">Profil</TabsTrigger>
             <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
             <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
+            <TabsTrigger value="subscription">Abonnement & Badge</TabsTrigger>
           </TabsList>
           <TabsContent value="profile">
             <Card>
@@ -111,6 +114,53 @@ export default function SettingsPage() {
                 </div>
               </CardContent>
             </Card>
+          </TabsContent>
+          <TabsContent value="subscription">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Abonnement & Badge-Status</CardTitle>
+                    <CardDescription>Verwalten Sie Ihren Badge und profitieren Sie von mehr Vorteilen.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                    <div className="flex justify-between items-center p-4 border rounded-lg bg-secondary/30">
+                        <div>
+                            <p className="font-semibold">Ihr aktueller Status</p>
+                            <Badge variant="outline" className="mt-1">Standard Badge</Badge>
+                        </div>
+                        <p className="text-sm text-muted-foreground">Aktiv seit: 2024-07-01</p>
+                    </div>
+
+                    <Card className="border-primary border-2 shadow-lg">
+                        <CardHeader>
+                            <div className="flex items-center gap-3">
+                                <Star className="w-6 h-6 text-yellow-500" />
+                                <CardTitle>Upgrade zum Premium Badge</CardTitle>
+                            </div>
+                            <CardDescription>Heben Sie sich von der Konkurrenz ab und gewinnen Sie mehr Kunden.</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <ul className="space-y-3">
+                                <li className="flex items-center gap-2">
+                                    <Check className="w-5 h-5 text-primary" />
+                                    <span>Höhere Sichtbarkeit mit "Empfohlen von StyFlex"-Label</span>
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <Check className="w-5 h-5 text-primary" />
+                                    <span>70% Provision auf alle Zusatzleistungen</span>
+                                </li>
+                                 <li className="flex items-center gap-2">
+                                    <Check className="w-5 h-5 text-primary" />
+                                    <span>Exklusiver Zugang zu Marketing-Events und Kampagnen</span>
+                                </li>
+                            </ul>
+                        </CardContent>
+                        <CardFooter className="flex justify-between items-center">
+                            <p className="text-2xl font-bold">€49.99 <span className="text-sm font-normal text-muted-foreground">/ einmalig</span></p>
+                            <Button>Jetzt upgraden</Button>
+                        </CardFooter>
+                    </Card>
+                </CardContent>
+             </Card>
           </TabsContent>
         </Tabs>
         <div className="mt-6 flex justify-end">
