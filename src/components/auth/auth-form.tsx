@@ -9,11 +9,13 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 
 export function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [role, setRole] = useState('customer');
   const [isLoading, setIsLoading] = useState(false);
   const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
@@ -28,7 +30,7 @@ export function AuthForm() {
         toast({ title: "Login erfolgreich", description: "Willkommen zurück!" });
         router.push('/dashboard');
       } else {
-        await signUp(email, password);
+        await signUp(email, password, role);
         toast({ title: "Registrierung erfolgreich", description: "Dein Account wurde erstellt." });
         router.push('/dashboard');
       }
@@ -57,6 +59,21 @@ export function AuthForm() {
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
+          {!isLogin && (
+            <div className="space-y-2">
+              <Label>Ich bin ein</Label>
+              <RadioGroup defaultValue="customer" onValueChange={setRole} className="flex gap-4">
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="customer" id="customer" />
+                  <Label htmlFor="customer">Kunde</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="salon" id="salon" />
+                  <Label htmlFor="salon">Salon</Label>
+                </div>
+              </RadioGroup>
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
             <Input
