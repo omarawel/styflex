@@ -75,8 +75,9 @@ export function AuthForm() {
         description: error.message,
         variant: 'destructive',
       });
+    } finally {
+        setIsLoading(false);
     }
-    setIsLoading(false);
   };
   
   if (user && pathname.startsWith('/auth')) {

@@ -13,11 +13,21 @@ import { OnboardingForm } from '@/components/onboarding/onboarding-form';
 import { SalonOnboardingForm } from '@/components/onboarding/salon-onboarding-form';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SalonDashboard } from '@/components/dashboard/salon/salon-dashboard';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
+  const router = useRouter();
 
-  if (loading || !user) {
+  useEffect(() => {
+    if (!loading && user?.role === 'admin') {
+      router.push('/admin/dashboard');
+    }
+  }, [user, loading, router]);
+
+
+  if (loading || !user || user.role === 'admin') {
     return (
        <div className="flex flex-col gap-8 p-4 md:p-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
