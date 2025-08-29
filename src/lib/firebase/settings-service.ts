@@ -10,8 +10,10 @@ const GENERAL_SETTINGS_DOC_ID = "general";
 export interface SocialLinks {
     facebook: string;
     instagram: string;
-    twitter: string;
+    x: string;
     github: string;
+    tiktok: string;
+    youtube: string;
 }
 
 interface Settings {

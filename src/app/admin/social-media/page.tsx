@@ -9,7 +9,14 @@ import { useToast } from "@/hooks/use-toast";
 import { getSettings, updateSettings, type SocialLinks } from "@/lib/firebase/settings-service";
 import { Skeleton } from "@/components/ui/skeleton";
 import React, { useEffect, useState } from "react";
-import { Facebook, Github, Instagram, Twitter } from "lucide-react";
+import { Facebook, Github, Instagram, Twitter, Youtube } from "lucide-react";
+
+const TikTokIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" stroke="none" {...props}>
+        <path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.01-1.58-.01-3.18-.01-4.75-.25 0-.51 0-.78 0s-.52 0-.78 0v14.96c-1.56 0-3.11-.01-4.67 0v-4.67c.94-.01 1.88-.01 2.82 0V4.44c-1.39.73-2.54 1.86-3.32 3.16-1.04 1.73-1.46 3.7-1.3 5.75-.02-1.03.37-2.09 1.13-2.88.69-.73 1.63-1.16 2.62-1.25v4.65c-1.44.02-2.88.02-4.32.02V9.58c1.23-.01 2.45-.02 3.68-.02.04-1.12.56-2.22 1.39-3.03.83-.82 1.94-1.28 3.07-1.4v-4.1c-1.89.13-3.75.87-5.18 2.05-1.44 1.18-2.41 2.8-2.73 4.65C2.19 14.1.95 21.25 5.56 23.36c4.61 2.11 10.27-.63 12.01-5.18.25-1.08.3-2.2.3-3.33V.02h-5.22Z"/>
+    </svg>
+);
+
 
 function SocialMediaPageLoader() {
     return (
@@ -20,7 +27,7 @@ function SocialMediaPageLoader() {
                     <Skeleton className="h-4 w-3/4 mt-2" />
                 </CardHeader>
                 <CardContent className="space-y-6">
-                    {[...Array(4)].map((_, i) => (
+                    {[...Array(6)].map((_, i) => (
                          <div key={i} className="space-y-2">
                             <Skeleton className="h-4 w-1/4" />
                             <Skeleton className="h-10 w-full" />
@@ -39,8 +46,10 @@ export default function AdminSocialMediaPage() {
     const [links, setLinks] = useState<SocialLinks>({
         facebook: '',
         instagram: '',
-        twitter: '',
+        x: '',
         github: '',
+        tiktok: '',
+        youtube: '',
     });
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
@@ -51,7 +60,7 @@ export default function AdminSocialMediaPage() {
             setLoading(true);
             const settings = await getSettings();
             if (settings?.socialLinks) {
-                setLinks(settings.socialLinks);
+                setLinks(prev => ({...prev, ...settings.socialLinks}));
             }
             setLoading(false);
         }
@@ -106,8 +115,16 @@ export default function AdminSocialMediaPage() {
                         <Input id="instagram" value={links.instagram} onChange={handleInputChange} placeholder="https://instagram.com/ihrprofil" />
                     </div>
                      <div className="space-y-2">
-                        <Label htmlFor="twitter" className="flex items-center gap-2"><Twitter className="w-4 h-4" /> Twitter URL</Label>
-                        <Input id="twitter" value={links.twitter} onChange={handleInputChange} placeholder="https://twitter.com/ihrprofil" />
+                        <Label htmlFor="x" className="flex items-center gap-2"><Twitter className="w-4 h-4" /> X (ehemals Twitter) URL</Label>
+                        <Input id="x" value={links.x} onChange={handleInputChange} placeholder="https://x.com/ihrprofil" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="tiktok" className="flex items-center gap-2"><TikTokIcon className="w-4 h-4" /> TikTok URL</Label>
+                        <Input id="tiktok" value={links.tiktok} onChange={handleInputChange} placeholder="https://tiktok.com/@ihrprofil" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="youtube" className="flex items-center gap-2"><Youtube className="w-4 h-4" /> YouTube URL</Label>
+                        <Input id="youtube" value={links.youtube} onChange={handleInputChange} placeholder="https://youtube.com/c/ihrkanal" />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="github" className="flex items-center gap-2"><Github className="w-4 h-4" /> GitHub URL</Label>
