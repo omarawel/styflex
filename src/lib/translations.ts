@@ -239,6 +239,7 @@ export const translations = {
     tomorrow: "Morgen",
     dayAfterTomorrow: "Übermorgen",
     nextWeek: "Nächste Woche",
+    reviews: "Bewertungen",
 
     // FAQ Section
     faqTitle: 'Häufig gestellte Fragen',
@@ -529,6 +530,7 @@ export const translations = {
     tomorrow: "Tomorrow",
     dayAfterTomorrow: "Day after tomorrow",
     nextWeek: "Next week",
+    reviews: "Reviews",
 
     // FAQ Section
     faqTitle: 'Frequently Asked Questions',

@@ -6,7 +6,8 @@ import Image from "next/image";
 import React, { useState } from 'react';
 import { useLanguage } from "@/context/language-context";
 import { Calendar } from "@/components/ui/calendar";
-import { Check, User, Calendar as CalendarIcon, Clock, CheckCircle } from "lucide-react";
+import { Check, User, Calendar as CalendarIcon, Clock, CheckCircle, Star, Award } from "lucide-react";
+import { Badge } from "../ui/badge";
 
 const allSalons = [
   {
@@ -15,7 +16,9 @@ const allSalons = [
     location: "Altstadt, Düsseldorf",
     services: "Haarschnitt, Färben, Maniküre",
     imgSrc: "https://picsum.photos/300/200",
-    hint: "modern salon"
+    hint: "modern salon",
+    rating: 4.9,
+    reviews: 124,
   },
   {
     name: "Chic Salon Oberkassel",
@@ -23,7 +26,9 @@ const allSalons = [
     location: "Oberkassel, Düsseldorf",
     services: "Bartpflege, Augenbrauenkorrektur",
     imgSrc: "https://picsum.photos/300/201",
-    hint: "classy salon"
+    hint: "classy salon",
+    rating: 4.7,
+    reviews: 88,
   },
   {
     name: "Elegance Spa Flingern",
@@ -31,7 +36,9 @@ const allSalons = [
     location: "Flingern, Düsseldorf",
     services: "Haarschnitt, Wellness-Behandlungen",
     imgSrc: "https://picsum.photos/300/202",
-    hint: "spa interior"
+    hint: "spa interior",
+    rating: 4.8,
+    reviews: 95,
   },
 ];
 
@@ -236,8 +243,19 @@ export function SalonsSection() {
                                 <div key={salon.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col">
                                     <Image src={salon.imgSrc} alt={salon.name} width={400} height={250} data-ai-hint={salon.hint} className="w-full h-56 object-cover" />
                                     <div className="p-6 flex flex-col flex-grow">
+                                        {salon.badge === 'Premium Badge' ? (
+                                             <Badge className="bg-yellow-400 text-yellow-900 hover:bg-yellow-400/90 w-fit mb-2">
+                                                <Award className="w-4 h-4 mr-1"/>
+                                                {t('premiumBadge')}
+                                             </Badge>
+                                        ) : (
+                                            <div className="h-7 mb-2"></div>
+                                        )}
                                         <h4 className="text-xl font-bold text-foreground mb-2">{salon.name}</h4>
-                                        <p className="text-sm text-primary font-semibold mb-2">{salon.badge}</p>
+                                        <div className="flex items-center text-sm text-muted-foreground mb-2">
+                                            <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
+                                            <span>{salon.rating} ({salon.reviews} {t('reviews')})</span>
+                                        </div>
                                         <p className="text-muted-foreground mb-1">{salon.location}</p>
                                         <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {salon.services}</p>
                                         <Button className="w-full mt-auto" onClick={() => startBooking(salon.name, salon.services.split(', '))}>{t('bookNow')}</Button>
