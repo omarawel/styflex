@@ -37,7 +37,7 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
     <header className="bg-card shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
-           <h1 className="text-2xl font-bold text-foreground">StyFlex Düsseldorf</h1>
+           <h1 className="text-2xl font-bold text-foreground">StyFlex</h1>
            <nav className="hidden md:flex gap-4">
                {navLinks.map((link: { href: string; label: string }) => (
                 <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
