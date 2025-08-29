@@ -59,9 +59,9 @@ export function IndustryChoice() {
                         </CarouselItem>
                     ))}
                 </CarouselContent>
-                <div className="absolute -bottom-2 right-0 flex gap-2">
-                    <CarouselPrevious className="static translate-y-0" />
-                    <CarouselNext className="static translate-y-0" />
+                <div className="flex justify-center items-center gap-4 mt-4">
+                    <CarouselPrevious />
+                    <CarouselNext />
                 </div>
             </Carousel>
           </div>
