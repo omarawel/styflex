@@ -8,9 +8,9 @@ import Link from 'next/link';
 import Autoplay from "embla-carousel-autoplay"
 
 const carouselImages = [
-  { src: 'https://picsum.photos/1920/1080', alt: 'Modern salon interior', hint: 'salon interior' },
-  { src: 'https://picsum.photos/1920/1081', alt: 'VIP home beauty service', hint: 'beauty treatment' },
-  { src: 'https://picsum.photos/1920/1082', alt: 'Premium beauty products', hint: 'beauty products' },
+  { src: 'https://picsum.photos/1920/1080', alt: 'Modernes Salon-Interieur', hint: 'salon interior' },
+  { src: 'https://picsum.photos/1920/1081', alt: 'VIP-Beauty-Service zu Hause', hint: 'beauty treatment' },
+  { src: 'https://picsum.photos/1920/1082', alt: 'Premium-Schönheitsprodukte', hint: 'beauty products' },
 ];
 
 export function HeroSection() {
@@ -47,10 +47,10 @@ export function HeroSection() {
       <div className="relative z-10 flex h-full flex-col items-center justify-center text-center text-white">
         <div className="container">
           <h1 className="font-headline text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-8xl">
-            Revolutionize Your Beauty Routine
+            Revolutionieren Sie Ihre Schönheitsroutine
           </h1>
           <p className="mx-auto mt-6 max-w-3xl text-lg sm:text-xl lg:text-2xl">
-            Book haircuts, care, and more with subscriptions – or enjoy VIP service at home.
+            Buchen Sie Haarschnitte, Pflege und mehr im Abonnement – oder genießen Sie den VIP-Service zu Hause.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button
@@ -58,10 +58,10 @@ export function HeroSection() {
               size="lg"
               className="bg-accent text-accent-foreground hover:bg-accent/90 transition-transform hover:scale-105 animate-pulse"
             >
-              <Link href="#">Subscribe Now</Link>
+              <Link href="#">Jetzt abonnieren</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="bg-transparent border-white text-white hover:bg-white hover:text-black transition-colors">
-              <Link href="#features">Learn More</Link>
+              <Link href="#features">Mehr erfahren</Link>
             </Button>
           </div>
         </div>

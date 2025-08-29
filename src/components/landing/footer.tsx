@@ -47,23 +47,23 @@ export function Footer() {
               <span className="text-xl font-bold">Styflex</span>
             </Link>
             <p className="mt-4 text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} Styflex – All Rights Reserved.
+              &copy; {new Date().getFullYear()} Styflex – Alle Rechte vorbehalten.
             </p>
           </div>
           <div className="flex flex-col gap-2 text-sm">
-            <h3 className="font-semibold">Legal</h3>
+            <h3 className="font-semibold">Rechtliches</h3>
             <Link href="#" className="text-muted-foreground hover:text-primary">
-              Terms of Service
+              Nutzungsbedingungen
             </Link>
             <Link href="#" className="text-muted-foreground hover:text-primary">
-              Privacy Policy
+              Datenschutzrichtlinie
             </Link>
             <Link href="#" className="text-muted-foreground hover:text-primary">
-              Imprint
+              Impressum
             </Link>
           </div>
           <div className="flex flex-col gap-2 text-sm">
-            <h3 className="font-semibold">Connect</h3>
+            <h3 className="font-semibold">Verbinden</h3>
             <div className="flex items-center gap-2">
               <a href="#" className="text-muted-foreground hover:text-primary transition-colors">
                 <InstagramIcon className="h-5 w-5" />
@@ -72,7 +72,7 @@ export function Footer() {
                  <TikTokIcon className="h-5 w-5" />
               </a>
             </div>
-             <p className="text-muted-foreground">contact@styflex.com</p>
+             <p className="text-muted-foreground">kontakt@styflex.com</p>
             <div className="flex items-center gap-2 mt-2">
                 <LanguageSwitcher />
                 <ThemeToggle />

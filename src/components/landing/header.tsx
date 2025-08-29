@@ -34,10 +34,10 @@ const HairBrushIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 const navLinks = [
-  { href: '#', label: 'Services' },
+  { href: '#', label: 'Dienstleistungen' },
   { href: '#', label: 'VIP Service' },
   { href: '#', label: 'Shop' },
-  { href: '#', label: 'My Account' },
+  { href: '#', label: 'Mein Konto' },
 ];
 
 export function Header() {
@@ -79,9 +79,9 @@ export function Header() {
           <div className="hidden lg:flex items-center gap-2">
             <LanguageSwitcher />
             <ThemeToggle />
-            <Button variant="ghost">Log In</Button>
+            <Button variant="ghost">Anmelden</Button>
             <Button className="bg-primary text-primary-foreground hover:bg-primary/90 transition-transform hover:scale-105">
-              Sign Up
+              Registrieren
             </Button>
           </div>
 
@@ -89,12 +89,12 @@ export function Header() {
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="lg:hidden">
                 <Menu className="h-6 w-6" />
-                <span className="sr-only">Toggle navigation menu</span>
+                <span className="sr-only">Navigationsmenü umschalten</span>
               </Button>
             </SheetTrigger>
             <SheetContent side="right">
               <SheetHeader>
-                <SheetTitle className="sr-only">Mobile Menu</SheetTitle>
+                <SheetTitle className="sr-only">Mobiles Menü</SheetTitle>
               </SheetHeader>
               <div className="flex flex-col gap-6 p-6">
                 <Link href="/" className="flex items-center gap-2">
@@ -117,8 +117,8 @@ export function Header() {
                         <LanguageSwitcher />
                         <ThemeToggle />
                     </div>
-                  <Button variant="outline">Log In</Button>
-                  <Button>Sign Up</Button>
+                  <Button variant="outline">Anmelden</Button>
+                  <Button>Registrieren</Button>
                 </div>
               </div>
             </SheetContent>

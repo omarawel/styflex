@@ -22,28 +22,28 @@ export function VipSection() {
           <Card>
             <CardHeader>
               <CardTitle className="font-headline text-3xl font-bold tracking-tight sm:text-4xl">
-                Experience the VIP Treatment
+                Erleben Sie die VIP-Behandlung
               </CardTitle>
               <CardDescription className="pt-2 text-base">
-                Indulge in our premium at-home beauty services. Perfect for special occasions or when you simply deserve to be pampered. Fill out the form to request a booking.
+                Gönnen Sie sich unsere erstklassigen Beauty-Services für zu Hause. Perfekt für besondere Anlässe oder wenn Sie sich einfach nur verwöhnen lassen möchten. Füllen Sie das Formular aus, um eine Buchung anzufragen.
               </CardDescription>
             </CardHeader>
             <CardContent>
               <form className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input id="name" placeholder="Enter your name" />
+                  <Label htmlFor="name">Vollständiger Name</Label>
+                  <Input id="name" placeholder="Geben Sie Ihren Namen ein" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="location">Location</Label>
-                  <Input id="location" placeholder="e.g., Your City" />
+                  <Label htmlFor="location">Standort</Label>
+                  <Input id="location" placeholder="z.B. Ihre Stadt" />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="service">Desired Service</Label>
-                  <Input id="service" placeholder="e.g., Bridal Makeup, Hair Styling" />
+                  <Label htmlFor="service">Gewünschter Service</Label>
+                  <Input id="service" placeholder="z.B. Braut-Make-up, Haarstyling" />
                 </div>
                 <Button type="submit" className="w-full bg-primary text-primary-foreground hover:bg-primary/90">
-                  Book VIP Service
+                  VIP-Service buchen
                 </Button>
               </form>
             </CardContent>

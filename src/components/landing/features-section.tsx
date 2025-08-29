@@ -4,18 +4,18 @@ import { DollarSign, Home, CalendarCheck } from 'lucide-react';
 const features = [
   {
     icon: <CalendarCheck className="h-8 w-8 text-primary" />,
-    title: 'Subscription Models',
-    description: 'Save time and money with our convenient subscription plans for your regular beauty needs.',
+    title: 'Abonnement-Modelle',
+    description: 'Sparen Sie Zeit und Geld mit unseren praktischen Abonnements für Ihre regelmäßigen Schönheitsbedürfnisse.',
   },
   {
     icon: <Home className="h-8 w-8 text-primary" />,
-    title: 'VIP Home Service',
-    description: 'Enjoy professional beauty treatments in the comfort of your own home with our exclusive VIP service.',
+    title: 'VIP-Heimservice',
+    description: 'Genießen Sie professionelle Schönheitsbehandlungen bequem von zu Hause aus mit unserem exklusiven VIP-Service.',
   },
   {
     icon: <DollarSign className="h-8 w-8 text-primary" />,
-    title: 'Marketplace',
-    description: 'Discover and purchase top-quality beauty products curated by our expert stylists.',
+    title: 'Marktplatz',
+    description: 'Entdecken und kaufen Sie hochwertige Schönheitsprodukte, die von unseren erfahrenen Stylisten zusammengestellt wurden.',
   },
 ];
 
@@ -24,9 +24,9 @@ export function FeaturesSection() {
     <section className="py-20 sm:py-28 bg-secondary/50 dark:bg-secondary/20">
       <div className="container">
         <div className="text-center">
-          <h2 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl">Why Styflex?</h2>
+          <h2 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl">Warum Styflex?</h2>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            We are reinventing the beauty experience, making it more convenient, personalized, and rewarding.
+            Wir erfinden das Schönheit-Erlebnis neu, indem wir es bequemer, persönlicher und lohnender machen.
           </p>
         </div>
         <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">

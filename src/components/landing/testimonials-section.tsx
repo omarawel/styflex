@@ -13,24 +13,24 @@ import Autoplay from "embla-carousel-autoplay"
 
 const testimonials = [
   {
-    quote: "Styflex has completely changed how I manage my beauty appointments. The subscription is a lifesaver!",
+    quote: "Styflex hat die Art und Weise, wie ich meine Schönheitstermine verwalte, komplett verändert. Das Abonnement ist ein Lebensretter!",
     name: "Jessica M.",
-    title: "Happy Customer",
+    title: "Zufriedene Kundin",
   },
   {
-    quote: "The VIP home service is pure luxury. My stylist was incredibly professional, and I felt so pampered.",
+    quote: "Der VIP-Heimservice ist purer Luxus. Mein Stylist war unglaublich professionell, und ich habe mich so verwöhnt gefühlt.",
     name: "Sarah L.",
-    title: "VIP Client",
+    title: "VIP-Kundin",
   },
   {
-    quote: "I love the marketplace! I discovered my new favorite hair serum thanks to Styflex's recommendations.",
+    quote: "Ich liebe den Marktplatz! Dank der Empfehlungen von Styflex habe ich mein neues Lieblings-Haarserum entdeckt.",
     name: "Emily R.",
-    title: "Beauty Enthusiast",
+    title: "Beauty-Enthusiastin",
   },
     {
-    quote: "Finally, a platform that understands my busy schedule. Booking is a breeze and the quality of service is top-notch.",
+    quote: "Endlich eine Plattform, die meinen vollen Terminkalender versteht. Die Buchung ist ein Kinderspiel und die Servicequalität ist erstklassig.",
     name: "Michael B.",
-    title: "Regular Subscriber",
+    title: "Stamm-Abonnent",
   },
 ];
 
@@ -39,9 +39,9 @@ export function TestimonialsSection() {
     <section className="py-20 sm:py-28">
       <div className="container">
         <div className="text-center">
-          <h2 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl">What Our Clients Say</h2>
+          <h2 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl">Was unsere Kunden sagen</h2>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Hear from real users who have transformed their beauty routines with Styflex.
+            Hören Sie von echten Nutzern, die ihre Schönheitsroutinen mit Styflex verändert haben.
           </p>
         </div>
         <Carousel

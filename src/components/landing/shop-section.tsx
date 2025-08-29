@@ -5,26 +5,26 @@ import { ShoppingCart } from 'lucide-react';
 
 const products = [
   {
-    name: 'Organic Argan Oil',
-    price: '$29.99',
+    name: 'Bio-Arganöl',
+    price: '29,99 €',
     imageSrc: 'https://picsum.photos/400/400?random=1',
     hint: 'beauty product',
   },
   {
     name: 'Pro-Vitamin Shampoo',
-    price: '$19.99',
+    price: '19,99 €',
     imageSrc: 'https://picsum.photos/400/400?random=2',
     hint: 'haircare product',
   },
   {
-    name: 'Silk Hair Serum',
-    price: '$24.99',
+    name: 'Seiden-Haarserum',
+    price: '24,99 €',
     imageSrc: 'https://picsum.photos/400/400?random=3',
     hint: 'serum bottle',
   },
   {
-    name: 'Clay Face Mask',
-    price: '$34.99',
+    name: 'Tonerde-Gesichtsmaske',
+    price: '34,99 €',
     imageSrc: 'https://picsum.photos/400/400?random=4',
     hint: 'skincare product',
   },
@@ -48,9 +48,9 @@ export function ShopSection() {
       </div>
       <div className="container">
         <div className="text-center">
-          <h2 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl">Our Marketplace</h2>
+          <h2 className="font-headline text-4xl font-bold tracking-tight sm:text-5xl">Unser Marktplatz</h2>
           <p className="mt-4 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Hand-picked products to complement your beauty routine, delivered to your door.
+            Sorgfältig ausgewählte Produkte, die Ihre Schönheitsroutine ergänzen, direkt an Ihre Tür geliefert.
           </p>
         </div>
         <div className="mt-16 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -72,7 +72,7 @@ export function ShopSection() {
               </CardContent>
               <CardFooter className="p-4 pt-0">
                 <Button className="w-full">
-                  <ShoppingCart className="mr-2 h-4 w-4" /> Add to Cart
+                  <ShoppingCart className="mr-2 h-4 w-4" /> In den Warenkorb
                 </Button>
               </CardFooter>
             </Card>
