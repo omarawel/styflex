@@ -111,16 +111,7 @@ export function OnboardingForm() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="city">Deine Stadt</Label>
-               <Select value={formData.city} onValueChange={(value) => setFormData(prev => ({...prev, city: value}))}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Wähle deine Stadt" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="Düsseldorf">Düsseldorf</SelectItem>
-                  <SelectItem value="Köln">Köln</SelectItem>
-                  <SelectItem value="Neuss">Neuss</SelectItem>
-                </SelectContent>
-              </Select>
+              <Input id="city" value={formData.city} onChange={handleInputChange} placeholder="z.B. Düsseldorf" />
             </div>
           </div>
         )}
