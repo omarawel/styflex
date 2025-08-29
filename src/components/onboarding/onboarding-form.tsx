@@ -7,11 +7,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
 import { Check, Star, Gem } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useAuth } from '@/context/auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 const totalSteps = 4;
 
@@ -33,7 +33,9 @@ export function OnboardingForm() {
     mainGoal: '',
   });
   const [recommendedPlan, setRecommendedPlan] = useState<'Basic' | 'Premium' | 'Pro' | null>(null);
-  const router = useRouter();
+  const { updateUserOnboarding } = useAuth();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleNextStep = () => {
     if (step < totalSteps) {
@@ -63,6 +65,30 @@ export function OnboardingForm() {
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
+  };
+  
+  const handleFinishOnboarding = async (plan: string) => {
+    setIsLoading(true);
+    try {
+        const dataToSave = {
+            ...formData,
+            monthlyBudget: formData.monthlyBudget[0],
+            selectedPlan: plan,
+        };
+        await updateUserOnboarding(dataToSave);
+        toast({
+            title: "Profil abgeschlossen!",
+            description: "Willkommen an Bord. Dein Dashboard ist jetzt bereit."
+        });
+    } catch(error: any) {
+        toast({
+            title: "Fehler",
+            description: "Dein Profil konnte nicht gespeichert werden: " + error.message,
+            variant: "destructive",
+        })
+    } finally {
+        setIsLoading(false);
+    }
   };
 
   const plans = {
@@ -199,7 +225,9 @@ export function OnboardingForm() {
                             </li>
                         ))}
                     </ul>
-                     <Button size="lg" className="w-full">{plans[recommendedPlan].cta}</Button>
+                     <Button size="lg" className="w-full" onClick={() => handleFinishOnboarding(recommendedPlan)} disabled={isLoading}>
+                        {isLoading ? 'Wird gespeichert...' : plans[recommendedPlan].cta}
+                    </Button>
                 </div>
             </div>
         )}
@@ -211,14 +239,14 @@ export function OnboardingForm() {
             Zurück
           </Button>
         )}
-        {step <= totalSteps && (
+        {step < totalSteps && (
           <Button onClick={handleNextStep}>
-            {step === totalSteps ? 'Empfehlung erhalten' : 'Weiter'}
+            Weiter
           </Button>
         )}
-        {step > totalSteps && (
-             <Button variant="secondary" className="w-full" onClick={() => router.push('/dashboard')}>
-                Weiter zum Dashboard
+         {step === totalSteps && (
+            <Button onClick={handleNextStep}>
+                Empfehlung erhalten
             </Button>
         )}
       </CardFooter>

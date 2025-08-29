@@ -11,12 +11,13 @@ import {
   User,
 } from 'firebase/auth';
 import { app, db } from '@/lib/firebase/config';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc } from 'firebase/firestore';
 
 
 // Extend the User type to include a custom role property
 interface UserWithRole extends User {
   role?: string;
+  onboardingCompleted?: boolean;
 }
 
 interface AuthContextType {
@@ -25,6 +26,8 @@ interface AuthContextType {
   signUp: (email: string, pass: string, role: string) => Promise<any>;
   signIn: (email: string, pass: string) => Promise<any>;
   signOut: () => Promise<void>;
+  updateUserOnboarding: (data: any) => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -35,16 +38,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<UserWithRole | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        // Fetch user's role from Firestore
-        const userDocRef = doc(db, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        const role = userDoc.exists() ? userDoc.data().role : 'customer';
-        
-        const userWithRole: UserWithRole = { ...user, role };
+  const fetchUserData = async (firebaseUser: User) => {
+    const userDocRef = doc(db, 'users', firebaseUser.uid);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists()) {
+        const userData = userDoc.data();
+        const userWithRole: UserWithRole = { 
+            ...firebaseUser, 
+            role: userData.role || 'customer',
+            onboardingCompleted: userData.onboardingCompleted || false,
+        };
         setUser(userWithRole);
+    } else {
+        // Fallback if doc doesn't exist for some reason
+        setUser({ ...firebaseUser, role: 'customer', onboardingCompleted: false });
+    }
+  }
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        await fetchUserData(firebaseUser);
       } else {
         setUser(null);
       }
@@ -53,20 +67,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => unsubscribe();
   }, []);
 
+  const refreshUser = async () => {
+    const currentUser = auth.currentUser;
+    if (currentUser) {
+      setLoading(true);
+      await fetchUserData(currentUser);
+      setLoading(false);
+    }
+  }
+
   const signUp = async (email: string, pass: string, role: string) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
-    const user = userCredential.user;
+    const firebaseUser = userCredential.user;
     
     // Save the user's role to Firestore
-    const userDocRef = doc(db, 'users', user.uid);
-    await setDoc(userDocRef, {
-      uid: user.uid,
-      email: user.email,
+    const userDocRef = doc(db, 'users', firebaseUser.uid);
+    const userData = {
+      uid: firebaseUser.uid,
+      email: firebaseUser.email,
       role: role,
-    });
+      onboardingCompleted: false, // Set onboarding as incomplete
+    };
+    await setDoc(userDocRef, userData);
 
-    // Update the local user object with the role for immediate use
-    const userWithRole: UserWithRole = { ...user, role };
+    const userWithRole: UserWithRole = { ...firebaseUser, ...userData };
     setUser(userWithRole);
 
     return userCredential;
@@ -74,18 +98,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signIn = async (email: string, pass: string) => {
     const userCredential = await signInWithEmailAndPassword(auth, email, pass);
-    const user = userCredential.user;
-    
-    // Fetch user's role from Firestore upon sign-in
-    const userDocRef = doc(db, 'users', user.uid);
-    const userDoc = await getDoc(userDocRef);
-    const role = userDoc.exists() ? userDoc.data().role : 'customer';
-
-    const userWithRole: UserWithRole = { ...user, role };
-    setUser(userWithRole);
-
+    await fetchUserData(userCredential.user);
     return userCredential;
   };
+
+  const updateUserOnboarding = async (data: any) => {
+    if (!user) throw new Error("User not authenticated");
+    const userDocRef = doc(db, "users", user.uid);
+    await updateDoc(userDocRef, {
+        ...data,
+        onboardingCompleted: true,
+    });
+    // Refresh user state to reflect completion
+    await refreshUser();
+  }
 
   const firebaseSignOut = () => {
     return signOut(auth);
@@ -97,11 +123,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     signUp,
     signIn,
     signOut: firebaseSignOut,
+    updateUserOnboarding,
+    refreshUser,
   };
 
   return (
     <AuthContext.Provider value={value}>
-      {!loading && children}
+      {children}
     </AuthContext.Provider>
   );
 };

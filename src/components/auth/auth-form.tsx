@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
@@ -26,13 +26,13 @@ export function AuthForm() {
   const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
-    if (user && (router.pathname === '/auth' || router.pathname === '/onboarding')) {
-        // If user is logged in and on auth/onboarding, redirect to dashboard.
-        // The specific redirection after login/signup is handled in handleSubmit.
+    if (user && pathname.startsWith('/auth')) {
+      router.push('/dashboard');
     }
-  }, [user, router]);
+  }, [user, router, pathname]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,12 +52,11 @@ export function AuthForm() {
       if (isLogin) {
         await signIn(email, password);
         toast({ title: "Login erfolgreich", description: "Willkommen zurück!" });
-        router.push('/dashboard');
       } else {
         await signUp(email, password, role);
-        toast({ title: "Registrierung erfolgreich", description: "Dein Account wurde erstellt. Lass uns ein paar Details klären." });
-        router.push('/onboarding');
+        toast({ title: "Registrierung erfolgreich", description: "Willkommen! Lass uns dein Profil einrichten." });
       }
+      router.push('/dashboard');
     } catch (error: any) {
       toast({
         title: "Fehler",
@@ -68,10 +67,7 @@ export function AuthForm() {
     setIsLoading(false);
   };
   
-  if (user) {
-    // While redirecting, it's better to show a loading state or nothing 
-    // to prevent seeing the auth form flicker.
-    // The actual redirect is now in handleSubmit or a more robust effect.
+  if (user && pathname.startsWith('/auth')) {
     return null;
   }
 

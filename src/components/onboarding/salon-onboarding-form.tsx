@@ -8,8 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
-import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
+import { useToast } from '@/hooks/use-toast';
 
 const totalSteps = 2;
 
@@ -28,16 +28,30 @@ export function SalonOnboardingForm() {
     phone: '',
     services: '',
   });
-  const router = useRouter();
-  const { user } = useAuth();
+  const { user, updateUserOnboarding } = useAuth();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
 
-  const handleNextStep = () => {
+  const handleNextStep = async () => {
     if (step < totalSteps) {
       setStep(step + 1);
     } else {
-      // Here you would typically save the data to Firestore
-      console.log('Salon Onboarding complete:', formData);
-      router.push('/dashboard');
+      setIsLoading(true);
+      try {
+        await updateUserOnboarding(formData);
+        toast({
+          title: "Salon-Profil abgeschlossen!",
+          description: "Willkommen an Bord. Ihr Dashboard ist jetzt bereit."
+        });
+      } catch (error: any) {
+         toast({
+            title: "Fehler",
+            description: "Ihr Profil konnte nicht gespeichert werden: " + error.message,
+            variant: "destructive",
+        });
+      } finally {
+        setIsLoading(false);
+      }
     }
   };
 
@@ -101,13 +115,13 @@ export function SalonOnboardingForm() {
       </CardContent>
 
       <CardFooter className="justify-between">
-        {step > 1 && (
+        {step > 1 ? (
           <Button variant="outline" onClick={handlePrevStep}>
             Zurück
           </Button>
-        )}
-        <Button onClick={handleNextStep}>
-          {step === totalSteps ? 'Profil fertigstellen' : 'Weiter'}
+        ) : <div />}
+        <Button onClick={handleNextStep} disabled={isLoading}>
+          {isLoading ? 'Wird gespeichert...' : step === totalSteps ? 'Profil fertigstellen' : 'Weiter'}
         </Button>
       </CardFooter>
     </Card>
