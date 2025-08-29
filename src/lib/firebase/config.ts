@@ -7,13 +7,12 @@ import { getAuth } from "firebase/auth";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  "projectId": "styflex-k6rxn",
-  "appId": "1:323022740972:web:6b3135a2c0a4df8c6cb4c9",
-  "storageBucket": "styflex-k6rxn.firebasestorage.app",
-  "apiKey": "AIzaSyAkNYS2TUA7smC_th4ztBF5X234Hk7DYbU",
-  "authDomain": "styflex-k6rxn.firebaseapp.com",
-  "measurementId": "",
-  "messagingSenderId": "323022740972"
+  apiKey: "AIzaSyC6Nhe7eKCPg8miGcUzJJ3kZZlTJz_Z3nk",
+  authDomain: "styflex-kjl8y.firebaseapp.com",
+  projectId: "styflex-kjl8y",
+  storageBucket: "styflex-kjl8y.firebasestorage.app",
+  messagingSenderId: "707641504939",
+  appId: "1:707641504939:web:664fb2371ae045a32733ee"
 };
 
 // Initialize Firebase
