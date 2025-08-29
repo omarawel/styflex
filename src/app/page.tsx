@@ -34,6 +34,9 @@ import StaffPage from './staff/page';
 import SettingsPage from './settings/page';
 import NotificationsPage from './notifications/page';
 import AdminDashboardPage from './admin/dashboard/page';
+import AdminNfcCardsPage from './admin/nfc-cards/page';
+import AdminProductsPage from './admin/products/page';
+
 
 export default function Home() {
   const pathname = usePathname();
@@ -51,6 +54,8 @@ export default function Home() {
   const isSettings = pathname.startsWith('/settings');
   const isNotifications = pathname.startsWith('/notifications');
   const isAdminDashboard = pathname.startsWith('/admin/dashboard');
+  const isAdminNfcCards = pathname.startsWith('/admin/nfc-cards');
+  const isAdminProducts = pathname.startsWith('/admin/products');
 
 
   return (
@@ -86,6 +91,10 @@ export default function Home() {
             <NotificationsPage />
         ) : isAdminDashboard ? (
             <AdminDashboardPage />
+        ) : isAdminNfcCards ? (
+            <AdminNfcCardsPage />
+        ) : isAdminProducts ? (
+            <AdminProductsPage />
         ) : (
           <>
             <HeroSection />

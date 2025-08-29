@@ -2,13 +2,14 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { AdminHeader } from "@/components/admin/admin-header";
+import Link from "next/link";
 
 const recentUsers = [
     { id: 1, name: "Anna Müller", email: "anna.m@example.com", role: "customer", date: "2024-07-28" },
@@ -101,6 +102,37 @@ export default function AdminDashboardPage() {
                 </CardHeader>
                 <CardContent>
                     <Button className="w-full">Monatsbericht herunterladen</Button>
+                </CardContent>
+            </Card>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <CreditCard className="w-5 h-5" />
+                        NFC-Karten verwalten
+                    </CardTitle>
+                    <CardDescription>Erstellen und verwalten Sie NFC-Karten für Salons.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild className="w-full">
+                        <Link href="/admin/nfc-cards">Zu den NFC-Karten</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+             <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <ShoppingBag className="w-5 h-5" />
+                        Shop-Produkte verwalten
+                    </CardTitle>
+                    <CardDescription>Verwalten Sie die Produkte im "Beauty Essentials" Shop.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild className="w-full">
+                        <Link href="/admin/products">Zu den Produkten</Link>
+                    </Button>
                 </CardContent>
             </Card>
         </div>
