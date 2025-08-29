@@ -21,14 +21,14 @@ export const translations = {
 
     // Hero Section
     heroTitle: 'Die führende Software für Salons und Spas',
-    heroSubtitle: 'Einfache, flexible und leistungsstarke Buchungssoftware für dein Unternehmen in Düsseldorf.',
+    heroSubtitle: 'Einfache, flexible und leistungsstarke Buchungssoftware für dein Unternehmen.',
     getStarted: 'Jetzt loslegen',
     watchIntro: 'Einführung ansehen',
     heroAlt: 'Salon Buchungssoftware',
 
     // Service Categories
-    serviceCategoriesTitle: 'Entdecken Sie Beauty-Dienstleistungen in Düsseldorf',
-    serviceCategoriesSubtitle: 'Finden Sie die perfekte Dienstleistung für sich, von Haarschnitten bis hin zu Wellness-Behandlungen, alles in Düsseldorf.',
+    serviceCategoriesTitle: 'Entdecken Sie Top-Beauty-Dienstleistungen',
+    serviceCategoriesSubtitle: 'Finden Sie die perfekte Dienstleistung für sich, von Haarschnitten bis hin zu Wellness-Behandlungen.',
     searchServicesPlaceholder: 'Dienstleistungen suchen...',
     serviceCategoriesList: [
       { name: "Salon", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
@@ -39,13 +39,13 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Warum StyFlex wählen?',
-    benefitsSubtitle: 'Vorteile für Endkunden und Salons in Düsseldorf.',
+    benefitsSubtitle: 'Vorteile für Endkunden und Salons.',
     forEndCustomers: 'Für Endkunden',
     forSalons: 'Für Salons',
     customerBenefitsList: [
       "Einfache und schnelle Terminbuchung",
       "Exklusive Rabatte mit Abonnements",
-      "Zugang zu den besten Salons in Düsseldorf",
+      "Zugang zu den besten Salons in deiner Stadt",
       "Sichere und unkomplizierte Zahlungen",
     ],
     salonBenefitsList: [
@@ -60,7 +60,7 @@ export const translations = {
     platforms: [
       {
         title: "Salon",
-        description: "Für Friseursalons in Düsseldorf, die mehr Kunden erreichen möchten.",
+        description: "Für Friseursalons, die mehr Kunden erreichen möchten.",
         imgSrc: "https://picsum.photos/400/300",
         hint: "salon interior"
       },
@@ -80,11 +80,11 @@ export const translations = {
 
     // Industry Choice
     industryChoiceTitle: 'Die bevorzugte Wahl der Branche',
-    industryChoiceSubtitle: 'Wir sind die führende Plattform für Friseursalons in Düsseldorf. Unsere Bemühungen, die beste Buchungssoftware aufzubauen und Kunden ein einzigartiges Erlebnis zu bieten, finden in der Branche höchste Anerkennung.',
+    industryChoiceSubtitle: 'Wir sind die führende Plattform für Salons und Spas. Unsere Bemühungen, die beste Buchungssoftware aufzubauen und Kunden ein einzigartiges Erlebnis zu bieten, finden in der Branche höchste Anerkennung.',
     moreCustomers: 'Mehr Kunden',
-    moreCustomersText: 'Gewinne neue Kunden und verwandle sie in Stammgäste – auf der führenden Plattform für die Beauty-Branche in Düsseldorf. Tag für Tag.',
+    moreCustomersText: 'Gewinne neue Kunden und verwandle sie in Stammgäste – auf der führenden Plattform für die Beauty-Branche. Tag für Tag.',
     testimonialAlt: 'Salon-Testimonial',
-    testimonialQuote: 'StyFlex hat unseren Salon in Düsseldorf revolutioniert. Wir haben mehr Kunden als je zuvor!',
+    testimonialQuote: 'StyFlex hat unseren Salon revolutioniert. Wir haben mehr Kunden als je zuvor!',
 
     // Payments Section
     paymentsTitle: 'Steigere deinen Umsatz mit Zahlungen',
@@ -98,7 +98,7 @@ export const translations = {
 
     // Management Section
     managementTitle: 'Unternehmensführung',
-    managementSubtitle: 'StyFlex unterstützt dich dabei, deinen Salon in Düsseldorf weiterzuentwickeln, neue Kunden zu gewinnen und den Umsatz zu steigern. Sieh dir an, wie es funktioniert.',
+    managementSubtitle: 'StyFlex unterstützt dich dabei, deinen Salon weiterzuentwickeln, neue Kunden zu gewinnen und den Umsatz zu steigern. Sieh dir an, wie es funktioniert.',
     bookings: 'Buchungen',
     bookingsText: 'Verwalte Termine einfach und effizient.',
     customers: 'Kunden',
@@ -108,7 +108,7 @@ export const translations = {
 
     // Subscriptions Section
     subscriptionsTitle: 'Vergleiche unsere Jahres-Abonnements',
-    subscriptionsSubtitle: 'Wähle das perfekte Abonnement für deine Bedürfnisse in Düsseldorf.',
+    subscriptionsSubtitle: 'Wähle das perfekte Abonnement für deine Bedürfnisse.',
     features: 'Merkmale',
     basic: 'Basic',
     premium: 'Premium',
@@ -143,7 +143,7 @@ export const translations = {
     proBenefits: 'Priorität, höchste Rabatte',
     
     // VIP Service
-    vipTitle: 'VIP Service in Düsseldorf',
+    vipTitle: 'Exklusiver VIP Service',
     vipSubtitle: 'Exklusive mobile Beauty-Dienstleistungen mit einer 40% Provisionsstruktur – ohne Zahlungsgebühren.',
     vipFeaturesList: [
       "On-Demand Haar- und Kosmetikdienstleistungen",
@@ -155,7 +155,7 @@ export const translations = {
 
     // NFC Cards Section
     nfcTitle: 'Smart NFC Cards',
-    nfcSubtitle: 'Check-in mühelos in Düsseldorfs Top-Salons.',
+    nfcSubtitle: 'Check-in mühelos in den Top-Salons deiner Stadt.',
     standardCard: 'Standard (PVC)',
     standardCardText: 'Langlebig für nahtlose Check-ins.',
     orderStandard: 'Standard bestellen',
@@ -163,12 +163,12 @@ export const translations = {
     premiumCardText: 'Umweltfreundlich und stilvoll.',
     orderPremium: 'Premium bestellen',
     proCard: 'Pro (Metal)',
-    proCardText: 'Luxuriös für Düsseldorfs Elite.',
+    proCardText: 'Luxuriös und exklusiv.',
     orderPro: 'Pro bestellen',
 
     // Shop Section
-    shopTitle: 'Shop Düsseldorfs Beauty Essentials',
-    shopSubtitle: 'Premium-Produkte von deutschen Marken. Kaufe 3, erhalte das günstigste gratis!',
+    shopTitle: 'Entdecke unsere Beauty Essentials',
+    shopSubtitle: 'Premium-Produkte von Top-Marken. Kaufe 3, erhalte das günstigste gratis!',
     products: [
       {
         name: "Wella Organic Shampoo",
@@ -198,12 +198,12 @@ export const translations = {
     addToCart: 'In den Warenkorb',
 
     // Salons Section
-    salonsTitle: "Düsseldorfs Premier Salons",
-    salonsSubtitle: "Buchen Sie bei erstklassigen Salons in Düsseldorf.",
+    salonsTitle: "Entdecke Premier Salons",
+    salonsSubtitle: "Buchen Sie bei erstklassigen Salons in Ihrer Nähe.",
     searchSalonsPlaceholder: "Suche nach Name, Ort oder Service...",
     bookNow: "Jetzt buchen",
     premiumBadgeProgram: "Premium Badge Programm",
-    premiumBadgeSubtitle: "Hebe deinen Salon in Düsseldorf mit unserem Badge-System hervor.",
+    premiumBadgeSubtitle: "Hebe deinen Salon mit unserem Badge-System hervor.",
     standardBadge: "Standard Badge",
     standardBadgeText: "Verliehen bei Anmeldung.",
     standardBadgeFeatures: [
@@ -246,7 +246,7 @@ export const translations = {
     faqList: [
         {
             question: "Was macht StyFlex zur führenden Plattform für Friseursalons?",
-            answer: "StyFlex bietet eine einfache Buchungsplattform, exklusive Vorteile für Salons in Düsseldorf und ein nahtloses Erlebnis für Kunden."
+            answer: "StyFlex bietet eine einfache Buchungsplattform, exklusive Vorteile für Salons und ein nahtloses Erlebnis für Kunden."
         },
         {
             question: "Wie hilft StyFlex meinem Salon zu wachsen?",
@@ -262,7 +262,7 @@ export const translations = {
         },
         {
             question: "Ist StyFlex für Salons jeder Größe geeignet?",
-            answer: "Ja, StyFlex unterstützt kleine und große Salons in Düsseldorf gleichermaßen."
+            answer: "Ja, StyFlex unterstützt kleine und große Salons gleichermaßen."
         },
     ],
 
@@ -280,7 +280,7 @@ export const translations = {
     send: 'Senden',
     
     // Footer
-    footerSlogan: 'Flexible Beauty-Abos in Düsseldorf.',
+    footerSlogan: 'Flexible Beauty-Abos.',
     company: 'Unternehmen',
     aboutUs: 'Über uns',
     careers: 'Karriere',
@@ -312,14 +312,14 @@ export const translations = {
 
     // Hero Section
     heroTitle: 'The Leading Software for Salons and Spas',
-    heroSubtitle: 'Simple, flexible, and powerful booking software for your business in Düsseldorf.',
+    heroSubtitle: 'Simple, flexible, and powerful booking software for your business.',
     getStarted: 'Get Started',
     watchIntro: 'Watch Intro',
     heroAlt: 'Salon Booking Software',
 
     // Service Categories
-    serviceCategoriesTitle: 'Discover Beauty Services in Düsseldorf',
-    serviceCategoriesSubtitle: 'Find the perfect service for you, from haircuts to wellness treatments, all in Düsseldorf.',
+    serviceCategoriesTitle: 'Discover Top Beauty Services',
+    serviceCategoriesSubtitle: 'Find the perfect service for you, from haircuts to wellness treatments.',
     searchServicesPlaceholder: 'Search services...',
     serviceCategoriesList: [
       { name: "Salon", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
@@ -330,13 +330,13 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Why Choose StyFlex?',
-    benefitsSubtitle: 'Benefits for end customers and salons in Düsseldorf.',
+    benefitsSubtitle: 'Benefits for end customers and salons.',
     forEndCustomers: 'For End Customers',
     forSalons: 'For Salons',
     customerBenefitsList: [
         "Easy and fast appointment booking",
         "Exclusive discounts with subscriptions",
-        "Access to the best salons in Düsseldorf",
+        "Access to the best salons in your city",
         "Secure and straightforward payments",
     ],
     salonBenefitsList: [
@@ -351,7 +351,7 @@ export const translations = {
     platforms: [
       {
         title: "Salon",
-        description: "For hair salons in Düsseldorf that want to reach more customers.",
+        description: "For hair salons that want to reach more customers.",
         imgSrc: "https://picsum.photos/400/300",
         hint: "salon interior"
       },
@@ -371,11 +371,11 @@ export const translations = {
 
     // Industry Choice
     industryChoiceTitle: "The Industry's Preferred Choice",
-    industryChoiceSubtitle: "We are the leading platform for hair salons in Düsseldorf. Our efforts to build the best booking software and provide customers with a unique experience are highly recognized in the industry.",
+    industryChoiceSubtitle: "We are the leading platform for salons and spas. Our efforts to build the best booking software and provide customers with a unique experience are highly recognized in the industry.",
     moreCustomers: 'More Customers',
-    moreCustomersText: 'Gain new customers and turn them into regulars – on the leading platform for the beauty industry in Düsseldorf. Day after day.',
+    moreCustomersText: 'Gain new customers and turn them into regulars – on the leading platform for the beauty industry. Day after day.',
     testimonialAlt: 'Salon Testimonial',
-    testimonialQuote: 'StyFlex has revolutionized our salon in Düsseldorf. We have more customers than ever before!',
+    testimonialQuote: 'StyFlex has revolutionized our salon. We have more customers than ever before!',
     
     // Payments Section
     paymentsTitle: 'Increase Your Revenue with Payments',
@@ -389,7 +389,7 @@ export const translations = {
     
     // Management Section
     managementTitle: 'Business Management',
-    managementSubtitle: 'StyFlex helps you develop your salon in Düsseldorf, attract new customers, and increase revenue. See how it works.',
+    managementSubtitle: 'StyFlex helps you develop your salon, attract new customers, and increase revenue. See how it works.',
     bookings: 'Bookings',
     bookingsText: 'Manage appointments easily and efficiently.',
     customers: 'Customers',
@@ -399,7 +399,7 @@ export const translations = {
 
     // Subscriptions Section
     subscriptionsTitle: 'Compare Our Annual Subscriptions',
-    subscriptionsSubtitle: 'Choose the perfect subscription for your needs in Düsseldorf.',
+    subscriptionsSubtitle: 'Choose the perfect subscription for your needs.',
     features: 'Features',
     basic: 'Basic',
     premium: 'Premium',
@@ -434,7 +434,7 @@ export const translations = {
     proBenefits: 'Priority, highest discounts',
 
     // VIP Service
-    vipTitle: 'VIP Service in Düsseldorf',
+    vipTitle: 'Exclusive VIP Service',
     vipSubtitle: 'Exclusive mobile beauty services with a 40% commission structure – no payment fees.',
     vipFeaturesList: [
       "On-demand hair and cosmetic services",
@@ -446,7 +446,7 @@ export const translations = {
 
     // NFC Cards Section
     nfcTitle: 'Smart NFC Cards',
-    nfcSubtitle: 'Check in effortlessly at Düsseldorf’s top salons.',
+    nfcSubtitle: 'Check in effortlessly at top salons in your city.',
     standardCard: 'Standard (PVC)',
     standardCardText: 'Durable for seamless check-ins.',
     orderStandard: 'Order Standard',
@@ -454,12 +454,12 @@ export const translations = {
     premiumCardText: 'Eco-friendly and stylish.',
     orderPremium: 'Order Premium',
     proCard: 'Pro (Metal)',
-    proCardText: 'Luxurious for Düsseldorf’s elite.',
+    proCardText: 'Luxurious and exclusive.',
     orderPro: 'Order Pro',
     
     // Shop Section
-    shopTitle: "Shop Düsseldorf's Beauty Essentials",
-    shopSubtitle: "Premium products from German brands. Buy 3, get the cheapest one free!",
+    shopTitle: "Discover Our Beauty Essentials",
+    shopSubtitle: "Premium products from top brands. Buy 3, get the cheapest one free!",
     products: [
       {
         name: "Wella Organic Shampoo",
@@ -489,12 +489,12 @@ export const translations = {
     addToCart: 'Add to Cart',
 
     // Salons Section
-    salonsTitle: "Düsseldorf's Premier Salons",
-    salonsSubtitle: "Book at top-rated salons in Düsseldorf.",
+    salonsTitle: "Discover Premier Salons",
+    salonsSubtitle: "Book at top-rated salons near you.",
     searchSalonsPlaceholder: "Search by name, location, or service...",
     bookNow: "Book Now",
     premiumBadgeProgram: "Premium Badge Program",
-    premiumBadgeSubtitle: "Make your salon stand out in Düsseldorf with our badge system.",
+    premiumBadgeSubtitle: "Make your salon stand out with our badge system.",
     standardBadge: "Standard Badge",
     standardBadgeText: "Awarded upon registration.",
     standardBadgeFeatures: [
@@ -537,7 +537,7 @@ export const translations = {
     faqList: [
       {
         question: "What makes StyFlex the leading platform for hair salons?",
-        answer: "StyFlex offers a simple booking platform, exclusive benefits for salons in Düsseldorf, and a seamless experience for customers."
+        answer: "StyFlex offers a simple booking platform, exclusive benefits for salons, and a seamless experience for customers."
       },
       {
         question: "How does StyFlex help my salon grow?",
@@ -553,7 +553,7 @@ export const translations = {
       },
       {
         question: "Is StyFlex suitable for salons of all sizes?",
-        answer: "Yes, StyFlex supports small and large salons in Düsseldorf equally."
+        answer: "Yes, StyFlex supports small and large salons equally."
       },
     ],
 
@@ -571,7 +571,7 @@ export const translations = {
     send: 'Send',
     
     // Footer
-    footerSlogan: 'Flexible beauty subscriptions in Düsseldorf.',
+    footerSlogan: 'Flexible beauty subscriptions.',
     company: 'Company',
     aboutUs: 'About Us',
     careers: 'Careers',
@@ -583,3 +583,5 @@ export const translations = {
 };
 
 export type TranslationKey = keyof typeof translations.de;
+
+    
