@@ -52,7 +52,7 @@ export function FeaturedSalonsSection() {
             {/* Desktop Grid */}
             <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {featuredSalons.map((salon: {name: string, location: string, imgSrc: string, hint: string, rating: number, reviews: number}) => (
-                <div key={salon.name} className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col transform hover:-translate-y-2 transition-transform duration-300 border-2 border-primary/20">
+                <div key={salon.name} className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col border-2 border-primary/20">
                   <div className="relative">
                     <Image 
                         src={salon.imgSrc} 
@@ -82,12 +82,12 @@ export function FeaturedSalonsSection() {
 
             {/* Mobile Carousel */}
             <div className="md:hidden">
-                <Carousel opts={{ loop: true }} className="w-full max-w-sm mx-auto">
+                <Carousel opts={{ loop: true }} className="w-full max-w-xs mx-auto">
                     <CarouselContent>
                         {featuredSalons.map((salon: {name: string, location: string, imgSrc: string, hint: string, rating: number, reviews: number}) => (
                             <CarouselItem key={salon.name} className="basis-full">
                                 <div className="p-1">
-                                    <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col transform hover:-translate-y-2 transition-transform duration-300 h-full border-2 border-primary/20">
+                                    <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col h-full border-2 border-primary/20">
                                         <div className="relative">
                                             <Image 
                                                 src={salon.imgSrc} 

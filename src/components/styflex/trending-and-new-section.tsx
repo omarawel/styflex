@@ -19,7 +19,7 @@ type SalonCardProps = {
 
 function SalonCard({ salon }: { salon: SalonCardProps }) {
     return (
-        <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col transform hover:-translate-y-2 transition-transform duration-300 h-full border-2 border-primary/20">
+        <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col h-full border-2 border-primary/20">
             <div className="relative">
                 <Image 
                     src={salon.imgSrc} 
@@ -60,7 +60,7 @@ export function TrendingAndNewSection() {
             </h2>
             
             {/* Desktop Grid */}
-            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {newSalons.map((salon: SalonCardProps) => (
                 <SalonCard key={salon.name} salon={salon} />
             ))}
@@ -68,7 +68,7 @@ export function TrendingAndNewSection() {
 
             {/* Mobile Carousel */}
             <div className="md:hidden">
-                <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                <Carousel opts={{ align: "start", loop: true }} className="w-full max-w-xs mx-auto">
                     <CarouselContent className="-ml-4">
                         {newSalons.map((salon: SalonCardProps) => (
                             <CarouselItem key={salon.name} className="pl-4 basis-full">
@@ -92,7 +92,7 @@ export function TrendingAndNewSection() {
             </h2>
             
             {/* Desktop Grid */}
-            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {trendingSalons.map((salon: SalonCardProps) => (
                 <SalonCard key={salon.name} salon={salon} />
             ))}
@@ -100,7 +100,7 @@ export function TrendingAndNewSection() {
 
             {/* Mobile Carousel */}
             <div className="md:hidden">
-                <Carousel opts={{ align: "start", loop: true }} className="w-full">
+                <Carousel opts={{ align: "start", loop: true }} className="w-full max-w-xs mx-auto">
                     <CarouselContent className="-ml-4">
                         {trendingSalons.map((salon: SalonCardProps) => (
                             <CarouselItem key={salon.name} className="pl-4 basis-full">
@@ -120,5 +120,3 @@ export function TrendingAndNewSection() {
     </section>
   );
 }
-
-
