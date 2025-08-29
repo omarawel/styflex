@@ -8,6 +8,10 @@ export const translations = {
       { href: '#salons', label: 'Salons' },
       { href: '#shop', label: 'Shop' },
     ],
+    loggedInNavLinks: [
+        { href: '/dashboard', label: 'Dashboard' },
+        { href: '/vip-stylists', label: 'VIP Stylisten' },
+    ],
     forBusinesses: 'Für Unternehmen',
     signInOrRegister: 'Anmelden oder registrieren',
     home: 'Startseite',
@@ -332,6 +336,10 @@ export const translations = {
       { href: '#vip', label: 'VIP' },
       { href: '#salons', label: 'Salons' },
       { href: '#shop', label: 'Shop' },
+    ],
+    loggedInNavLinks: [
+        { href: '/dashboard', label: 'Dashboard' },
+        { href: '/vip-stylists', label: 'VIP Stylists' },
     ],
     forBusinesses: 'For Businesses',
     signInOrRegister: 'Sign in or register',
