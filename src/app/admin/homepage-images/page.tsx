@@ -7,9 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
 import { Upload } from "lucide-react";
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
+import { getHomepageImages, updateHomepageImages } from "@/lib/firebase/homepage-service";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const initialSections = {
+const initialSectionsData = {
   hero: {
     title: "Hero Section",
     images: [
@@ -101,9 +104,11 @@ const initialSections = {
   }
 };
 
-type ImageType = { id: string; title: string; imgSrc: string; hint: string };
+export type ImageType = { id: string; title: string; imgSrc: string; hint: string };
+type SectionsType = typeof initialSectionsData;
 
-function ImageCard({ image, onImageChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; }) {
+
+function ImageCard({ image, onImageChange, onHintChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleButtonClick = () => {
@@ -128,7 +133,7 @@ function ImageCard({ image, onImageChange }: { image: ImageType; onImageChange: 
             <Image src={image.imgSrc} alt={image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
             <div className="space-y-2">
                 <Label htmlFor={`hint-${image.id}`}>{image.title} - AI Hint</Label>
-                <Input id={`hint-${image.id}`} defaultValue={image.hint} />
+                <Input id={`hint-${image.id}`} value={image.hint} onChange={(e) => onHintChange(image.id, e.target.value)} />
             </div>
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
             <Button variant="outline" size="sm" className="w-full" onClick={handleButtonClick}>
@@ -139,8 +144,7 @@ function ImageCard({ image, onImageChange }: { image: ImageType; onImageChange: 
     );
 }
 
-
-function SectionCard({ section, children }: { section: { title: string, description?: string }, children: React.ReactNode }) {
+function SectionCard({ section, children, onSave, isSaving }: { section: { title: string, description?: string }, children: React.ReactNode, onSave: () => void, isSaving: boolean }) {
     return (
         <Card>
             <CardHeader>
@@ -151,43 +155,123 @@ function SectionCard({ section, children }: { section: { title: string, descript
                 {children}
             </CardContent>
             <CardFooter>
-                <Button>Änderungen für "{section.title}" speichern</Button>
+                <Button onClick={onSave} disabled={isSaving}>
+                    {isSaving ? 'Wird gespeichert...' : `Änderungen für "${section.title}" speichern`}
+                </Button>
             </CardFooter>
         </Card>
     )
 }
 
+function AdminHomepageImagesPageLoader() {
+  return (
+    <div className="p-4 md:p-8 space-y-8">
+      {[...Array(5)].map((_, i) => (
+        <Card key={i}>
+            <CardHeader>
+                <Skeleton className="h-8 w-1/2" />
+                <Skeleton className="h-4 w-3/4 mt-2" />
+            </CardHeader>
+            <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Skeleton className="h-64 w-full" />
+                    <Skeleton className="h-64 w-full" />
+                    <Skeleton className="h-64 w-full" />
+                </div>
+            </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
 
 export default function AdminHomepageImagesPage() {
-  const [sections, setSections] = useState(initialSections);
+  const [sections, setSections] = useState<SectionsType | null>(null);
+  const [isSaving, setIsSaving] = useState<Record<string, boolean>>({});
+  const { toast } = useToast();
+
+  useEffect(() => {
+    async function loadData() {
+        const data = await getHomepageImages();
+        setSections(data || initialSectionsData);
+    }
+    loadData();
+  }, []);
+  
+  const handleStateChange = (updater: (prev: SectionsType) => SectionsType) => {
+    setSections(prev => {
+        if (!prev) return null;
+        return updater(prev);
+    });
+  };
 
   const handleImageChange = (id: string, newSrc: string) => {
-      setSections(prevSections => {
-          const newSections = JSON.parse(JSON.stringify(prevSections)); // Deep copy
-          
+      handleStateChange(prevSections => {
+          const newSections = JSON.parse(JSON.stringify(prevSections));
           for (const key in newSections) {
-              const section = newSections[key as keyof typeof newSections];
+              const section = newSections[key as keyof SectionsType];
               if (section.images) {
                   const imageIndex = section.images.findIndex((img: ImageType) => img.id === id);
-                  if (imageIndex > -1) {
-                      section.images[imageIndex].imgSrc = newSrc;
-                      return newSections;
-                  }
+                  if (imageIndex > -1) { section.images[imageIndex].imgSrc = newSrc; return newSections; }
               }
               if (section.groups) {
                   for (const group of section.groups) {
                        const imageIndex = group.images.findIndex((img: ImageType) => img.id === id);
-                       if (imageIndex > -1) {
-                           group.images[imageIndex].imgSrc = newSrc;
-                           return newSections;
-                       }
+                       if (imageIndex > -1) { group.images[imageIndex].imgSrc = newSrc; return newSections; }
                   }
               }
           }
-
           return newSections;
       });
   };
+  
+  const handleHintChange = (id: string, newHint: string) => {
+      handleStateChange(prevSections => {
+          const newSections = JSON.parse(JSON.stringify(prevSections));
+          for (const key in newSections) {
+              const section = newSections[key as keyof SectionsType];
+              if (section.images) {
+                  const imageIndex = section.images.findIndex((img: ImageType) => img.id === id);
+                  if (imageIndex > -1) { section.images[imageIndex].hint = newHint; return newSections; }
+              }
+              if (section.groups) {
+                  for (const group of section.groups) {
+                       const imageIndex = group.images.findIndex((img: ImageType) => img.id === id);
+                       if (imageIndex > -1) { group.images[imageIndex].hint = newHint; return newSections; }
+                  }
+              }
+          }
+          return newSections;
+      });
+  };
+
+  const handleSave = async (sectionKey: keyof SectionsType) => {
+    if (!sections) return;
+
+    setIsSaving(prev => ({ ...prev, [sectionKey]: true }));
+    try {
+        const sectionData = sections[sectionKey];
+        await updateHomepageImages({ [sectionKey]: sectionData });
+        toast({
+            title: "Gespeichert!",
+            description: `Die Änderungen für "${sectionData.title}" wurden erfolgreich gespeichert.`,
+        });
+    } catch (error) {
+         toast({
+            title: "Fehler",
+            description: "Die Änderungen konnten nicht gespeichert werden.",
+            variant: "destructive",
+        });
+        console.error("Failed to save section:", error);
+    } finally {
+        setIsSaving(prev => ({ ...prev, [sectionKey]: false }));
+    }
+  };
+  
+  if (!sections) {
+    return <AdminHomepageImagesPageLoader />;
+  }
 
   return (
     <div className="p-4 md:p-8">
@@ -200,60 +284,60 @@ export default function AdminHomepageImagesPage() {
 
       <div className="space-y-8">
 
-        <SectionCard section={sections.hero}>
-            <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} />
+        <SectionCard section={sections.hero} onSave={() => handleSave('hero')} isSaving={isSaving.hero}>
+            <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
         </SectionCard>
         
-        <SectionCard section={sections.serviceCategories}>
+        <SectionCard section={sections.serviceCategories} onSave={() => handleSave('serviceCategories')} isSaving={isSaving.serviceCategories}>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
+                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
             </div>
         </SectionCard>
         
-        <SectionCard section={sections.featuredSalons}>
+        <SectionCard section={sections.featuredSalons} onSave={() => handleSave('featuredSalons')} isSaving={isSaving.featuredSalons}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
+                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
             </div>
         </SectionCard>
         
-        <SectionCard section={sections.trendingAndNew}>
+        <SectionCard section={sections.trendingAndNew} onSave={() => handleSave('trendingAndNew')} isSaving={isSaving.trendingAndNew}>
             {sections.trendingAndNew.groups.map(group => (
                 <div key={group.title} className="mb-8 last:mb-0">
                     <h3 className="text-lg font-semibold mb-4 border-b pb-2">{group.title}</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {group.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
+                        {group.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
                     </div>
                 </div>
             ))}
         </SectionCard>
         
-        <SectionCard section={sections.platform}>
+        <SectionCard section={sections.platform} onSave={() => handleSave('platform')} isSaving={isSaving.platform}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
+                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
             </div>
         </SectionCard>
         
-        <SectionCard section={sections.industryChoice}>
-             <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageChange} />
+        <SectionCard section={sections.industryChoice} onSave={() => handleSave('industryChoice')} isSaving={isSaving.industryChoice}>
+             <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
         </SectionCard>
 
-        <SectionCard section={sections.payments}>
-             <ImageCard image={sections.payments.images[0]} onImageChange={handleImageChange} />
+        <SectionCard section={sections.payments} onSave={() => handleSave('payments')} isSaving={isSaving.payments}>
+             <ImageCard image={sections.payments.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
         </SectionCard>
 
-        <SectionCard section={sections.vip}>
-             <ImageCard image={sections.vip.images[0]} onImageChange={handleImageChange} />
+        <SectionCard section={sections.vip} onSave={() => handleSave('vip')} isSaving={isSaving.vip}>
+             <ImageCard image={sections.vip.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
         </SectionCard>
         
-        <SectionCard section={sections.shop}>
+        <SectionCard section={sections.shop} onSave={() => handleSave('shop')} isSaving={isSaving.shop}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
+                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
             </div>
         </SectionCard>
 
-        <SectionCard section={sections.premierSalons}>
+        <SectionCard section={sections.premierSalons} onSave={() => handleSave('premierSalons')} isSaving={isSaving.premierSalons}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} />)}
+                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
             </div>
         </SectionCard>
 
