@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -5,9 +6,10 @@ import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import React, { useState } from 'react';
 import { useLanguage } from "@/context/language-context";
-import { Calendar } from "@/components/ui/calendar";
-import { Check, User, Calendar as CalendarIcon, Clock, CheckCircle, Star, Award } from "lucide-react";
+import { Star, Award } from "lucide-react";
 import { Badge } from "../ui/badge";
+import { BookingFlow, BookingState } from "./booking-flow";
+
 
 const allSalons = [
   {
@@ -41,154 +43,6 @@ const allSalons = [
     reviews: 95,
   },
 ];
-
-type BookingState = {
-  salon: string;
-  services: string[];
-  step: number;
-  selectedService: string | null;
-  selectedDate: Date | null;
-  selectedTime: string | null;
-};
-
-function BookingProgressBar({ step }: { step: number }) {
-    const { t } = useLanguage();
-    const steps = [
-        { name: t('bookingStep1'), icon: <User className="w-4 h-4" /> },
-        { name: t('bookingStep2'), icon: <CalendarIcon className="w-4 h-4" /> },
-        { name: t('bookingStep3'), icon: <Clock className="w-4 h-4" /> },
-        { name: t('bookingStep4'), icon: <Check className="w-4 h-4" /> },
-    ];
-
-    return (
-        <div className="flex items-center w-full mb-12">
-            {steps.map((item, index) => (
-                <React.Fragment key={item.name}>
-                    <div className="flex flex-col items-center">
-                        <div
-                            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
-                                step > index ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'
-                            }`}
-                        >
-                            {step > index + 1 ? <CheckCircle className="w-5 h-5" /> : item.icon}
-                        </div>
-                        <p className={`mt-2 text-xs text-center font-medium ${step >= index + 1 ? 'text-foreground' : 'text-muted-foreground'}`}>{item.name}</p>
-                    </div>
-                    {index < steps.length - 1 && (
-                        <div className={`flex-1 h-1 transition-colors duration-300 mx-2 ${step > index + 1 ? 'bg-primary' : 'bg-muted'}`}></div>
-                    )}
-                </React.Fragment>
-            ))}
-        </div>
-    );
-}
-
-function BookingFlow({ booking, setBooking }: { booking: BookingState; setBooking: (state: BookingState | null) => void; }) {
-    const { t } = useLanguage();
-    
-    const handleServiceSelect = (service: string) => {
-        setBooking({ ...booking, selectedService: service, step: 2 });
-    };
-
-    const handleDateSelect = (date: Date | undefined) => {
-        if (!date) return;
-        setBooking({ ...booking, selectedDate: date, step: 3 });
-    };
-
-    const handleTimeSelect = (time: string) => {
-        setBooking({ ...booking, selectedTime: time, step: 4 });
-    };
-    
-    const handleConfirmBooking = () => {
-        setBooking({ ...booking, step: 5 });
-    };
-
-    const resetBooking = () => {
-        setBooking(null);
-    };
-
-    const availableTimes = ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
-
-    return (
-        <div id="booking-container" className="mb-16 bg-card rounded-2xl p-4 md:p-8 shadow-lg transition-all duration-500">
-            <h3 className="text-2xl font-bold mb-6 text-foreground">{t('bookAppointmentAt')} {booking.salon}</h3>
-            
-            <BookingProgressBar step={booking.step} />
-
-            {booking.step === 1 && (
-                <div>
-                    <h4 className="font-bold text-lg mb-4">{t('chooseService')}</h4>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {booking.services.map(service => (
-                            <Button key={service} variant="outline" onClick={() => handleServiceSelect(service)}>{service}</Button>
-                        ))}
-                    </div>
-                </div>
-            )}
-            
-            {booking.step === 2 && (
-                <div>
-                    <h4 className="font-bold text-lg mb-4">{t('chooseDate', { service: booking.selectedService })}</h4>
-                    <div className="flex justify-center">
-                         <Calendar
-                            mode="single"
-                            selected={booking.selectedDate || undefined}
-                            onSelect={handleDateSelect}
-                            disabled={(date) => date < new Date(new Date().setDate(new Date().getDate() - 1))}
-                            className="rounded-md border"
-                        />
-                    </div>
-                </div>
-            )}
-
-            {booking.step === 3 && (
-                <div>
-                    <h4 className="font-bold text-lg mb-4">{t('chooseTime', { service: booking.selectedService, date: booking.selectedDate?.toLocaleDateString('de-DE') })}</h4>
-                    <div className="grid grid-cols-3 md:grid-cols-4 gap-4">
-                        {availableTimes.map(time => (
-                            <Button key={time} variant="outline" onClick={() => handleTimeSelect(time)}>{time}</Button>
-                        ))}
-                    </div>
-                </div>
-            )}
-
-            {booking.step === 4 && (
-                <div>
-                    <h4 className="font-bold text-lg mb-4">{t('confirmBooking')}</h4>
-                    <div className="space-y-2 text-muted-foreground bg-secondary/50 p-4 rounded-lg">
-                        <p><strong>{t('salon')}:</strong> {booking.salon}</p>
-                        <p><strong>{t('service')}:</strong> {booking.selectedService}</p>
-                        <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
-                        <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
-                    </div>
-                    <Button className="mt-6 w-full md:w-auto" size="lg" onClick={handleConfirmBooking}>{t('bookWithBinding')}</Button>
-                </div>
-            )}
-
-            {booking.step === 5 && (
-                <div className="text-center p-4">
-                    <CheckCircle className="w-16 h-16 text-primary mx-auto mb-4" />
-                    <h4 className="font-bold text-2xl text-primary mb-4">{t('bookingSuccessful')}</h4>
-                    <p className="text-muted-foreground mb-4">{t('bookingThanks')}</p>
-                    <div className="space-y-1 text-muted-foreground bg-secondary/50 p-4 rounded-lg inline-block">
-                        <p><strong>{t('salon')}:</strong> {booking.salon}</p>
-                        <p><strong>{t('service')}:</strong> {booking.selectedService}</p>
-                        <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
-                        <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
-                    </div>
-                    <Button className="mt-6 w-full md:w-auto" onClick={resetBooking}>{t('newBooking')}</Button>
-                </div>
-            )}
-            
-            {booking.step < 5 && (
-                 <div className="mt-6 text-center">
-                    <Button variant="ghost" onClick={resetBooking}>{t('cancelBooking')}</Button>
-                </div>
-            )}
-        </div>
-    );
-}
-
 
 export function SalonsSection() {
     const { t } = useLanguage();
