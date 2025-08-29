@@ -23,19 +23,19 @@ import { Footer } from "@/components/styflex/footer";
 import DashboardPage from './dashboard/page';
 import BookingsPage from './bookings/page';
 import VipStylistsPage from './vip-stylists/page';
+import AuthPage from './auth/page';
 
 export default function Home() {
   const pathname = usePathname();
   const isDashboard = pathname.startsWith('/dashboard');
   const isBookings = pathname.startsWith('/bookings');
   const isVipStylists = pathname.startsWith('/vip-stylists');
+  const isAuth = pathname.startsWith('/auth');
 
-  // Simulated authentication state
-  const [isLoggedIn, setIsLoggedIn] = React.useState(false);
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <Header isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
+      <Header />
       
       <main>
         {isDashboard ? (
@@ -44,6 +44,8 @@ export default function Home() {
             <BookingsPage />
         ) : isVipStylists ? (
             <VipStylistsPage />
+        ) : isAuth ? (
+            <AuthPage />
         ) : (
           <>
             <HeroSection />

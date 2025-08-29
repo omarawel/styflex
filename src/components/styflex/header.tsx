@@ -4,7 +4,7 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Menu, ShoppingCart, LogIn, LogOut } from 'lucide-react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '../ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
 import React from 'react';
@@ -13,17 +13,23 @@ import { useCart } from '@/context/cart-context';
 import { CartSheet } from './cart-sheet';
 import { Badge } from '../ui/badge';
 import { usePathname } from 'next/navigation';
+import { useAuth } from '@/context/auth-context';
+import { useRouter } from 'next/navigation';
 
-type HeaderProps = {
-  isLoggedIn: boolean;
-  setIsLoggedIn: (isLoggedIn: boolean) => void;
-};
-
-export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
+export function Header() {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const { t } = useLanguage();
   const { cartItems, setIsCartOpen } = useCart();
+  const { user, signOut: firebaseSignOut } = useAuth();
   const pathname = usePathname();
+  const router = useRouter();
+
+  const isLoggedIn = !!user;
+
+  const handleSignOut = async () => {
+    await firebaseSignOut();
+    router.push('/');
+  };
 
   const navLinks = t('navLinks');
 
@@ -31,7 +37,7 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
     <header className="bg-card shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
-           <h1 className="text-2xl font-bold text-foreground">StyFlex</h1>
+           <Link href="/" className="text-2xl font-bold text-foreground">StyFlex</Link>
            <nav className="hidden md:flex gap-4">
                {navLinks.map((link: { href: string; label: string }) => (
                 <Link key={link.href} href={link.href} className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors">
@@ -65,10 +71,19 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
               )}
               <span className="sr-only">Warenkorb öffnen</span>
             </Button>
-            <Button variant="ghost" size="icon" onClick={() => setIsLoggedIn(!isLoggedIn)}>
-              {isLoggedIn ? <LogOut className="h-[1.2rem] w-[1.2rem]" /> : <LogIn className="h-[1.2rem] w-[1.2rem]" />}
-              <span className="sr-only">{isLoggedIn ? 'Logout' : 'Login'}</span>
-            </Button>
+            {isLoggedIn ? (
+              <Button variant="ghost" size="icon" onClick={handleSignOut}>
+                <LogOut className="h-[1.2rem] w-[1.2rem]" />
+                <span className="sr-only">Logout</span>
+              </Button>
+            ) : (
+              <Button asChild variant="ghost" size="icon">
+                <Link href="/auth">
+                  <LogIn className="h-[1.2rem] w-[1.2rem]" />
+                  <span className="sr-only">Login</span>
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -114,10 +129,19 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
                     )}
                   <span className="sr-only">Warenkorb öffnen</span>
                 </Button>
-                 <Button variant="ghost" size="icon" onClick={() => setIsLoggedIn(!isLoggedIn)}>
-                    {isLoggedIn ? <LogOut className="h-[1.2rem] w-[1.2rem]" /> : <LogIn className="h-[1.2rem] w-[1.2rem]" />}
-                    <span className="sr-only">{isLoggedIn ? 'Logout' : 'Login'}</span>
-                </Button>
+                 {isLoggedIn ? (
+                    <Button variant="ghost" size="icon" onClick={() => { setIsSheetOpen(false); handleSignOut(); }}>
+                      <LogOut className="h-[1.2rem] w-[1.2rem]" />
+                      <span className="sr-only">Logout</span>
+                    </Button>
+                  ) : (
+                    <Button asChild variant="ghost" size="icon">
+                      <Link href="/auth" onClick={() => setIsSheetOpen(false)}>
+                        <LogIn className="h-[1.2rem] w-[1.2rem]" />
+                        <span className="sr-only">Login</span>
+                      </Link>
+                    </Button>
+                  )}
               </div>
             </SheetContent>
           </Sheet>
