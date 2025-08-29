@@ -12,6 +12,7 @@ import { useAuth } from '@/context/auth-context';
 import { OnboardingForm } from '@/components/onboarding/onboarding-form';
 import { SalonOnboardingForm } from '@/components/onboarding/salon-onboarding-form';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SalonDashboard } from '@/components/dashboard/salon/salon-dashboard';
 
 export default function DashboardPage() {
   const { user, loading } = useAuth();
@@ -44,6 +45,10 @@ export default function DashboardPage() {
             {user.role === 'salon' ? <SalonOnboardingForm /> : <OnboardingForm />}
         </div>
      )
+  }
+
+  if (user.role === 'salon') {
+    return <SalonDashboard />;
   }
 
   return (

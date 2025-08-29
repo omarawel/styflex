@@ -1,0 +1,46 @@
+
+'use client';
+
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/context/auth-context";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { LogOut, Home, Bell } from "lucide-react";
+
+export function SalonWelcomeHeader() {
+  const { user, signOut } = useAuth();
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    await signOut();
+    router.push('/');
+  };
+
+  const username = user?.email ? user.email.split('@')[0] : 'Owner';
+  const capitalizedUsername = username.charAt(0).toUpperCase() + username.slice(1);
+
+  return (
+    <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div>
+        <h1 className="text-3xl font-bold text-foreground">Welcome, {capitalizedUsername}!</h1>
+        <p className="text-muted-foreground">Here's your salon's overview for today.</p>
+      </div>
+      <div className="flex items-center gap-2 flex-wrap">
+        <Button asChild variant="outline">
+            <Link href="/">
+                <Home className="mr-2 h-4 w-4" />
+                View Homepage
+            </Link>
+        </Button>
+        <Button variant="outline" size="icon">
+            <Bell className="h-4 w-4"/>
+            <span className="sr-only">Notifications</span>
+        </Button>
+        <Button variant="outline" onClick={handleSignOut}>
+            <LogOut className="mr-2 h-4 w-4" />
+            Logout
+        </Button>
+      </div>
+    </div>
+  );
+}
