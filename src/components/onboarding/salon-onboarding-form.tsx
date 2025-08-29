@@ -10,13 +10,26 @@ import { Textarea } from '@/components/ui/textarea';
 import { Progress } from '@/components/ui/progress';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-const totalSteps = 2;
+const totalSteps = 4;
 
 type SalonFormData = {
   salonName: string;
   address: string;
   phone: string;
+  website: string;
+  description: string;
+  specialties: string;
+  openingHours: {
+    monday: string;
+    tuesday: string;
+    wednesday: string;
+    thursday: string;
+    friday: string;
+    saturday: string;
+    sunday: string;
+  },
   services: string;
 };
 
@@ -26,6 +39,18 @@ export function SalonOnboardingForm() {
     salonName: '',
     address: '',
     phone: '',
+    website: '',
+    description: '',
+    specialties: '',
+    openingHours: {
+        monday: '09:00 - 18:00',
+        tuesday: '09:00 - 18:00',
+        wednesday: '09:00 - 18:00',
+        thursday: '09:00 - 18:00',
+        friday: '09:00 - 18:00',
+        saturday: '10:00 - 16:00',
+        sunday: 'geschlossen',
+    },
     services: '',
   });
   const { user, updateUserOnboarding } = useAuth();
@@ -65,9 +90,23 @@ export function SalonOnboardingForm() {
     const { id, value } = e.target;
     setFormData((prev) => ({ ...prev, [id]: value }));
   };
+
+  const handleOpeningHoursChange = (day: keyof SalonFormData['openingHours'], value: string) => {
+    setFormData((prev) => ({
+        ...prev,
+        openingHours: {
+            ...prev.openingHours,
+            [day]: value,
+        }
+    }));
+  };
   
   const salonOwnerName = user?.email?.split('@')[0] || 'Besitzer';
   const capitalizedOwnerName = salonOwnerName.charAt(0).toUpperCase() + salonOwnerName.slice(1);
+
+  const timeOptions = [
+    'geschlossen', '08:00 - 17:00', '09:00 - 18:00', '10:00 - 19:00', '11:00 - 20:00',
+  ];
 
   return (
     <Card>
@@ -93,10 +132,65 @@ export function SalonOnboardingForm() {
               <Label htmlFor="phone">Telefonnummer</Label>
               <Input id="phone" type="tel" value={formData.phone} onChange={handleInputChange} placeholder="+49 211 1234567" />
             </div>
+             <div className="space-y-2">
+              <Label htmlFor="website">Webseite (optional)</Label>
+              <Input id="website" type="url" value={formData.website} onChange={handleInputChange} placeholder="https://www.glamour-studio.de" />
+            </div>
           </div>
         )}
 
         {step === 2 && (
+            <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Beschreibung und Spezialgebiete</h3>
+                <div className="space-y-2">
+                    <Label htmlFor="description">Beschreiben Sie Ihren Salon</Label>
+                    <Textarea 
+                        id="description"
+                        value={formData.description}
+                        onChange={handleInputChange}
+                        placeholder="Erzählen Sie uns, was Ihren Salon besonders macht. z.B. Atmosphäre, Philosophie, Team..."
+                        rows={5}
+                    />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="specialties">Spezialgebiete</Label>
+                    <Input 
+                        id="specialties"
+                        value={formData.specialties}
+                        onChange={handleInputChange}
+                        placeholder="z.B. Balayage, Herrenhaarschnitte, Hochzeitsfrisuren"
+                    />
+                </div>
+            </div>
+        )}
+
+        {step === 3 && (
+            <div className="space-y-4">
+                <h3 className="text-lg font-semibold">Öffnungszeiten</h3>
+                <div className="grid grid-cols-2 gap-4">
+                    {Object.keys(formData.openingHours).map((day) => (
+                        <div key={day} className="space-y-2">
+                            <Label className="capitalize">{day}</Label>
+                            <Select 
+                                value={formData.openingHours[day as keyof typeof formData.openingHours]} 
+                                onValueChange={(value) => handleOpeningHoursChange(day as keyof typeof formData.openingHours, value)}
+                            >
+                                <SelectTrigger>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {timeOptions.map(time => (
+                                        <SelectItem key={time} value={time}>{time}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
+
+        {step === 4 && (
           <div className="space-y-4">
             <h3 className="text-lg font-semibold">Dienstleistungen</h3>
             <div className="space-y-2">
