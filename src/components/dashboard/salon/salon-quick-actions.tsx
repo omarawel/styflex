@@ -32,11 +32,15 @@ export function SalonQuickActions() {
             <LineChart className="mr-2 h-4 w-4" /> Analytics & Reports
           </Link>
         </Button>
-         <Button variant="outline">
-          <Megaphone className="mr-2 h-4 w-4" /> Marketing Tools
+         <Button asChild variant="outline">
+          <Link href="/marketing">
+            <Megaphone className="mr-2 h-4 w-4" /> Marketing Tools
+          </Link>
         </Button>
-         <Button variant="outline">
-          <UsersRound className="mr-2 h-4 w-4" /> Manage Staff
+         <Button asChild variant="outline">
+          <Link href="/staff">
+            <UsersRound className="mr-2 h-4 w-4" /> Manage Staff
+          </Link>
         </Button>
         <Button variant="outline">
           <Settings className="mr-2 h-4 w-4" /> Edit Salon Profile

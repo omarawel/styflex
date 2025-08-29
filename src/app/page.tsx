@@ -29,6 +29,8 @@ import AddServicePage from './add-service/page';
 import ManageCalendarPage from './manage-calendar/page';
 import ClientsPage from './clients/page';
 import AnalyticsPage from './analytics/page';
+import MarketingPage from './marketing/page';
+import StaffPage from './staff/page';
 
 export default function Home() {
   const pathname = usePathname();
@@ -41,6 +43,8 @@ export default function Home() {
   const isManageCalendar = pathname.startsWith('/manage-calendar');
   const isClients = pathname.startsWith('/clients');
   const isAnalytics = pathname.startsWith('/analytics');
+  const isMarketing = pathname.startsWith('/marketing');
+  const isStaff = pathname.startsWith('/staff');
 
 
   return (
@@ -66,6 +70,10 @@ export default function Home() {
             <ClientsPage />
         ) : isAnalytics ? (
             <AnalyticsPage />
+        ) : isMarketing ? (
+            <MarketingPage />
+        ) : isStaff ? (
+            <StaffPage />
         ) : (
           <>
             <HeroSection />
