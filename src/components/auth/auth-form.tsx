@@ -10,12 +10,18 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
+import Link from 'next/link';
+import { Eye, EyeOff } from 'lucide-react';
 
 export function AuthForm() {
   const [isLogin, setIsLogin] = useState(true);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [role, setRole] = useState('customer');
+  const [agbAccepted, setAgbAccepted] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const { signUp, signIn, user } = useAuth();
   const { toast } = useToast();
@@ -23,6 +29,17 @@ export function AuthForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isLogin) {
+      if (password !== confirmPassword) {
+        toast({ title: "Fehler", description: "Die Passwörter stimmen nicht überein.", variant: 'destructive' });
+        return;
+      }
+      if (!agbAccepted) {
+        toast({ title: "Fehler", description: "Bitte akzeptiere die AGB.", variant: 'destructive' });
+        return;
+      }
+    }
+
     setIsLoading(true);
     try {
       if (isLogin) {
@@ -85,16 +102,58 @@ export function AuthForm() {
               required
             />
           </div>
-          <div className="space-y-2">
+          <div className="space-y-2 relative">
             <Label htmlFor="password">Passwort</Label>
             <Input
               id="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
+              className="pr-10"
             />
+             <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                <span className="sr-only">Passwort anzeigen/verbergen</span>
+              </Button>
           </div>
+          {!isLogin && (
+            <>
+              <div className="space-y-2 relative">
+                <Label htmlFor="confirm-password">Passwort bestätigen</Label>
+                <Input
+                  id="confirm-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  className="pr-10"
+                />
+                 <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                     <span className="sr-only">Passwort anzeigen/verbergen</span>
+                  </Button>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Checkbox id="agb" checked={agbAccepted} onCheckedChange={(checked) => setAgbAccepted(!!checked)} />
+                <Label htmlFor="agb" className="text-sm font-normal">
+                  Ich akzeptiere die <Link href="/terms" className="underline hover:text-primary">AGB</Link>.
+                </Label>
+              </div>
+            </>
+          )}
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button type="submit" className="w-full" disabled={isLoading}>
