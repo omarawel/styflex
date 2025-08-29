@@ -22,11 +22,13 @@ import { ContactSection } from "@/components/styflex/contact-section";
 import { Footer } from "@/components/styflex/footer";
 import DashboardPage from './dashboard/page';
 import BookingsPage from './bookings/page';
+import VipStylistsPage from './vip-stylists/page';
 
 export default function Home() {
   const pathname = usePathname();
   const isDashboard = pathname.startsWith('/dashboard');
   const isBookings = pathname.startsWith('/bookings');
+  const isVipStylists = pathname.startsWith('/vip-stylists');
 
   // Simulated authentication state
   const [isLoggedIn, setIsLoggedIn] = React.useState(false);
@@ -40,6 +42,8 @@ export default function Home() {
             <DashboardPage />
         ) : isBookings ? (
             <BookingsPage />
+        ) : isVipStylists ? (
+            <VipStylistsPage />
         ) : (
           <>
             <HeroSection />

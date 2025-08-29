@@ -3,13 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { ChevronDown, Menu, ShoppingCart, LogIn, LogOut, LayoutDashboard, Calendar } from 'lucide-react';
+import { Menu, ShoppingCart, LogIn, LogOut } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetTrigger } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
@@ -51,6 +45,9 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
                     </Link>
                     <Link href="/bookings" className={`text-sm font-medium hover:text-primary transition-colors ${pathname.startsWith('/bookings') ? 'text-primary' : 'text-muted-foreground'}`}>
                       Bookings
+                    </Link>
+                    <Link href="/vip-stylists" className={`text-sm font-medium hover:text-primary transition-colors ${pathname.startsWith('/vip-stylists') ? 'text-primary' : 'text-muted-foreground'}`}>
+                      VIP Stylisten
                     </Link>
                 </>
               )}
@@ -100,6 +97,9 @@ export function Header({ isLoggedIn, setIsLoggedIn }: HeaderProps) {
                       </Link>
                       <Link href="/bookings" onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
                         Bookings
+                      </Link>
+                      <Link href="/vip-stylists" onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
+                        VIP Stylisten
                       </Link>
                     </>
                   )}
