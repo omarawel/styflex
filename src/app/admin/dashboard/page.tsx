@@ -2,7 +2,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
@@ -76,6 +76,37 @@ export default function AdminDashboardPage() {
             </CardContent>
         </Card>
       </div>
+      
+       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <Card className="lg:col-span-2">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Search className="w-5 h-5" />
+                    Benutzer & Salons verwalten
+                </CardTitle>
+                <CardDescription>Suchen und verwalten Sie alle Benutzer auf der Plattform.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <div className="flex gap-2">
+                    <Input placeholder="Nach Name, E-Mail oder Rolle suchen..." />
+                    <Button>Suchen</Button>
+                </div>
+            </CardContent>
+          </Card>
+           <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <FileDown className="w-5 h-5" />
+                        Finanzberichte
+                    </CardTitle>
+                    <CardDescription>Generieren Sie monatliche oder jährliche Berichte.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button className="w-full">Monatsbericht herunterladen</Button>
+                </CardContent>
+            </Card>
+        </div>
+
 
        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <Card className="lg:col-span-1">
@@ -228,6 +259,23 @@ export default function AdminDashboardPage() {
             </CardContent>
         </Card>
       </div>
+
+       <div className="grid grid-cols-1">
+            <Card>
+                 <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <MessageSquare className="w-5 h-5" />
+                        Support & Tickets
+                    </CardTitle>
+                    <CardDescription>Offene Anfragen von Benutzern und Salons.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="border-2 border-dashed rounded-lg h-48 flex items-center justify-center">
+                        <p className="text-muted-foreground text-center">Derzeit keine offenen Support-Tickets.</p>
+                     </div>
+                </CardContent>
+            </Card>
+       </div>
 
     </div>
   );
