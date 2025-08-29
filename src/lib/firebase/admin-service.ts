@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp,getCountFromServer } from "firebase/firestore";
 import { db } from "./config";
 
 export interface AdminUser {
@@ -45,4 +45,16 @@ export async function rejectSalon(uid: string): Promise<void> {
     });
 }
 
+export async function getTotalUsers(): Promise<number> {
+    const usersRef = collection(db, "users");
+    const snapshot = await getCountFromServer(usersRef);
+    return snapshot.data().count;
+}
+
+export async function getActiveSalons(): Promise<number> {
+    const usersRef = collection(db, "users");
+    const q = query(usersRef, where("role", "==", "salon"), where("approved", "==", true));
+    const snapshot = await getCountFromServer(q);
+    return snapshot.data().count;
+}
     

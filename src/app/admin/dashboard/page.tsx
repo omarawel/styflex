@@ -13,15 +13,9 @@ import { Input } from "@/components/ui/input";
 import { AdminHeader } from "@/components/admin/admin-header";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, type AdminUser } from "@/lib/firebase/admin-service";
+import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUsers, getActiveSalons, type AdminUser } from "@/lib/firebase/admin-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-
-const recentTransactions = [
-    { id: "txn_1", user: "Anna Müller", amount: "€45.00", service: "Klassischer Haarschnitt", date: "2024-07-28", status: "Completed" },
-    { id: "txn_2", user: "Ben Weber", amount: "€22.50", service: "Produktkauf", date: "2024-07-27", status: "Completed" },
-    { id: "txn_3", user: "Glamour Studio", amount: "€49.99", service: "Premium Badge Gebühr", date: "2024-07-26", status: "Completed" },
-];
 
 function AdminDashboardPageLoader() {
     return (
@@ -68,18 +62,24 @@ function AdminDashboardPageLoader() {
 export default function AdminDashboardPage() {
     const [recentUsers, setRecentUsers] = useState<AdminUser[]>([]);
     const [pendingSalons, setPendingSalons] = useState<AdminUser[]>([]);
+    const [totalUsers, setTotalUsers] = useState(0);
+    const [activeSalons, setActiveSalons] = useState(0);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [users, salons] = await Promise.all([
+            const [users, salons, totalUsersCount, activeSalonsCount] = await Promise.all([
                 getRecentUsers(3),
-                getPendingSalons()
+                getPendingSalons(),
+                getTotalUsers(),
+                getActiveSalons(),
             ]);
             setRecentUsers(users);
             setPendingSalons(salons);
+            setTotalUsers(totalUsersCount);
+            setActiveSalons(activeSalonsCount);
         } catch (error) {
             console.error("Failed to fetch admin data:", error);
             toast({ title: "Fehler", description: "Daten konnten nicht geladen werden.", variant: "destructive" });
@@ -128,8 +128,8 @@ export default function AdminDashboardPage() {
                 <Users className="w-4 h-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">1.245</div>
-                <p className="text-xs text-muted-foreground">+50 in der letzten Woche</p>
+                <div className="text-2xl font-bold">{totalUsers}</div>
+                <p className="text-xs text-muted-foreground">Registrierte Benutzerkonten</p>
             </CardContent>
         </Card>
         <Card>
@@ -138,18 +138,18 @@ export default function AdminDashboardPage() {
                 <Building className="w-4 h-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">89</div>
-                <p className="text-xs text-muted-foreground">+5 in diesem Monat</p>
+                <div className="text-2xl font-bold">{activeSalons}</div>
+                <p className="text-xs text-muted-foreground">Genehmigte Salon-Partner</p>
             </CardContent>
         </Card>
         <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium">Umsatz (Dieser Monat)</CardTitle>
+                <CardTitle className="text-sm font-medium">Umsatz (Platzhalter)</CardTitle>
                 <LineChart className="w-4 h-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-                <div className="text-2xl font-bold">€ 8.123,45</div>
-                <p className="text-xs text-muted-foreground">Ziel: € 10.000</p>
+                <div className="text-2xl font-bold">€ 0,00</div>
+                <p className="text-xs text-muted-foreground">Transaktionsdaten ausstehend</p>
             </CardContent>
         </Card>
         <Card>
@@ -349,6 +349,13 @@ export default function AdminDashboardPage() {
                                 </TableCell>
                             </TableRow>
                         ))}
+                         {recentUsers.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={4} className="text-center text-muted-foreground">
+                                    Noch keine Benutzer registriert.
+                                </TableCell>
+                            </TableRow>
+                        )}
                     </TableBody>
                 </Table>
             </CardContent>
@@ -362,32 +369,9 @@ export default function AdminDashboardPage() {
                 <CardDescription>Eine Übersicht der letzten finanziellen Aktivitäten.</CardDescription>
             </CardHeader>
             <CardContent>
-                 <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead>Benutzer</TableHead>
-                            <TableHead>Betrag</TableHead>
-                            <TableHead>Status</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {recentTransactions.map(txn => (
-                            <TableRow key={txn.id}>
-                                <TableCell>
-                                    <div className="font-medium">{txn.user}</div>
-                                    <div className="text-sm text-muted-foreground">{txn.service}</div>
-                                </TableCell>
-                                <TableCell>{txn.amount}</TableCell>
-                                <TableCell>
-                                    <Badge variant={txn.status === 'Completed' ? 'default' : 'destructive'} 
-                                        className={txn.status === 'Completed' ? 'bg-green-600' : ''}>
-                                        {txn.status}
-                                    </Badge>
-                                </TableCell>
-                            </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
+                 <div className="border-2 border-dashed rounded-lg h-48 flex items-center justify-center">
+                    <p className="text-muted-foreground text-center">Noch keine Transaktionen vorhanden.</p>
+                 </div>
             </CardContent>
         </Card>
       </div>
@@ -412,5 +396,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    
