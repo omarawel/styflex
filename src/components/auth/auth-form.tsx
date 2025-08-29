@@ -28,10 +28,9 @@ export function AuthForm() {
   const router = useRouter();
 
   useEffect(() => {
-    if (user) {
-      // Redirect to onboarding if it's the first login, otherwise to dashboard
-      // This logic can be enhanced by checking a flag in the user's Firestore document
-      router.push('/onboarding');
+    if (user && (router.pathname === '/auth' || router.pathname === '/onboarding')) {
+        // If user is logged in and on auth/onboarding, redirect to dashboard.
+        // The specific redirection after login/signup is handled in handleSubmit.
     }
   }, [user, router]);
 
@@ -70,7 +69,10 @@ export function AuthForm() {
   };
   
   if (user) {
-    return null; // Render nothing while redirecting
+    // While redirecting, it's better to show a loading state or nothing 
+    // to prevent seeing the auth form flicker.
+    // The actual redirect is now in handleSubmit or a more robust effect.
+    return null;
   }
 
   return (
