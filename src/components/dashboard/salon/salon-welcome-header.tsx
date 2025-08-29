@@ -33,9 +33,11 @@ export function SalonWelcomeHeader() {
                 Homepage ansehen
             </Link>
         </Button>
-        <Button variant="outline" size="icon">
+        <Button asChild variant="outline" size="icon">
+           <Link href="/notifications">
             <Bell className="h-4 w-4"/>
             <span className="sr-only">Benachrichtigungen</span>
+           </Link>
         </Button>
         <Button variant="outline" onClick={handleSignOut}>
             <LogOut className="mr-2 h-4 w-4" />

@@ -31,6 +31,8 @@ import ClientsPage from './clients/page';
 import AnalyticsPage from './analytics/page';
 import MarketingPage from './marketing/page';
 import StaffPage from './staff/page';
+import SettingsPage from './settings/page';
+import NotificationsPage from './notifications/page';
 
 export default function Home() {
   const pathname = usePathname();
@@ -45,6 +47,8 @@ export default function Home() {
   const isAnalytics = pathname.startsWith('/analytics');
   const isMarketing = pathname.startsWith('/marketing');
   const isStaff = pathname.startsWith('/staff');
+  const isSettings = pathname.startsWith('/settings');
+  const isNotifications = pathname.startsWith('/notifications');
 
 
   return (
@@ -74,6 +78,10 @@ export default function Home() {
             <MarketingPage />
         ) : isStaff ? (
             <StaffPage />
+        ) : isSettings ? (
+            <SettingsPage />
+        ) : isNotifications ? (
+            <NotificationsPage />
         ) : (
           <>
             <HeroSection />

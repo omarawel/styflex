@@ -1,0 +1,122 @@
+
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+const timeOptions = [
+    'geschlossen', '08:00 - 17:00', '09:00 - 18:00', '10:00 - 19:00', '11:00 - 20:00',
+];
+
+const openingHours = {
+    monday: '09:00 - 18:00',
+    tuesday: '09:00 - 18:00',
+    wednesday: '09:00 - 18:00',
+    thursday: '09:00 - 18:00',
+    friday: '09:00 - 18:00',
+    saturday: '10:00 - 16:00',
+    sunday: 'geschlossen',
+};
+
+export default function SettingsPage() {
+  return (
+    <div className="p-4 md:p-8">
+      <div className="max-w-4xl mx-auto">
+        <div className="mb-8">
+            <h1 className="text-3xl font-bold">Salon-Einstellungen</h1>
+            <p className="text-muted-foreground">Verwalten Sie hier Ihr öffentliches Profil und Ihre Salon-Details.</p>
+        </div>
+        <Tabs defaultValue="profile">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="profile">Profil</TabsTrigger>
+            <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
+            <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
+          </TabsList>
+          <TabsContent value="profile">
+            <Card>
+              <CardHeader>
+                <CardTitle>Salonprofil</CardTitle>
+                <CardDescription>Diese Informationen werden öffentlich auf Ihrer Salon-Seite angezeigt.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="salonName">Name des Salons</Label>
+                  <Input id="salonName" defaultValue="Glamour Studio" />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="address">Adresse</Label>
+                  <Input id="address" defaultValue="Musterstraße 1, 40213 Düsseldorf" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="phone">Telefonnummer</Label>
+                        <Input id="phone" type="tel" defaultValue="+49 211 1234567" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="website">Webseite</Label>
+                        <Input id="website" type="url" defaultValue="https://www.glamour-studio.de" />
+                    </div>
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="description">Beschreibung</Label>
+                    <Textarea id="description" defaultValue="Unser Salon bietet eine entspannte Atmosphäre und erstklassigen Service." rows={4} />
+                </div>
+                 <div className="space-y-2">
+                    <Label htmlFor="specialties">Spezialgebiete</Label>
+                    <Input id="specialties" defaultValue="Balayage, Herrenhaarschnitte, Hochzeitsfrisuren" />
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="services">
+            <Card>
+              <CardHeader>
+                <CardTitle>Dienstleistungen verwalten</CardTitle>
+                <CardDescription>Fügen Sie Ihre Dienstleistungen hinzu, bearbeiten oder entfernen Sie sie.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                 {/* Placeholder for service management UI */}
+                 <div className="border-2 border-dashed rounded-lg h-64 flex items-center justify-center">
+                    <p className="text-muted-foreground text-center">Hier können Sie bald Ihre Dienstleistungen verwalten.</p>
+                 </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          <TabsContent value="hours">
+            <Card>
+              <CardHeader>
+                <CardTitle>Öffnungszeiten</CardTitle>
+                <CardDescription>Legen Sie Ihre wöchentlichen Öffnungszeiten fest.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                    {Object.keys(openingHours).map((day) => (
+                        <div key={day} className="space-y-2">
+                            <Label className="capitalize">{day}</Label>
+                            <Select defaultValue={openingHours[day as keyof typeof openingHours]}>
+                                <SelectTrigger>
+                                    <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {timeOptions.map(time => (
+                                        <SelectItem key={time} value={time}>{time}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    ))}
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+        <div className="mt-6 flex justify-end">
+            <Button>Änderungen speichern</Button>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -42,8 +42,10 @@ export function SalonQuickActions() {
             <UsersRound className="mr-2 h-4 w-4" /> Manage Staff
           </Link>
         </Button>
-        <Button variant="outline">
-          <Settings className="mr-2 h-4 w-4" /> Edit Salon Profile
+        <Button asChild variant="outline">
+          <Link href="/settings">
+            <Settings className="mr-2 h-4 w-4" /> Edit Salon Profile
+          </Link>
         </Button>
       </CardContent>
     </Card>
