@@ -34,9 +34,9 @@ const HairBrushIcon = (props: React.SVGProps<SVGSVGElement>) => (
 );
 
 const navLinks = [
-  { href: '#', label: 'Dienstleistungen' },
-  { href: '#', label: 'VIP Service' },
-  { href: '#', label: 'Shop' },
+  { href: '#features', label: 'Dienstleistungen' },
+  { href: '#vip', label: 'VIP Service' },
+  { href: '#shop', label: 'Shop' },
   { href: '#', label: 'Mein Konto' },
 ];
 
