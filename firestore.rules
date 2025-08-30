@@ -1,47 +1,51 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    
+  
+    // Hilfsfunktion zur Überprüfung, ob der Benutzer ein Admin ist.
     function isAdmin() {
+      // Liest die Rolle aus dem Benutzerdokument des anfragenden Benutzers.
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // Hilfsfunktion zur Überprüfung, ob ein Benutzer angemeldet ist.
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Regeln für die 'users'-Sammlung
     match /users/{userId} {
-      // Admins can read and write any user document.
+      // Admins haben vollen Lese- und Schreibzugriff auf alle Benutzerdokumente.
       allow read, write: if isAdmin();
       
-      // A user can get, update their own document. They cannot delete it.
-      allow get, update: if request.auth.uid == userId;
+      // Ein Benutzer darf sein eigenes Dokument lesen und aktualisieren (z.B. für Onboarding).
+      // 'get' ist für die isAdmin() Funktion an anderer Stelle entscheidend.
+      allow get, update: if isSignedIn() && request.auth.uid == userId;
     }
 
-    match /products/{productId} {
-      // Anyone can read products
-      allow read;
-      // Only admins can create, update, or delete products
-      allow write: if isAdmin();
-    }
-
-    match /settings/{docId} {
-        // Anyone can read settings (e.g., for social links in footer)
-        allow read;
-        // Only admins can write settings
-        allow write: if isAdmin();
-    }
-
+    // Regeln für die 'bookings'-Sammlung
     match /bookings/{bookingId} {
-        // A user can create their own booking.
-        allow create: if request.auth.uid == request.resource.data.userId;
-        // A user can read/update their own bookings. Admins can read any booking.
-        allow read, update: if request.auth.uid == resource.data.userId || isAdmin();
+        allow read, update: if isAdmin() || (isSignedIn() && request.auth.uid == resource.data.userId);
+        allow create: if isSignedIn();
     }
     
+    // Regeln für die 'products'-Sammlung
+    match /products/{productId} {
+        allow read: if true; // Jeder kann Produkte lesen.
+        allow write: if isAdmin(); // Nur Admins können Produkte erstellen/bearbeiten/löschen.
+    }
+    
+    // Regeln für die 'settings'-Sammlung (z.B. Social-Media-Links, Homepage-Bilder)
+    match /settings/{settingId} {
+        allow read: if true; // Einstellungen sind öffentlich lesbar.
+        allow write: if isAdmin(); // Nur Admins können Einstellungen ändern.
+    }
+
+    // Regeln für die 'contactMessages'-Sammlung
     match /contactMessages/{messageId} {
-        // Anyone can create a contact message
-        allow create;
-        // Only admins can read contact messages
-        allow read, list: if isAdmin();
+        allow read: if isAdmin(); // Nur Admins können Nachrichten lesen.
+        allow create: if true; // Jeder kann eine Nachricht senden.
     }
   }
 }
