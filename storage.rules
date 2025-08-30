@@ -1,33 +1,21 @@
 rules_version = '2';
 
-// Voreinstellung: Kein Zugriff erlauben, es sei denn, eine Regel erlaubt ihn explizit.
 service firebase.storage {
   match /b/{bucket}/o {
-  
-    // Hilfsfunktionen zur Überprüfung von Benutzerrollen.
-    // HINWEIS: Anders als in Firestore können wir hier NICHT direkt auf die Firestore-DB zugreifen,
-    // um die Rolle zu lesen. Die Rolle müsste im Auth-Token selbst hinterlegt sein (Custom Claims).
-    // Für den Moment prüfen wir nur, ob der Benutzer angemeldet ist. Die Logik, WER was hochladen darf,
-    // wird durch die Pfadstruktur geregelt und durch Firestore-Regeln abgesichert.
-    function isSignedIn() {
-      return request.auth != null;
+    // Allow public read access to all files
+    match /{allPaths=**} {
+      allow read;
     }
 
-    // Admins haben vollen Zugriff auf alle öffentlichen Inhalte.
-    // Die Logik, wer Admin ist, muss serverseitig oder über Firestore-Regeln durchgesetzt werden,
-    // da wir hier nicht die `role` aus der Datenbank lesen können.
-    // Der Upload-Code im Admin-Panel ist nur für Admins zugänglich, was eine implizite Sicherheitsebene darstellt.
-    match /public/{allPaths=**} {
-      allow read; // Jeder kann öffentliche Bilder lesen.
-      allow write: if isSignedIn(); // Nur angemeldete Benutzer (in der Praxis nur Admins über das Dashboard) können schreiben.
+    // Allow write access only for authenticated users (for admin uploads)
+    // You can tighten this further by checking for an admin role if needed
+    // e.g., if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
+    match /products/{productId}/{allPaths=**} {
+        allow write: if request.auth != null;
     }
     
-    // Benutzer können nur in ihrem eigenen, durch ihre UID benannten Ordner lesen und schreiben.
-    // Das ist ideal für Profilbilder oder andere benutzerspezifische Uploads.
-    match /users/{userId}/{allPaths=**} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    match /homepage-images/{allPaths=**} {
+        allow write: if request.auth != null;
     }
-    
-    // Für alle anderen Pfade gilt die Standardregel (kein Zugriff).
   }
 }
