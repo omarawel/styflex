@@ -2,55 +2,60 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+  
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
 
-    // Helper function to check user role from their user document
-    function getUserRole(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+    function isAuthOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
     }
     
-    // Helper function to check if a user is an admin
-    function isAdmin(userId) {
-      return getUserRole(userId) == 'admin';
+    function isSignedIn() {
+      return request.auth != null;
     }
 
-    // Users collection
+    function hasRole(role) {
+      // Ensure the user document exists before checking the role
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData(request.auth.uid).role == role;
+    }
+
+    // Global Admin Access
+    match /{document=**} {
+      allow read, write: if hasRole('admin');
+    }
+
+    // Settings Collection
+    match /settings/{settingId} {
+      allow get: if true; // Publicly readable for footer links, etc.
+      allow list, write: if hasRole('admin');
+    }
+
+    // Users Collection
     match /users/{userId} {
-      // Admins can read/write any user document
-      allow read, write: if isAdmin(request.auth.uid);
-      
-      // A user can read their own document
-      allow get: if request.auth.uid == userId;
-      
-      // A user can update their own document, but cannot change their role or approval status
-      allow update: if request.auth.uid == userId 
+      allow create: if isAuthOwner(userId); // Any authenticated user can create their own user document
+      allow get, update: if isAuthOwner(userId); // Users can get and update their own profile
+      allow list: if hasRole('admin'); // Only admins can list all users
+      // Prevent users from changing their own role or approval status
+      allow update: if isAuthOwner(userId) 
                     && request.resource.data.role == resource.data.role
                     && request.resource.data.approved == resource.data.approved;
-                    
-      // Allow new users to create their own document
-      allow create: if request.auth.uid == userId;
     }
-    
-    // Bookings collection
+
+    // Bookings Collection
     match /bookings/{bookingId} {
-       // Admins can read/write any booking
-       allow read, write: if isAdmin(request.auth.uid);
-       
-       // Customers can create their own bookings
-       allow create: if request.auth.uid == request.resource.data.userId;
-       
-       // Customers can read their own bookings
-       // Salons can read bookings for their salon
-       allow read: if request.auth.uid == resource.data.userId || 
-                    get(/databases/$(database)/documents/users/$(request.auth.uid)).data.salonName == resource.data.salon;
-    }
-    
-    // Settings collection (e.g., social links, homepage images)
-    match /settings/{settingId} {
-        // Everyone can read the settings
-        allow get: if true;
-        
-        // Only admins can write/update settings
-        allow write: if isAdmin(request.auth.uid);
+      // User can create a booking for themselves
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+      
+      // User can read their own booking
+      // Salon can read a booking for their salon
+      allow get: if (isSignedIn() && resource.data.userId == request.auth.uid)
+                 || (hasRole('salon') && getUserData(request.auth.uid).salonName == resource.data.salon);
+
+      // User can list their own bookings
+      // Salons can list bookings for their salon
+      allow list: if (hasRole('customer') && request.query.where.field == 'userId' && request.query.where.value == request.auth.uid)
+                  || (hasRole('salon') && request.query.where.field == 'salon' && request.query.where.value == getUserData(request.auth.uid).salonName);
     }
   }
 }
