@@ -4,7 +4,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2 } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
@@ -17,6 +17,7 @@ import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUs
 import { getRecentContactMessages, type ContactMessage } from "@/lib/firebase/contact-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { getFeatureRequests, updateFeatureRequestStatus, type FeatureRequest } from "@/lib/firebase/feature-request-service";
 
 function AdminDashboardPageLoader() {
     return (
@@ -66,24 +67,27 @@ export default function AdminDashboardPage() {
     const [totalUsers, setTotalUsers] = useState(0);
     const [activeSalons, setActiveSalons] = useState(0);
     const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+    const [featureRequests, setFeatureRequests] = useState<FeatureRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [users, salons, totalUsersCount, activeSalonsCount, messages] = await Promise.all([
+            const [users, salons, totalUsersCount, activeSalonsCount, messages, requests] = await Promise.all([
                 getRecentUsers(3),
                 getPendingSalons(),
                 getTotalUsers(),
                 getActiveSalons(),
                 getRecentContactMessages(50),
+                getFeatureRequests('pending'),
             ]);
             setRecentUsers(users);
             setPendingSalons(salons);
             setTotalUsers(totalUsersCount);
             setActiveSalons(activeSalonsCount);
             setContactMessages(messages);
+            setFeatureRequests(requests);
         } catch (error) {
             console.error("Failed to fetch admin data:", error);
             toast({ title: "Fehler", description: "Daten konnten nicht geladen werden.", variant: "destructive" });
@@ -116,6 +120,16 @@ export default function AdminDashboardPage() {
         }
     }
     
+    const handleFeatureRequest = async (requestId: string, status: 'approved' | 'rejected') => {
+        try {
+            await updateFeatureRequestStatus(requestId, status);
+            toast({ title: "Erfolg", description: `Anfrage wurde ${status === 'approved' ? 'genehmigt' : 'abgelehnt'}.` });
+            fetchData(); // Refresh data
+        } catch (error) {
+             toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
+        }
+    }
+
     if (loading) {
         return <AdminDashboardPageLoader />;
     }
@@ -323,6 +337,49 @@ export default function AdminDashboardPage() {
             </CardContent>
         </Card>
       </div>
+      
+       <div className="grid grid-cols-1">
+         <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Star className="w-5 h-5 text-yellow-500" />
+                    Ausstehende Feature-Anfragen
+                </CardTitle>
+                <CardDescription>Salons, die auf der Startseite vorgestellt werden möchten.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                 <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Salon Name</TableHead>
+                            <TableHead>Gewünschte Sektion</TableHead>
+                            <TableHead className="text-right">Aktion</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {featureRequests.map(req => (
+                            <TableRow key={req.id}>
+                                <TableCell className="font-medium">{req.salonName}</TableCell>
+                                <TableCell><Badge variant="secondary">{req.section}</Badge></TableCell>
+                                <TableCell className="text-right space-x-2">
+                                    <Button size="sm" variant="outline" onClick={() => handleFeatureRequest(req.id, 'rejected')}>Ablehnen</Button>
+                                    <Button size="sm" onClick={() => handleFeatureRequest(req.id, 'approved')}>Genehmigen</Button>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                         {featureRequests.length === 0 && (
+                            <TableRow>
+                                <TableCell colSpan={3} className="text-center text-muted-foreground">
+                                    Keine ausstehenden Anfragen.
+                                </TableCell>
+                            </TableRow>
+                        )}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+      </div>
+
 
        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <Card>
@@ -436,3 +493,5 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
+    
