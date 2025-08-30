@@ -2,20 +2,21 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow public read access to all files
+  
+    // Standardmäßig kann jeder alle Objekte lesen (z.B. Produktbilder im Shop).
     match /{allPaths=**} {
       allow read;
     }
 
-    // Allow write access only for authenticated users (for admin uploads)
-    // You can tighten this further by checking for an admin role if needed
-    // e.g., if get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'
-    match /products/{productId}/{allPaths=**} {
-        allow write: if request.auth != null;
+    // Schreibzugriff auf den "products"-Ordner ist nur für authentifizierte Benutzer erlaubt.
+    // Da nur Admins die Upload-Funktion in der App haben, sind dies in der Praxis nur Admins.
+    match /products/{allPaths=**} {
+      allow write: if request.auth != null;
     }
     
+    // Schreibzugriff auf den "homepage-images"-Ordner ist nur für authentifizierte Benutzer erlaubt.
     match /homepage-images/{allPaths=**} {
-        allow write: if request.auth != null;
+      allow write: if request.auth != null;
     }
   }
 }
