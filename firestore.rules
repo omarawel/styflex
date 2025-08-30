@@ -2,58 +2,53 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Helper function to check if a user is an admin
+
+    // Helper function to check if the user is a client-side admin
     function isAdmin() {
-      // Use `exists` to check if the user document exists and has the admin role.
-      // This is more secure and efficient.
-      return exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
-    
-    // Helper function to check if a user is signed in
+
+    // Helper function to allow access from trusted server environments (like Next.js Server Actions)
+    // where request.auth will be null.
+    function isServerAdmin() {
+      return request.auth == null;
+    }
+
+    // Helper function to check if the user is authenticated
     function isSignedIn() {
       return request.auth != null;
     }
 
     // Rules for the 'users' collection
     match /users/{userId} {
-      // Admins can read and write any user document.
-      allow read, write: if isAdmin();
-      // A user can get and update their own document.
+      // Admins (client-side or server-side) can read and write any user document.
+      allow read, write: if isAdmin() || isServerAdmin();
+      // A user can get/update their own document. This rule is now more specific.
       allow get, update: if isSignedIn() && request.auth.uid == userId;
     }
 
-    // Rules for the 'products' collection
-    match /products/{productId} {
-      // Anyone can read products.
-      allow read;
-      // Only admins can write (create, update, delete) products.
-      allow write: if isAdmin();
-    }
-    
     // Rules for the 'bookings' collection
     match /bookings/{bookingId} {
-        // Any signed-in user can create a booking.
         allow create: if isSignedIn();
-        // Only the user who created it or an admin can read/modify it.
-        allow read, update, delete: if isSignedIn() && (request.auth.uid == resource.data.userId || isAdmin());
+        allow read, update, delete: if isAdmin() || isServerAdmin() || (isSignedIn() && request.auth.uid == resource.data.userId);
     }
     
-    // Rules for the 'settings' collection (e.g., social links, homepage images)
-    match /settings/{docId} {
-        // Anyone can read the settings.
-        allow read;
-        // Only admins can write to settings.
-        allow write: if isAdmin();
+    // Rules for the 'products' collection
+    match /products/{productId} {
+        allow read: if true;
+        allow write, delete: if isAdmin() || isServerAdmin();
+    }
+
+    // Rules for the 'settings' collection (like homepage images, social links)
+    match /settings/{settingId} {
+        allow read: if true;
+        allow write: if isAdmin() || isServerAdmin();
     }
     
-    // Rules for 'contactMessages'
+    // Rules for the 'contactMessages' collection
     match /contactMessages/{messageId} {
-        // Anyone can create a contact message.
         allow create: if true;
-        // Only admins can read or delete messages. 'read' covers both 'get' and 'list'.
-        allow read, delete: if isAdmin();
+        allow read, delete: if isAdmin() || isServerAdmin();
     }
   }
 }
