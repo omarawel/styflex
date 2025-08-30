@@ -1,20 +1,118 @@
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+'use client';
+
+import React, { useEffect, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PlusCircle, MoreVertical, Star } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import Image from "next/image";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { useToast } from "@/hooks/use-toast";
+import { getProducts, deleteProduct, type Product } from "@/lib/firebase/product-service";
+import { ProductForm } from "@/components/admin/product-form";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const products = [
-    { id: "PROD-001", name: "Wella Organic Shampoo", brand: "Wella", price: "€24.99", stock: 150, rating: 4.8, imgSrc: "https://placehold.co/100x100" },
-    { id: "PROD-002", name: "Schwarzkopf Styling Gel", brand: "Schwarzkopf", price: "€19.99", stock: 88, rating: 4.5, imgSrc: "https://placehold.co/100x100" },
-    { id: "PROD-003", name: "Nivea Facial Cleanser", brand: "Nivea", price: "€29.99", stock: 210, rating: 4.9, imgSrc: "https://placehold.co/100x100" },
-    { id: "PROD-004", name: "L'Oréal Pro Hair Spray", brand: "L'Oréal", price: "€15.50", stock: 0, rating: 4.7, imgSrc: "https://placehold.co/100x100" },
-];
+function AdminProductsPageLoader() {
+    return (
+        <div className="p-4 md:p-8 space-y-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <Skeleton className="h-8 w-64 mb-2" />
+                    <Skeleton className="h-4 w-96" />
+                </div>
+                <Skeleton className="h-10 w-48" />
+            </div>
+            <Card>
+                <CardContent className="pt-6">
+                    <div className="space-y-4">
+                        {[...Array(4)].map((_, i) => (
+                            <div key={i} className="flex items-center justify-between p-2">
+                                <div className="flex items-center gap-4">
+                                    <Skeleton className="h-10 w-10 rounded-md" />
+                                    <div className="space-y-1">
+                                        <Skeleton className="h-4 w-40" />
+                                        <Skeleton className="h-3 w-24" />
+                                    </div>
+                                </div>
+                                <Skeleton className="h-4 w-20" />
+                                <Skeleton className="h-5 w-24" />
+                                <Skeleton className="h-8 w-8" />
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
 
 export default function AdminProductsPage() {
+    const [products, setProducts] = useState<Product[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+    const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+    const { toast } = useToast();
+
+    const fetchProducts = async () => {
+        try {
+            setLoading(true);
+            const fetchedProducts = await getProducts();
+            setProducts(fetchedProducts);
+        } catch (error) {
+            toast({ title: "Fehler", description: "Produkte konnten nicht geladen werden.", variant: "destructive" });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
+
+    const handleAddClick = () => {
+        setSelectedProduct(null);
+        setIsFormOpen(true);
+    };
+
+    const handleEditClick = (product: Product) => {
+        setSelectedProduct(product);
+        setIsFormOpen(true);
+    };
+
+    const handleDeleteClick = (product: Product) => {
+        setSelectedProduct(product);
+        setIsDeleteDialogOpen(true);
+    };
+
+    const confirmDelete = async () => {
+        if (selectedProduct?.id) {
+            try {
+                await deleteProduct(selectedProduct.id);
+                toast({ title: "Erfolg", description: "Produkt wurde gelöscht." });
+                fetchProducts(); // Refresh list
+            } catch (error) {
+                toast({ title: "Fehler", description: "Produkt konnte nicht gelöscht werden.", variant: "destructive" });
+            } finally {
+                setIsDeleteDialogOpen(false);
+                setSelectedProduct(null);
+            }
+        }
+    };
+
+    const handleFormSuccess = () => {
+        setIsFormOpen(false);
+        fetchProducts();
+    };
+
+    if (loading) {
+        return <AdminProductsPageLoader />;
+    }
+
   return (
     <div className="p-4 md:p-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
@@ -22,7 +120,7 @@ export default function AdminProductsPage() {
               <h1 className="text-3xl font-bold">Shop-Produkte verwalten</h1>
               <p className="text-muted-foreground">Fügen Sie neue Produkte hinzu und bearbeiten Sie den Lagerbestand.</p>
           </div>
-          <Button>
+          <Button onClick={handleAddClick}>
               <PlusCircle className="mr-2 h-4 w-4" />
               Neues Produkt hinzufügen
           </Button>
@@ -44,21 +142,21 @@ export default function AdminProductsPage() {
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">
                      <div className="flex items-center gap-3">
-                        <Image src={product.imgSrc} alt={product.name} width={40} height={40} className="rounded-md" />
+                        <Image src={product.imgSrc || "https://placehold.co/100x100"} alt={product.name} width={40} height={40} className="rounded-md object-cover" />
                         <div>
                             <div className="font-medium">{product.name}</div>
                             <div className="text-sm text-muted-foreground">{product.brand}</div>
                         </div>
                     </div>
                   </TableCell>
-                  <TableCell>{product.price}</TableCell>
+                  <TableCell>€{product.price.toFixed(2)}</TableCell>
                   <TableCell>
                     <Badge variant={product.stock > 0 ? 'secondary' : 'destructive'}>{product.stock > 0 ? `${product.stock} im Lager` : 'Ausverkauft'}</Badge>
                   </TableCell>
                   <TableCell>
                      <div className="flex items-center gap-1">
                         <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
-                        {product.rating}
+                        {product.rating.toFixed(1)}
                     </div>
                   </TableCell>
                   <TableCell className="text-right">
@@ -69,18 +167,48 @@ export default function AdminProductsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
-                        <DropdownMenuItem>Produkt bearbeiten</DropdownMenuItem>
-                        <DropdownMenuItem>Lagerbestand anpassen</DropdownMenuItem>
-                         <DropdownMenuItem className="text-destructive">Produkt entfernen</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditClick(product)}>Produkt bearbeiten</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleEditClick(product)}>Lagerbestand anpassen</DropdownMenuItem>
+                         <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClick(product)}>Produkt entfernen</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>
                 </TableRow>
               ))}
+              {products.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground h-24">
+                        Noch keine Produkte hinzugefügt.
+                    </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
       </Card>
+      
+      <ProductForm 
+        isOpen={isFormOpen}
+        setIsOpen={setIsFormOpen}
+        product={selectedProduct}
+        onSuccess={handleFormSuccess}
+      />
+
+      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+                <AlertDialogTitle>Sind Sie sicher?</AlertDialogTitle>
+                <AlertDialogDescription>
+                    Diese Aktion kann nicht rückgängig gemacht werden. Das Produkt wird dauerhaft aus der Datenbank gelöscht.
+                </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+                <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+                <AlertDialogAction onClick={confirmDelete}>Löschen</AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </div>
   );
 }
