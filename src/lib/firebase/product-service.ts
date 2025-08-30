@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, DocumentData } from "firebase/firestore";
 import { db, storage } from "./config";
 import { ref, uploadString, getDownloadURL, deleteObject } from "firebase/storage";
 import type { Product, ProductSchemaType } from "@/lib/types/product";
@@ -18,12 +18,23 @@ async function uploadImage(dataUrl: string, productId: string): Promise<string> 
     return dataUrl; // It's already a URL
 }
 
+// Helper function to process documents and convert Timestamps
+function processProductDoc(doc: DocumentData): Product {
+    const data = doc.data();
+    return {
+        id: doc.id,
+        ...data,
+        createdAt: data.createdAt?.toDate().toISOString(),
+    } as Product;
+}
+
+
 // Get all products
 export async function getProducts(): Promise<Product[]> {
     const productsRef = collection(db, PRODUCTS_COLLECTION);
     const q = query(productsRef, orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+    return querySnapshot.docs.map(processProductDoc);
 }
 
 // Add a new product

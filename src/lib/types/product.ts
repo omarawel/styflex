@@ -1,6 +1,5 @@
 
 import { z } from "zod";
-import type { Timestamp } from "firebase/firestore";
 
 export const productSchema = z.object({
     name: z.string().min(3, "Name muss mindestens 3 Zeichen lang sein."),
@@ -25,5 +24,5 @@ export type ProductSchemaType = z.infer<typeof productSchema>;
 
 export interface Product extends ProductSchemaType {
     id: string;
-    createdAt?: Timestamp;
+    createdAt?: string; // Changed from Timestamp
 }
