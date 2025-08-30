@@ -142,7 +142,7 @@ export default function SettingsPage() {
     };
     
     const addGallerySlot = () => {
-         if (profileData.galleryImageUrls.length < 4) {
+         if (profileData.galleryImageUrls.length < 2) {
             setProfileData(prev => ({ ...prev, galleryImageUrls: [...prev.galleryImageUrls, ''] }));
         }
     };
@@ -297,7 +297,7 @@ export default function SettingsPage() {
                         <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} />
                         
                         <div>
-                            <Label>Bildergalerie (bis zu 4 Bilder)</Label>
+                            <Label>Bildergalerie (bis zu 2 Bilder)</Label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
                                 {profileData.galleryImageUrls.map((url, index) => (
                                     <ImageUploader 
@@ -309,7 +309,7 @@ export default function SettingsPage() {
                                     />
                                 ))}
                             </div>
-                            {profileData.galleryImageUrls.length < 4 && (
+                            {profileData.galleryImageUrls.length < 2 && (
                                 <Button type="button" variant="outline" className="mt-4" onClick={addGallerySlot}>
                                     Weiteres Bild hinzufügen
                                 </Button>
