@@ -77,7 +77,7 @@ export default function AdminDashboardPage() {
                 getPendingSalons(),
                 getTotalUsers(),
                 getActiveSalons(),
-                getRecentContactMessages(5),
+                getRecentContactMessages(50),
             ]);
             setRecentUsers(users);
             setPendingSalons(salons);
@@ -437,3 +437,4 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
+
