@@ -1,76 +1,65 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper functions for auth checks
-    function isSignedIn() {
+  
+    // Helper Functions
+    function isAuth() {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return isSignedIn() && request.auth.uid == userId;
-    }
-
-    // Get user's role from their document in the 'users' collection
-    function getRole() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    function getRole(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data.role;
     }
 
     function isAdmin() {
-      return isSignedIn() && getRole() == 'admin';
+      return isAuth() && getRole(request.auth.uid) == 'admin';
     }
-    
+
     function isSalon() {
-      return isSignedIn() && getRole() == 'salon';
+      return isAuth() && getRole(request.auth.uid) == 'salon';
     }
 
     function isCustomer() {
-      return isSignedIn() && getRole() == 'customer';
-    }
-
-    // Rules for 'users' collection
-    match /users/{userId} {
-      // A user can read their own document to allow role checks to work.
-      allow get: if isOwner(userId);
-      // A user can update their own document.
-      allow update: if isOwner(userId);
-      // Admins can read, write, and list all user documents.
-      allow read, write, list: if isAdmin();
-    }
-
-    // Rules for 'bookings' collection
-    match /bookings/{bookingId} {
-        // Customers can create bookings for themselves and read their own bookings
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
-
-        // Salons can read bookings associated with them
-        allow read: if isSalon() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.salonName == resource.data.salon;
-
-        // Admins can read all bookings
-        allow read: if isAdmin();
-
-        // No one can update or delete bookings for now (simplification)
-        allow update, delete: if false;
+       return isAuth() && getRole(request.auth.uid) == 'customer';
     }
     
-    // Rules for 'settings' collection (e.g., homepage images, social links)
-    match /settings/{settingId} {
-        // Anyone can read settings for the public website
-        allow get: if true;
-        
-        // Only admins can write to settings
-        allow write: if isAdmin();
+    // USERS Collection
+    match /users/{userId} {
+      // Admins can read, write, create, delete, and list all users.
+      allow read, write, create, delete, list: if isAdmin();
+      
+      // A user can read and write their own profile data.
+      allow get, update: if isAuth() && request.auth.uid == userId;
     }
 
-    // Rules for 'contactMessages' collection
+    // BOOKINGS Collection
+    match /bookings/{bookingId} {
+      // Admins can read all bookings
+      allow get, list: if isAdmin();
+      
+      // Customers can create and read their own bookings
+      allow create, get, list: if isCustomer() && request.resource.data.userId == request.auth.uid;
+      
+      // Salons can read bookings associated with them
+      allow get, list: if isSalon() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.salonName == resource.data.salon;
+    }
+    
+    // SETTINGS Collection (e.g., for homepage images, social links)
+    match /settings/{docId} {
+        // Anyone can read the settings (needed for public homepage)
+        allow get: if true;
+        
+        // Only admins can write/create/delete settings
+        allow write, create, delete: if isAdmin();
+    }
+    
+    // CONTACT MESSAGES Collection
     match /contactMessages/{messageId} {
         // Anyone can create a contact message
         allow create: if true;
         
-        // Only admins can read/list contact messages
-        allow read, list: if isAdmin();
+        // Only admins can read/list them
+        allow read, list, delete: if isAdmin();
     }
   }
 }
