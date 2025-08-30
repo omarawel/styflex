@@ -165,12 +165,9 @@ export default function SettingsPage() {
         try {
             let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
             if (tab === 'profile') {
-                dataToSave = { ...profileData };
-            } else if (tab === 'public-profile') {
                 dataToSave = { 
-                    profilePictureUrl: profileData.profilePictureUrl,
-                    galleryImageUrls: profileData.galleryImageUrls.filter(Boolean), // Filter out empty slots
-                    specialties: profileData.specialties,
+                    ...profileData,
+                    galleryImageUrls: profileData.galleryImageUrls.filter(Boolean),
                 };
             } else if (tab === 'hours') {
                 dataToSave = { openingHours };
@@ -230,7 +227,6 @@ export default function SettingsPage() {
         <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="grid grid-cols-1 md:grid-cols-5 gap-8">
             <TabsList className="md:col-span-1 flex flex-col h-auto items-stretch bg-transparent p-0 border-0">
                 <TabsTrigger value="profile">Profil</TabsTrigger>
-                <TabsTrigger value="public-profile">Öffentliches Profil & Bilder</TabsTrigger>
                 <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
                 <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
                 <TabsTrigger value="subscription">Abonnement & Badge</TabsTrigger>
@@ -240,18 +236,18 @@ export default function SettingsPage() {
                     <Card>
                     <CardHeader>
                         <CardTitle>Salonprofil</CardTitle>
-                        <CardDescription>Diese Informationen werden öffentlich auf Ihrer Salon-Seite angezeigt.</CardDescription>
+                        <CardDescription>Diese Informationen werden öffentlich angezeigt, nachdem sie vom Admin genehmigt wurden.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
+                    <CardContent className="space-y-6">
                         <div className="space-y-2">
-                        <Label htmlFor="salonName">Name des Salons</Label>
-                        <Input id="salonName" value={profileData.salonName} onChange={handleProfileChange} />
+                            <Label htmlFor="salonName">Name des Salons</Label>
+                            <Input id="salonName" value={profileData.salonName} onChange={handleProfileChange} />
                         </div>
                         <div className="space-y-2">
-                        <Label htmlFor="address">Adresse</Label>
-                        <Input id="address" value={profileData.address} onChange={handleProfileChange} />
+                            <Label htmlFor="address">Adresse</Label>
+                            <Input id="address" value={profileData.address} onChange={handleProfileChange} />
                         </div>
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="phone">Telefonnummer</Label>
                                 <Input id="phone" type="tel" value={profileData.phone} onChange={handleProfileChange} />
@@ -265,52 +261,38 @@ export default function SettingsPage() {
                             <Label htmlFor="description">Beschreibung</Label>
                             <Textarea id="description" value={profileData.description} onChange={handleProfileChange} rows={4} />
                         </div>
+                         <div className="space-y-2">
+                            <Label htmlFor="specialties">Spezialgebiete (durch Komma getrennt)</Label>
+                            <Input id="specialties" value={profileData.specialties} onChange={handleProfileChange} placeholder="z.B. Balayage, Herrenhaarschnitt" />
+                        </div>
+                        
+                        <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} />
+                        
+                        <div>
+                            <Label>Bildergalerie (bis zu 4 Bilder)</Label>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                {profileData.galleryImageUrls.map((url, index) => (
+                                    <ImageUploader 
+                                        key={index} 
+                                        label={`Galeriebild ${index + 1}`} 
+                                        imageUrl={url} 
+                                        onImageChange={(dataUrl) => handleGalleryImageChange(dataUrl, index)}
+                                        onImageRemove={() => removeGalleryImage(index)}
+                                    />
+                                ))}
+                            </div>
+                            {profileData.galleryImageUrls.length < 4 && (
+                                <Button type="button" variant="outline" className="mt-4" onClick={addGallerySlot}>
+                                    Weiteres Bild hinzufügen
+                                </Button>
+                            )}
+                        </div>
                     </CardContent>
                      <CardFooter className="flex justify-end">
                         <Button onClick={() => handleSave('profile')} disabled={isSaving}>
-                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                            {isSaving ? 'Wird gespeichert...' : 'Änderungen zur Prüfung einreichen'}
                         </Button>
                     </CardFooter>
-                    </Card>
-                </TabsContent>
-                 <TabsContent value="public-profile">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Öffentliches Profil & Bilder</CardTitle>
-                            <CardDescription>Diese Inhalte werden auf Ihrer öffentlichen Salon-Seite angezeigt, nachdem sie vom Admin genehmigt wurden.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-6">
-                            <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} />
-                            
-                            <div>
-                                <Label>Bildergalerie (bis zu 4 Bilder)</Label>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                    {profileData.galleryImageUrls.map((url, index) => (
-                                        <ImageUploader 
-                                            key={index} 
-                                            label={`Galeriebild ${index + 1}`} 
-                                            imageUrl={url} 
-                                            onImageChange={(dataUrl) => handleGalleryImageChange(dataUrl, index)}
-                                            onImageRemove={() => removeGalleryImage(index)}
-                                        />
-                                    ))}
-                                </div>
-                                {profileData.galleryImageUrls.length < 4 && (
-                                    <Button type="button" variant="outline" className="mt-4" onClick={addGallerySlot}>
-                                        Weiteres Bild hinzufügen
-                                    </Button>
-                                )}
-                            </div>
-                             <div className="space-y-2">
-                                <Label htmlFor="specialties">Spezialgebiete (durch Komma getrennt)</Label>
-                                <Input id="specialties" value={profileData.specialties} onChange={handleProfileChange} placeholder="z.B. Balayage, Herrenhaarschnitt" />
-                            </div>
-                        </CardContent>
-                         <CardFooter className="flex justify-end">
-                            <Button onClick={() => handleSave('public-profile')} disabled={isSaving}>
-                                {isSaving ? 'Wird gespeichert...' : 'Änderungen zur Prüfung einreichen'}
-                            </Button>
-                        </CardFooter>
                     </Card>
                 </TabsContent>
                 <TabsContent value="services">
