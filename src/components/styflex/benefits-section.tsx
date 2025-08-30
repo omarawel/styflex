@@ -4,11 +4,16 @@
 import { useLanguage } from "@/context/language-context";
 import { CheckIcon } from "lucide-react";
 
+interface Benefit {
+    title: string;
+    text: string;
+}
+
 export function BenefitsSection() {
   const { t } = useLanguage();
 
-  const customerBenefits = t('customerBenefitsList');
-  const salonBenefits = t('salonBenefitsList');
+  const customerBenefits: Benefit[] = t('customerBenefitsList');
+  const salonBenefits: Benefit[] = t('salonBenefitsList');
 
   return (
     <section className="py-16 bg-gray-50 dark:bg-gray-900/50">
@@ -25,10 +30,13 @@ export function BenefitsSection() {
               {t('forEndCustomers')}
             </h3>
             <ul className="space-y-4">
-              {customerBenefits.map((benefit: string) => (
-                <li key={benefit} className="flex items-start">
+              {customerBenefits.map((benefit) => (
+                <li key={benefit.title} className="flex items-start">
                   <CheckIcon className="w-6 h-6 text-primary mr-3 mt-1 flex-shrink-0" />
-                  <span className="text-card-foreground/80">{benefit}</span>
+                  <div>
+                    <strong className="font-semibold text-card-foreground">{benefit.title}</strong>
+                    <p className="text-card-foreground/80">{benefit.text}</p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -36,10 +44,13 @@ export function BenefitsSection() {
           <div className="bg-card rounded-2xl shadow-md p-8 border-2 border-primary/20">
             <h3 className="text-2xl font-bold text-foreground mb-4">{t('forSalons')}</h3>
             <ul className="space-y-4">
-              {salonBenefits.map((benefit: string) => (
-                <li key={benefit} className="flex items-start">
+              {salonBenefits.map((benefit) => (
+                <li key={benefit.title} className="flex items-start">
                   <CheckIcon className="w-6 h-6 text-primary mr-3 mt-1 flex-shrink-0" />
-                  <span className="text-card-foreground/80">{benefit}</span>
+                  <div>
+                    <strong className="font-semibold text-card-foreground">{benefit.title}</strong>
+                    <p className="text-card-foreground/80">{benefit.text}</p>
+                  </div>
                 </li>
               ))}
             </ul>

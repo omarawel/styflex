@@ -159,25 +159,25 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Warum StyFlex wählen?',
-    benefitsSubtitle: 'Unser einzigartiges Abo-Modell sorgt für langfristige Kundenbindung und stabile Umsätze für Salons.',
+    benefitsSubtitle: 'Wir gehen über bloße Terminvermittlung hinaus: Ein Abo-Modell für langfristige Kundenbindung und stabile Salonauslastung.',
     forEndCustomers: 'Für Endkunden',
     forSalons: 'Für Salons',
     customerBenefitsList: [
-      "Einfache und schnelle Terminbuchung",
-      "Exklusive Rabatte mit Abonnements",
-      "Zugang zu den besten Salons in deiner Stadt",
-      "Sichere und unkomplizierte Zahlungen",
+      { title: "Planbare und vergünstigte Services", text: "Regelmäßige Beauty- und Friseurleistungen zu festen, reduzierten Preisen, ohne Überraschungen – ähnlich wie bei Netflix oder Spotify." },
+      { title: "Flexibilität und Komfort", text: "Jederzeit buchbare Termine per App, Zeitersparnis durch digitale Plattform, stabile Preise in einer digitalisierten Gesellschaft." },
+      { title: "Upselling und Treueprogramm", text: "Rabatte auf Zusatzleistungen (komplexere Services), Treuepunkte für Gratisleistungen." },
+      { title: "Nachhaltigkeitsoption", text: "Green-Zuschlag für CO₂-Kompensation, umweltfreundlich." },
     ],
     salonBenefitsList: [
-      "Mehr Kunden durch unsere Plattform",
-      "Umsatzsteigerung mit Zahlungslösungen",
-      "Einfache Terminverwaltung",
-      "Werbemöglichkeiten durch Premium Badge",
+      { title: "Langfristige Kundenbindung", text: "Abo-Modell sichert wiederkehrende Kunden und stabile Auslastung, reduziert Leerlauf." },
+      { title: "Digitale Tools", text: "Terminmanagement, Kundendatenanalyse, Marketingkampagnen und Umsatzoptimierung – Salons werden technisch modernisiert und operativ aufgewertet." },
+      { title: "Höhere Sichtbarkeit", text: "Premium Badges für bessere Ranking in der App, mehr Buchungen." },
+      { title: "Umsatzsteigerung", text: "Provisionen von Abo-Kunden, Upselling durch Zusatzleistungen, Marketingunterstützung." },
     ],
 
     // Platform Section
     platformTitle: 'Eine innovative Plattform für alle',
-    platformSubtitle: 'Wir kombinieren flexible Abos mit NFC-Integration und KI-basierten Tools, um die Beauty-Branche neu zu definieren.',
+    platformSubtitle: 'Wir kombinieren Abos mit NFC-Integration und KI-Tools, um die Beauty-Branche neu zu definieren.',
     platforms: [
       {
         title: "Salon",
@@ -397,12 +397,12 @@ export const translations = {
             answer: "Nein, StyFlex ist transparent. Alle Gebühren werden klar kommuniziert, und es gibt keine versteckten Kosten."
         },
         {
-            question: "Gibt es eine Mindestlaufzeit?",
-            answer: "Nein, unsere Pläne sind flexibel und können monatlich gekündigt werden."
+            question: "Wie bekommen Salons Geld von den Abo-Plänen?",
+            answer: "Salons erhalten Provisionen aus den Abo-Einnahmen: Bei Abo-Buchungen in ihrem Salon fließt ein Anteil (z. B. 60–70%, abhängig vom Badge-Status) direkt an sie. Zusätzlich verdienen sie an Upselling (Zusatzleistungen wie Färben oder Styling) und Premium-Badges (€49.99 Gebühr für höhere Provisionen und Sichtbarkeit)."
         },
         {
-            question: "Ist StyFlex für Salons jeder Größe geeignet?",
-            answer: "Ja, StyFlex unterstützt kleine und große Salons gleichermaßen."
+            question: "Wie generiert Styflex Einkommen?",
+            answer: "Styflex verdient durch: Abo-Gebühren von Endkunden, Provisionsanteile (30–40%) auf Buchungen, Badge-Gebühren von Salons, NFC-Karten-Verkauf, Provisionen von VIP-Services und Anteile am Green-Zuschlag."
         },
     ],
 
@@ -599,25 +599,25 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Why Choose StyFlex?',
-    benefitsSubtitle: "Our unique subscription model ensures long-term customer loyalty and stable revenue for salons.",
+    benefitsSubtitle: "We go beyond mere appointment scheduling: a subscription model for long-term customer loyalty and stable salon utilization.",
     forEndCustomers: 'For End Customers',
     forSalons: 'For Salons',
     customerBenefitsList: [
-        "Easy and fast appointment booking",
-        "Exclusive discounts with subscriptions",
-        "Access to the best salons in your city",
-        "Secure and straightforward payments",
+        { title: "Plannable and Discounted Services", text: "Regular beauty and hairdressing services at fixed, reduced prices, with no surprises – similar to Netflix or Spotify." },
+        { title: "Flexibility and Convenience", text: "Book appointments anytime via the app, save time with a digital platform, and enjoy stable prices in a digitized society." },
+        { title: "Upselling and Loyalty Program", text: "Discounts on additional services (more complex services), loyalty points for free services." },
+        { title: "Sustainability Option", text: "Green surcharge for CO₂ compensation, environmentally friendly." },
     ],
     salonBenefitsList: [
-        "More customers through our platform",
-        "Increase revenue with payment solutions",
-        "Easy appointment management",
-        "Advertising opportunities with Premium Badge",
+        { title: "Long-term Customer Loyalty", text: "The subscription model ensures recurring customers and stable utilization, reducing downtime." },
+        { title: "Digital Tools", text: "Appointment management, customer data analysis, marketing campaigns, and revenue optimization – salons are technically modernized and operationally enhanced." },
+        { title: "Higher Visibility", text: "Premium Badges for better ranking in the app, more bookings." },
+        { title: "Revenue Increase", text: "Commissions from subscription customers, upselling through additional services, marketing support." },
     ],
 
     // Platform Section
     platformTitle: 'One Platform for Everyone',
-    platformSubtitle: 'We combine flexible subscriptions with NFC integration and AI-based tools to redefine the beauty industry.',
+    platformSubtitle: 'We combine subscriptions with NFC integration and AI-based tools to redefine the beauty industry.',
     platforms: [
       {
         title: "Salon",
@@ -837,12 +837,12 @@ export const translations = {
         answer: "No, StyFlex is transparent. All fees are clearly communicated, and there are no hidden costs."
       },
       {
-        question: "Is there a minimum contract period?",
-        answer: "No, our plans are flexible and can be canceled monthly."
+        question: "How do salons get money from the subscription plans?",
+        answer: "Salons receive commissions from the subscription revenues: For subscription bookings in their salon, a share (e.g., 60-70%, depending on the badge status) goes directly to them. They also earn from upselling (additional services like coloring or styling) and Premium Badges (€49.99 fee for higher commissions and visibility)."
       },
       {
-        question: "Is StyFlex suitable for salons of all sizes?",
-        answer: "Yes, StyFlex supports small and large salons equally."
+        question: "How does Styflex generate income?",
+        answer: "Styflex earns through: Subscription fees from end customers, commission shares (30-40%) on bookings, badge fees from salons, NFC card sales, commissions from VIP services, and a share of the Green surcharge."
       },
     ],
 
