@@ -16,7 +16,7 @@ const initialSectionsData = {
   hero: {
     title: "Hero Section",
     images: [
-        { id: "hero-main", title: "Hero Image", alt: "Hero Image Alt", imgSrc: "https://placehold.co/1200x600", hint: "salon software" }
+        { id: "hero-main", title: "Hero Image", alt: "Hero Image Alt", imgSrc: "https://unsplash.com/de/fotos/mann-sitzt-auf-friseurstuhl-IvQeAVeJULw", hint: "salon software" }
     ]
   },
   serviceCategories: {
@@ -355,5 +355,7 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
+
+    
 
     
