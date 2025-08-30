@@ -55,7 +55,7 @@ export default function AboutUsPage() {
                     <h1 className="text-4xl md:text-5xl font-bold font-headline">{t('aboutUsTitle')}</h1>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="flex flex-col gap-8 md:grid md:grid-cols-2">
                     {sections.map(section => (
                         <InfoCard
                             key={section.titleKey}
