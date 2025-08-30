@@ -9,9 +9,10 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Slider } from '@/components/ui/slider';
 import { Progress } from '@/components/ui/progress';
-import { Check, Star, Gem } from 'lucide-react';
+import { Check, Star, Gem, Leaf } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
+import { Checkbox } from '../ui/checkbox';
 
 const totalSteps = 4;
 
@@ -21,6 +22,7 @@ type FormData = {
   visitFrequency: string;
   monthlyBudget: number[];
   mainGoal: string;
+  greenSurcharge: boolean;
 };
 
 export function OnboardingForm() {
@@ -31,6 +33,7 @@ export function OnboardingForm() {
     visitFrequency: '',
     monthlyBudget: [60],
     mainGoal: '',
+    greenSurcharge: false,
   });
   const [recommendedPlan, setRecommendedPlan] = useState<'Basic' | 'Premium' | 'Pro' | null>(null);
   const { updateUserOnboarding } = useAuth();
@@ -225,6 +228,15 @@ export function OnboardingForm() {
                             </li>
                         ))}
                     </ul>
+                     <div className="flex items-center space-x-2 p-3 border rounded-md bg-background mb-6">
+                        <Checkbox id="greenSurcharge" checked={formData.greenSurcharge} onCheckedChange={(checked) => setFormData(prev => ({ ...prev, greenSurcharge: !!checked }))} />
+                        <Label htmlFor="greenSurcharge" className="text-sm font-normal text-left flex-1">
+                             <div className="flex items-center gap-2">
+                                <Leaf className="w-4 h-4 text-green-600" />
+                                <span><b>Green-Zuschlag:</b> Für +2€/Monat CO₂ kompensieren.</span>
+                             </div>
+                        </Label>
+                     </div>
                      <Button size="lg" className="w-full" onClick={() => handleFinishOnboarding(recommendedPlan)} disabled={isLoading}>
                         {isLoading ? 'Wird gespeichert...' : plans[recommendedPlan].cta}
                     </Button>
