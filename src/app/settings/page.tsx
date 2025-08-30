@@ -161,6 +161,16 @@ export default function SettingsPage() {
 
     const handleSave = async (formType: 'master-data' | 'public-profile' | 'hours') => {
         if (!user) return;
+
+        if (formType === 'public-profile' && profileData.description.length > 50) {
+            toast({
+                title: "Fehler",
+                description: "Die Beschreibung darf maximal 50 Zeichen lang sein.",
+                variant: "destructive",
+            });
+            return;
+        }
+
         setIsSaving(true);
         try {
             let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
@@ -288,8 +298,8 @@ export default function SettingsPage() {
                         <div className="space-y-2">
                             <div className="flex justify-between items-center">
                                 <Label htmlFor="description">Beschreibung</Label>
-                                <span className="text-xs text-muted-foreground">
-                                    {profileData.description.length} / 30
+                                <span className={`text-xs ${profileData.description.length > 50 ? 'text-destructive' : 'text-muted-foreground'}`}>
+                                    {profileData.description.length} / 50
                                 </span>
                             </div>
                             <Textarea 
@@ -297,7 +307,7 @@ export default function SettingsPage() {
                                 value={profileData.description} 
                                 onChange={handleProfileChange} 
                                 rows={4}
-                                maxLength={30}
+                                maxLength={50}
                              />
                         </div>
                          <div className="space-y-2">
