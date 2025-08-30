@@ -14,6 +14,7 @@ import { AdminHeader } from "@/components/admin/admin-header";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
 import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUsers, getActiveSalons, type AdminUser } from "@/lib/firebase/admin-service";
+import { getRecentContactMessages, type ContactMessage } from "@/lib/firebase/contact-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -64,22 +65,25 @@ export default function AdminDashboardPage() {
     const [pendingSalons, setPendingSalons] = useState<AdminUser[]>([]);
     const [totalUsers, setTotalUsers] = useState(0);
     const [activeSalons, setActiveSalons] = useState(0);
+    const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [users, salons, totalUsersCount, activeSalonsCount] = await Promise.all([
+            const [users, salons, totalUsersCount, activeSalonsCount, messages] = await Promise.all([
                 getRecentUsers(3),
                 getPendingSalons(),
                 getTotalUsers(),
                 getActiveSalons(),
+                getRecentContactMessages(5),
             ]);
             setRecentUsers(users);
             setPendingSalons(salons);
             setTotalUsers(totalUsersCount);
             setActiveSalons(activeSalonsCount);
+            setContactMessages(messages);
         } catch (error) {
             console.error("Failed to fetch admin data:", error);
             toast({ title: "Fehler", description: "Daten konnten nicht geladen werden.", variant: "destructive" });
@@ -169,7 +173,7 @@ export default function AdminDashboardPage() {
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Search className="w-5 h-5" />
-                    Benutzer & Salons verwalten
+                    Benutzer &amp; Salons verwalten
                 </CardTitle>
                 <CardDescription>Suchen und verwalten Sie alle Benutzer auf der Plattform.</CardDescription>
             </CardHeader>
@@ -395,14 +399,37 @@ export default function AdminDashboardPage() {
                  <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <MessageSquare className="w-5 h-5" />
-                        Support & Tickets
+                        Support &amp; Tickets
                     </CardTitle>
                     <CardDescription>Offene Anfragen von Benutzern und Salons.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="border-2 border-dashed rounded-lg h-48 flex items-center justify-center">
-                        <p className="text-muted-foreground text-center">Derzeit keine offenen Support-Tickets.</p>
-                     </div>
+                    {contactMessages.length > 0 ? (
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>E-Mail</TableHead>
+                                    <TableHead>Nachricht</TableHead>
+                                    <TableHead>Gesendet am</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {contactMessages.map((msg) => (
+                                    <TableRow key={msg.id}>
+                                        <TableCell className="font-medium">{msg.name}</TableCell>
+                                        <TableCell>{msg.email}</TableCell>
+                                        <TableCell className="max-w-xs truncate">{msg.message}</TableCell>
+                                        <TableCell>{msg.createdAt ? new Date(msg.createdAt.seconds * 1000).toLocaleString('de-DE') : 'N/A'}</TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    ) : (
+                         <div className="border-2 border-dashed rounded-lg h-48 flex items-center justify-center">
+                            <p className="text-muted-foreground text-center">Derzeit keine offenen Support-Tickets.</p>
+                         </div>
+                    )}
                 </CardContent>
             </Card>
        </div>

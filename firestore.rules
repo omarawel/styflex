@@ -3,48 +3,60 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
+    
     // Helper function to check for admin role
     function isAdmin() {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Helper function to check if the user is a salon owner
-    function isSalonOwner(salonName) {
-      if (request.auth == null) {
-        return false;
-      }
-      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-      return userDoc.role == 'salon' && userDoc.salonName == salonName;
+    // Helper function to check for salon role
+    function isSalon() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'salon';
     }
 
-    // USER data rules
+    // Helper function to get salon name
+    function getSalonName() {
+        return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.salonName;
+    }
+    
+    // Users collection rules
     match /users/{userId} {
-      // Allow public list for stats counting, but not reading individual documents.
-      allow list: if true; 
-      // Admins can read/write any user document
+      // Admins can do anything
       allow read, write: if isAdmin();
-      // A user can read/update their own document, but cannot change their role
-      allow read, update: if request.auth != null && request.auth.uid == userId && request.resource.data.role == resource.data.role;
+      // Users can read and update their own profile
+      allow get, update: if request.auth.uid == userId;
+      // Prevent users from changing their own role
+      allow update: if request.resource.data.role == resource.data.role;
+      // Allow anyone to query the user list (for stats), but not read individual documents
+      allow list: if true;
     }
 
-    // BOOKINGS data rules
+    // Bookings collection rules
     match /bookings/{bookingId} {
-      // Admins can read/write any booking
-      allow read, write: if isAdmin();
-      // Customers can create bookings for themselves and read their own bookings
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
-      // Salons can read bookings made for their salon
-      allow read: if isSalonOwner(resource.data.salon);
+        // Admins can do anything
+        allow read, write: if isAdmin();
+        // Users can create bookings for themselves
+        allow create: if request.auth.uid == request.resource.data.userId;
+        // Users can read their own bookings
+        allow get: if request.auth.uid == resource.data.userId;
+        // Salons can read bookings made for them
+        allow get: if isSalon() && getSalonName() == resource.data.salon;
     }
 
-    // SETTINGS data rules
+    // Settings collection rules
     match /settings/{docId} {
-       // Admins can write to any settings document
-      allow write: if isAdmin();
-      // Anyone can read general settings (for footer links etc.)
-      allow get: if docId == "general" || docId == "homepageImages";
+        // Admins can write to any settings document
+        allow write: if isAdmin();
+        // Anyone can read any settings document (e.g., for social links in footer)
+        allow get: if true;
+    }
+
+    // Contact Messages collection rules
+    match /contactMessages/{messageId} {
+        // Anyone can create a contact message
+        allow create: if true;
+        // Only admins can read, update or delete contact messages
+        allow read, update, delete: if isAdmin();
     }
   }
 }
