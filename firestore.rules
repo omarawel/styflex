@@ -4,86 +4,47 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper Functions to check user roles
-    function isAuth() {
+    function isSignedIn() {
       return request.auth != null;
     }
-    
-    function getUserData() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    function getRole(userId) {
+      // Allow reading own user document to check role
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
 
     function isAdmin() {
-      return isAuth() && getUserData().role == 'admin';
+      return isSignedIn() && getRole(request.auth.uid) == 'admin';
     }
 
-    function isSalon() {
-      return isAuth() && getUserData().role == 'salon';
-    }
-    
-    function isCustomer() {
-       return isAuth() && getUserData().role == 'customer';
-    }
-
-    // USERS Collection
     match /users/{userId} {
-      // Admins can read, list, and query all user documents.
+      // Users can read their own document. Admins can read any.
+      allow read: if isOwner(userId) || isAdmin();
+      // Users can update their own document. Admins can update any.
+      allow update, delete: if isOwner(userId) || isAdmin();
+      // Any signed-in user can create their own user document.
+      allow create: if isSignedIn();
+      // Admins can list all users.
+      allow list: if isAdmin();
+    }
+    
+    match /contactMessages/{docId} {
       allow read, list: if isAdmin();
-      
-      // An authenticated user can read their own document.
-      allow get: if isAuth() && request.auth.uid == userId;
-
-      // An authenticated user can update their own document. Admins can update any.
-      allow update: if (isAuth() && request.auth.uid == userId) || isAdmin();
-
-      // Users cannot create or delete their own user records directly.
-      // Creation happens via server-side logic on sign-up. Deletion should be handled server-side.
-      allow create, delete: if isAdmin();
-    }
-    
-    // BOOKINGS Collection
-    match /bookings/{bookingId} {
-      // A customer can create their own booking.
-      allow create: if isCustomer() && request.resource.data.userId == request.auth.uid;
-      
-      // A customer can read their own bookings.
-      // A salon or admin can read any booking.
-      allow read, list: if (isCustomer() && resource.data.userId == request.auth.uid) || isSalon() || isAdmin();
-      
-      // No updates or deletes from client-side for now to keep business logic simple.
-      allow update, delete: if false; 
-    }
-    
-    // CONTACT MESSAGES Collection
-    match /contactMessages/{messageId} {
-      // Anyone can create a contact message (send a message).
       allow create: if true;
-      
-      // Only admins can read, list, or delete contact messages.
-      allow read, list, delete: if isAdmin();
-      
-      // No updates allowed.
-      allow update: if false;
     }
-    
-    // SETTINGS Collection (for homepage images, social links, etc.)
-    match /settings/{settingId} {
-        // Anyone can read the settings (needed for public homepage).
-        allow get, list: if true;
-        
-        // Only admins can create, update or delete settings.
-        allow write: if isAdmin();
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write, create: if isAdmin();
     }
-    
-    // PRODUCTS Collection
+
     match /products/{productId} {
-        // Anyone can read products (for the shop page).
-        allow get, list: if true;
-        
-        // Only admins can create, update, or delete products.
-        allow write: if isAdmin();
+      allow read, list: if true;
+      allow write: if isAdmin(); // create, update, delete
     }
   }
 }
-
-    
