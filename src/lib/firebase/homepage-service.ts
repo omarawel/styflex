@@ -24,28 +24,36 @@ export async function getHomepageImages() {
     }
 }
 
-// Helper to convert Dropbox URL to a direct image link
-function convertDropboxUrl(url: string): string {
-    if (url.includes("dropbox.com")) {
-        try {
-            const urlObject = new URL(url);
-            if (urlObject.hostname === 'www.dropbox.com') {
-                // Change hostname and remove search parameters to get direct link
-                urlObject.hostname = 'dl.dropboxusercontent.com';
-                urlObject.search = '';
-                return urlObject.toString();
-            }
-        } catch (e) {
-            console.error("Invalid URL for Dropbox conversion:", url, e);
-            return url; // return original url if parsing fails
+// Helper to convert shareable URLs to direct image links
+function convertToDirectUrl(url: string): string {
+    try {
+        const urlObject = new URL(url);
+
+        // Handle Dropbox URLs
+        if (urlObject.hostname === 'www.dropbox.com') {
+            urlObject.hostname = 'dl.dropboxusercontent.com';
+            urlObject.search = ''; // Remove params like ?rlkey=...
+            return urlObject.toString();
         }
+
+        // Handle Unsplash URLs
+        if (urlObject.hostname === 'unsplash.com' && urlObject.pathname.includes('/photos/')) {
+             // Correctly format for images.unsplash.com
+            const photoId = urlObject.pathname.split('/').pop();
+            return `https://images.unsplash.com/photo-${photoId}`;
+        }
+
+    } catch (e) {
+        console.error("Invalid URL for conversion:", url, e);
+        return url; // return original url if parsing fails
     }
     return url;
 }
 
+
 // Helper function to upload an image if it's a new data URI
 async function uploadImageIfNeeded(image: ImageType): Promise<ImageType> {
-    const processedUrl = convertDropboxUrl(image.imgSrc);
+    const processedUrl = convertToDirectUrl(image.imgSrc);
     if (processedUrl.startsWith('data:')) {
         const storageRef = ref(storage, `homepage-images/${image.id}-${new Date().getTime()}`);
         const snapshot = await uploadString(storageRef, processedUrl, 'data_url');
