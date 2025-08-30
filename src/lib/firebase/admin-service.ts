@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentReference, DocumentData } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc } from "firebase/firestore";
 import { db } from "./config";
 
 export interface AdminUser {
@@ -43,28 +43,14 @@ export async function getPendingSalons(): Promise<AdminUser[]> {
     return querySnapshot.docs.map(doc => doc.data() as AdminUser);
 }
 
-// This is the correct and most efficient way to get a document by its ID.
-async function getUserDocRefByUid(uid: string): Promise<DocumentReference<DocumentData>> {
-    if (!uid) {
-        throw new Error("User UID is required.");
+async function getUserDocRefByUid(uid: string): Promise<DocumentData> {
+    const usersRef = collection(db, "users");
+    const q = query(usersRef, where("uid", "==", uid), limit(1));
+    const querySnapshot = await getDocs(q);
+    if (querySnapshot.empty) {
+        throw new Error(`User with uid ${uid} not found.`);
     }
-    const userDocRef = doc(db, "users", uid);
-    const docSnap = await getDoc(userDocRef);
-
-    if (!docSnap.exists()) {
-        // Fallback for cases where the document might not exist under the UID for some reason,
-        // though this should be the standard.
-        console.warn(`User document with ID ${uid} not found directly. Falling back to query.`);
-        const usersRef = collection(db, "users");
-        const q = query(usersRef, where("uid", "==", uid), limit(1));
-        const querySnapshot = await getDocs(q);
-        if (querySnapshot.empty) {
-            throw new Error(`User with uid ${uid} not found.`);
-        }
-        return querySnapshot.docs[0].ref;
-    }
-    
-    return userDocRef;
+    return querySnapshot.docs[0].ref;
 }
 
 
@@ -78,8 +64,7 @@ export async function approveSalon(uid: string): Promise<void> {
 export async function rejectSalon(uid: string): Promise<void> {
     const userDocRef = await getUserDocRefByUid(uid);
     await updateDoc(userDocRef, {
-        approved: false, // Explicitly set approved to false
-        // You could add another status here if needed, e.g., status: 'rejected'
+        approved: false, 
     });
 }
 
