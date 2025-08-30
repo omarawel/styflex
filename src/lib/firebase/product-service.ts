@@ -1,36 +1,10 @@
 
 'use server';
 
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, Timestamp } from "firebase/firestore";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
 import { db, storage } from "./config";
 import { ref, uploadString, getDownloadURL, deleteObject } from "firebase/storage";
-import { z } from "zod";
-
-export const productSchema = z.object({
-    name: z.string().min(3, "Name muss mindestens 3 Zeichen lang sein."),
-    brand: z.string().min(2, "Marke muss mindestens 2 Zeichen lang sein."),
-    price: z.preprocess(
-        (val) => (typeof val === 'string' ? parseFloat(val.replace(',', '.')) : val),
-        z.number().positive("Preis muss eine positive Zahl sein.")
-    ),
-    stock: z.preprocess(
-        (val) => (typeof val === 'string' ? parseInt(val, 10) : val),
-        z.number().int().min(0, "Lagerbestand kann nicht negativ sein.")
-    ),
-    rating: z.preprocess(
-        (val) => (typeof val === 'string' ? parseFloat(val.replace(',', '.')) : val),
-        z.number().min(0).max(5, "Bewertung muss zwischen 0 und 5 liegen.")
-    ),
-    description: z.string().optional(),
-    imgSrc: z.string().optional(),
-});
-
-export type ProductSchemaType = z.infer<typeof productSchema>;
-
-export interface Product extends ProductSchemaType {
-    id: string;
-    createdAt?: Timestamp;
-}
+import type { Product, ProductSchemaType } from "@/lib/types/product";
 
 const PRODUCTS_COLLECTION = "products";
 
@@ -93,5 +67,3 @@ export async function deleteProduct(productId: string): Promise<void> {
     
     await deleteDoc(docRef);
 }
-
-    

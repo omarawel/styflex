@@ -10,7 +10,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { addProduct, updateProduct, productSchema, type Product, type ProductSchemaType } from "@/lib/firebase/product-service";
+import { addProduct, updateProduct } from "@/lib/firebase/product-service";
+import { productSchema, type Product, type ProductSchemaType } from "@/lib/types/product";
 import { Upload } from "lucide-react";
 import Image from "next/image";
 
@@ -186,5 +187,3 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
         </Dialog>
     );
 }
-
-    
