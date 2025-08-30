@@ -28,7 +28,7 @@ export const translations = {
     seeMore: 'Mehr sehen',
 
     // Hero Section
-    heroTitle: 'Die führende Software für Salons und Spas',
+    heroTitle: 'Die innovative Software für Salons und Spas',
     heroSubtitle: 'Die All-in-One-Plattform für Salons und Kunden – mit flexiblen Abos, Buchungen und smarten Tools.',
     getStarted: 'Jetzt loslegen',
     watchIntro: 'Einführung ansehen',
@@ -484,7 +484,7 @@ export const translations = {
     seeMore: 'See More',
 
     // Hero Section
-    heroTitle: 'The Leading Software for Salons and Spas',
+    heroTitle: 'The Innovative Software for Salons and Spas',
     heroSubtitle: 'The all-in-one platform for salons and customers—with flexible subscriptions, bookings, and smart tools.',
     getStarted: 'Get Started',
     watchIntro: 'Watch Intro',
