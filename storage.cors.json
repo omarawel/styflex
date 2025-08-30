@@ -1,14 +1,11 @@
 
 [
   {
-    "origin": ["https://6000-firebase-studio-1756450519730.cluster-fbfjltn375c6wqxlhoehbz44sk.cloudworkstations.dev"],
+    "origin": ["*"],
     "method": ["GET", "HEAD", "PUT", "POST", "DELETE"],
     "responseHeader": [
       "Content-Type",
-      "Access-Control-Allow-Origin",
-      "Authorization",
-      "X-Goog-Resumable",
-      "X-Upload-Content-Type"
+      "Access-Control-Allow-Origin"
     ],
     "maxAgeSeconds": 3600
   }
