@@ -1,0 +1,28 @@
+
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // Hilfsfunktion, um die Admin-Rolle aus Firestore zu lesen.
+    // Dies erfordert, dass die Firestore-Regeln den "get"-Zugriff auf /users/$(request.auth.uid) erlauben.
+    function isAdmin() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Alle Dateien sind öffentlich lesbar, damit Bilder auf der Webseite angezeigt werden können.
+    match /{allPaths=**} {
+      allow read;
+    }
+
+    // Nur Admins dürfen Bilder für Produkte hochladen.
+    match /products/{productId}/{allPaths=**} {
+        allow write: if isAdmin();
+    }
+    
+    // Nur Admins dürfen Bilder für die Homepage hochladen.
+    match /homepage-images/{imageId} {
+        allow write: if isAdmin();
+    }
+  }
+}

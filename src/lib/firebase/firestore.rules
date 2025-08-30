@@ -1,65 +1,70 @@
+
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Helper Functions
-    function isAuth() {
+
+    // =============================================
+    // Hilfsfunktionen
+    // =============================================
+    function isSignedIn() {
       return request.auth != null;
     }
 
-    function getRole(uid) {
-      return get(/databases/$(database)/documents/users/$(uid)).data.role;
-    }
-
+    // Überprüft, ob der angemeldete Benutzer ein Admin ist, indem es die Rolle aus seinem Benutzerdokument liest.
     function isAdmin() {
-      return isAuth() && getRole(request.auth.uid) == 'admin';
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    function isSalon() {
-      return isAuth() && getRole(request.auth.uid) == 'salon';
-    }
-
-    function isCustomer() {
-       return isAuth() && getRole(request.auth.uid) == 'customer';
-    }
-    
-    // USERS Collection
+    // =============================================
+    // Benutzer-Sammlung (`users`)
+    // =============================================
     match /users/{userId} {
-      // Admins can read, write, create, delete, and list all users.
-      allow read, write, create, delete, list: if isAdmin();
+      // Admins können alle Benutzerdokumente lesen, erstellen, aktualisieren und löschen.
+      allow read, write: if isAdmin();
       
-      // A user can read and write their own profile data.
-      allow get, update: if isAuth() && request.auth.uid == userId;
+      // Ein normaler Benutzer kann sein eigenes Dokument lesen und aktualisieren.
+      allow get, update: if isSignedIn() && request.auth.uid == userId;
     }
-
-    // BOOKINGS Collection
+    
+    // =============================================
+    // Produkte-Sammlung (`products`)
+    // =============================================
+    match /products/{productId} {
+      // Jeder darf Produkte lesen (für den öffentlichen Shop).
+      allow read;
+      // Nur Admins dürfen Produkte erstellen, aktualisieren oder löschen.
+      allow write: if isAdmin();
+    }
+    
+    // =============================================
+    // Buchungen-Sammlung (`bookings`)
+    // =============================================
     match /bookings/{bookingId} {
-      // Admins can read all bookings
-      allow get, list: if isAdmin();
-      
-      // Customers can create and read their own bookings
-      allow create, get, list: if isCustomer() && request.resource.data.userId == request.auth.uid;
-      
-      // Salons can read bookings associated with them
-      allow get, list: if isSalon() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.salonName == resource.data.salon;
+        // Jeder angemeldete Benutzer darf eine Buchung für sich selbst erstellen.
+        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
+        // Nur der Benutzer, dem die Buchung gehört, oder ein Admin darf sie lesen oder aktualisieren.
+        allow read, update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
     }
     
-    // SETTINGS Collection (e.g., for homepage images, social links)
+    // =============================================
+    // Einstellungs-Sammlung (`settings`)
+    // =============================================
     match /settings/{docId} {
-        // Anyone can read the settings (needed for public homepage)
-        allow get: if true;
-        
-        // Only admins can write/create/delete settings
-        allow write, create, delete: if isAdmin();
+        // Jeder darf die Einstellungen lesen (z.B. für Social-Media-Links im Footer).
+        allow read;
+        // Nur Admins dürfen Einstellungen erstellen oder ändern.
+        allow write: if isAdmin();
     }
     
-    // CONTACT MESSAGES Collection
-    match /contactMessages/{messageId} {
-        // Anyone can create a contact message
-        allow create: if true;
-        
-        // Only admins can read/list them
-        allow read, list, delete: if isAdmin();
+    // =============================================
+    // Kontakt-Nachrichten (`contactMessages`)
+    // =============================================
+     match /contactMessages/{messageId} {
+      // Jeder darf eine Kontakt-Nachricht senden (erstellen).
+      allow create;
+      // Nur Admins dürfen Kontakt-Nachrichten lesen oder löschen.
+      allow read, update, delete: if isAdmin();
     }
   }
 }
