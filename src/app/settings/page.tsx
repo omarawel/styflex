@@ -1,7 +1,7 @@
 
 'use client';
 
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,12 +13,15 @@ import { Check, Star } from "lucide-react";
 import { ServiceManager } from "@/components/settings/service-manager";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
+import React, { useEffect, useState } from "react";
+import { updateSalonProfile } from "@/lib/firebase/salon-service";
+import { useToast } from "@/hooks/use-toast";
 
 const timeOptions = [
     'geschlossen', '08:00 - 17:00', '09:00 - 18:00', '10:00 - 19:00', '11:00 - 20:00',
 ];
 
-const openingHours = {
+const initialOpeningHours = {
     monday: '09:00 - 18:00',
     tuesday: '09:00 - 18:00',
     wednesday: '09:00 - 18:00',
@@ -28,8 +31,86 @@ const openingHours = {
     sunday: 'geschlossen',
 };
 
+type ProfileData = {
+    salonName: string;
+    address: string;
+    phone: string;
+    website: string;
+    description: string;
+    specialties: string;
+};
+
+type OpeningHours = typeof initialOpeningHours;
+
 export default function SettingsPage() {
-    const { user, loading } = useAuth();
+    const { user, loading, refreshUser } = useAuth();
+    const { toast } = useToast();
+    
+    const [profileData, setProfileData] = useState<ProfileData>({
+        salonName: '',
+        address: '',
+        phone: '',
+        website: '',
+        description: '',
+        specialties: '',
+    });
+    const [openingHours, setOpeningHours] = useState<OpeningHours>(initialOpeningHours);
+    const [isSaving, setIsSaving] = useState(false);
+    const [activeTab, setActiveTab] = useState("profile");
+
+    useEffect(() => {
+        if (user) {
+            setProfileData({
+                salonName: user.salonName || '',
+                address: user.address || '',
+                phone: user.phone || '',
+                website: user.website || '',
+                description: user.description || '',
+                specialties: user.specialties || '',
+            });
+            setOpeningHours(user.openingHours || initialOpeningHours);
+        }
+    }, [user]);
+
+    const handleProfileChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        const { id, value } = e.target;
+        setProfileData(prev => ({ ...prev, [id]: value }));
+    };
+
+    const handleOpeningHoursChange = (day: keyof OpeningHours, value: string) => {
+        setOpeningHours(prev => ({ ...prev, [day]: value }));
+    };
+
+    const handleSave = async () => {
+        if (!user) return;
+        setIsSaving(true);
+        try {
+            let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
+            if (activeTab === 'profile') {
+                dataToSave = { ...profileData };
+            } else if (activeTab === 'hours') {
+                dataToSave = { openingHours };
+            }
+
+            await updateSalonProfile(user.uid, dataToSave);
+            await refreshUser(); // Refresh user data in context
+
+            toast({
+                title: "Gespeichert!",
+                description: "Ihre Änderungen wurden erfolgreich gespeichert.",
+            });
+        } catch (error) {
+            toast({
+                title: "Fehler",
+                description: "Ihre Änderungen konnten nicht gespeichert werden.",
+                variant: "destructive",
+            });
+            console.error("Failed to save settings:", error);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
 
     if (loading || !user) {
         return (
@@ -62,7 +143,7 @@ export default function SettingsPage() {
             <h1 className="text-3xl font-bold">Salon-Einstellungen</h1>
             <p className="text-muted-foreground">Verwalten Sie hier Ihr öffentliches Profil und Ihre Salon-Details.</p>
         </div>
-        <Tabs defaultValue="profile" className="grid grid-cols-1 md:grid-cols-5 gap-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="grid grid-cols-1 md:grid-cols-5 gap-8">
             <TabsList className="md:col-span-1 flex flex-col h-auto items-stretch bg-transparent p-0 border-0">
                 <TabsTrigger value="profile">Profil</TabsTrigger>
                 <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
@@ -79,29 +160,29 @@ export default function SettingsPage() {
                     <CardContent className="space-y-4">
                         <div className="space-y-2">
                         <Label htmlFor="salonName">Name des Salons</Label>
-                        <Input id="salonName" defaultValue="Glamour Studio" />
+                        <Input id="salonName" value={profileData.salonName} onChange={handleProfileChange} />
                         </div>
                         <div className="space-y-2">
                         <Label htmlFor="address">Adresse</Label>
-                        <Input id="address" defaultValue="Musterstraße 1, 40213 Düsseldorf" />
+                        <Input id="address" value={profileData.address} onChange={handleProfileChange} />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
                                 <Label htmlFor="phone">Telefonnummer</Label>
-                                <Input id="phone" type="tel" defaultValue="+49 211 1234567" />
+                                <Input id="phone" type="tel" value={profileData.phone} onChange={handleProfileChange} />
                             </div>
                             <div className="space-y-2">
                                 <Label htmlFor="website">Webseite</Label>
-                                <Input id="website" type="url" defaultValue="https://www.glamour-studio.de" />
+                                <Input id="website" type="url" value={profileData.website} onChange={handleProfileChange} />
                             </div>
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="description">Beschreibung</Label>
-                            <Textarea id="description" defaultValue="Unser Salon bietet eine entspannte Atmosphäre und erstklassigen Service." rows={4} />
+                            <Textarea id="description" value={profileData.description} onChange={handleProfileChange} rows={4} />
                         </div>
                         <div className="space-y-2">
                             <Label htmlFor="specialties">Spezialgebiete</Label>
-                            <Input id="specialties" defaultValue="Balayage, Herrenhaarschnitte, Hochzeitsfrisuren" />
+                            <Input id="specialties" value={profileData.specialties} onChange={handleProfileChange} />
                         </div>
                     </CardContent>
                     </Card>
@@ -128,7 +209,10 @@ export default function SettingsPage() {
                             {Object.keys(openingHours).map((day) => (
                                 <div key={day} className="space-y-2">
                                     <Label className="capitalize">{day}</Label>
-                                    <Select defaultValue={openingHours[day as keyof typeof openingHours]}>
+                                    <Select 
+                                        value={openingHours[day as keyof OpeningHours]}
+                                        onValueChange={(value) => handleOpeningHoursChange(day as keyof OpeningHours, value)}
+                                    >
                                         <SelectTrigger>
                                             <SelectValue />
                                         </SelectTrigger>
@@ -191,9 +275,13 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
                 </TabsContent>
-                <div className="mt-6 flex justify-end">
-                    <Button>Änderungen speichern</Button>
-                </div>
+                 {activeTab !== 'services' && activeTab !== 'subscription' && (
+                    <div className="mt-6 flex justify-end">
+                        <Button onClick={handleSave} disabled={isSaving}>
+                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                        </Button>
+                    </div>
+                )}
             </div>
         </Tabs>
       </div>

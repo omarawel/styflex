@@ -33,3 +33,9 @@ export async function deleteSalonService(salonId: string, serviceId: string): Pr
     const serviceDocRef = doc(db, "users", salonId, "services", serviceId);
     await deleteDoc(serviceDocRef);
 }
+
+// Update salon profile data
+export async function updateSalonProfile(uid: string, data: object): Promise<void> {
+    const userDocRef = doc(db, "users", uid);
+    await updateDoc(userDocRef, data);
+}
