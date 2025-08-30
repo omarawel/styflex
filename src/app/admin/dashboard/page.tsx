@@ -172,16 +172,15 @@ export default function AdminDashboardPage() {
           <Card className="lg:col-span-2">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                    <Search className="w-5 h-5" />
+                    <Users className="w-5 h-5" />
                     Benutzer &amp; Salons verwalten
                 </CardTitle>
                 <CardDescription>Suchen und verwalten Sie alle Benutzer auf der Plattform.</CardDescription>
             </CardHeader>
             <CardContent>
-                 <div className="flex gap-2">
-                    <Input placeholder="Nach Name, E-Mail oder Rolle suchen..." />
-                    <Button>Suchen</Button>
-                </div>
+                <Button asChild>
+                    <Link href="/admin/users">Alle Benutzer anzeigen</Link>
+                </Button>
             </CardContent>
           </Card>
            <Card>
@@ -437,4 +436,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-

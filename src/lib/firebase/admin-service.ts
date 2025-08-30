@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentReference } from "firebase/firestore";
 import { db } from "./config";
 
 export interface AdminUser {
@@ -29,6 +29,13 @@ export async function getRecentUsers(count: number = 5): Promise<AdminUser[]> {
     return querySnapshot.docs.map(doc => doc.data() as AdminUser);
 }
 
+export async function getAllUsers(): Promise<AdminUser[]> {
+    const usersRef = collection(db, "users");
+    const q = query(usersRef, orderBy("createdAt", "desc"));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => doc.data() as AdminUser);
+}
+
 export async function getPendingSalons(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("role", "==", "salon"), where("approved", "==", false));
@@ -36,7 +43,7 @@ export async function getPendingSalons(): Promise<AdminUser[]> {
     return querySnapshot.docs.map(doc => doc.data() as AdminUser);
 }
 
-async function findUserDocByUid(uid: string) {
+async function findUserDocByUid(uid: string): Promise<DocumentReference> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("uid", "==", uid), limit(1));
     const querySnapshot = await getDocs(q);

@@ -42,6 +42,7 @@ import { TrendingAndNewSection } from '@/components/styflex/trending-and-new-sec
 import AdminHomepageImagesPage from './admin/homepage-images/page';
 import AdminSocialMediaPage from './admin/social-media/page';
 import { StatsSection } from '@/components/styflex/stats-section';
+import AdminUsersPage from './admin/users/page';
 
 
 export default function Home() {
@@ -60,6 +61,7 @@ export default function Home() {
   const isSettings = pathname.startsWith('/settings');
   const isNotifications = pathname.startsWith('/notifications');
   const isAdminDashboard = pathname.startsWith('/admin/dashboard');
+  const isAdminUsers = pathname.startsWith('/admin/users');
   const isAdminNfcCards = pathname.startsWith('/admin/nfc-cards');
   const isAdminProducts = pathname.startsWith('/admin/products');
   const isFeaturedSalons = pathname.startsWith('/featured-salons');
@@ -100,6 +102,8 @@ export default function Home() {
             <NotificationsPage />
         ) : isAdminDashboard ? (
             <AdminDashboardPage />
+        ) : isAdminUsers ? (
+            <AdminUsersPage />
         ) : isAdminNfcCards ? (
             <AdminNfcCardsPage />
         ) : isAdminProducts ? (
