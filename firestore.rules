@@ -1,32 +1,67 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Users can read their own data, admins can read anyone's data
+
+    // Helper functions to check user roles
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    function isAdmin(userId) {
+      return getUserData(userId).role == 'admin';
+    }
+
+    function isSalon(userId) {
+      return getUserData(userId).role == 'salon';
+    }
+
+    function isCustomer(userId) {
+      return getUserData(userId).role == 'customer';
+    }
+
+    // Rules for the 'users' collection
     match /users/{userId} {
-      allow read: if request.auth != null && (request.auth.uid == userId || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
-      allow write: if request.auth != null && request.auth.uid == userId;
-      // Allow create for anyone, as this happens during sign-up
-      allow create: if true;
+      // Admins can read/write any user document.
+      // A user can read/write their own document.
+      allow read, write: if (request.auth != null && isAdmin(request.auth.uid)) ||
+                           (request.auth != null && request.auth.uid == userId);
     }
 
-    // Bookings can be created by authenticated users
-    // Users can only read their own bookings, salon owners can read bookings for their salon
+    // Rules for the 'bookings' collection
     match /bookings/{bookingId} {
-      allow read: if request.auth != null && (resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.salonName == resource.data.salon);
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && resource.data.userId == request.auth.uid;
+      // Customers can create bookings for themselves.
+      allow create: if request.auth != null && request.resource.data.userId == request.auth.uid;
+      
+      // Customers can read their own bookings.
+      // Salons can read bookings made for their salon.
+      // Admins can read all bookings.
+      allow read: if (request.auth != null && resource.data.userId == request.auth.uid) ||
+                    (request.auth != null && isSalon(request.auth.uid) && getUserData(request.auth.uid).salonName == resource.data.salon) ||
+                    (request.auth != null && isAdmin(request.auth.uid));
+      
+      // Allow customers to update/delete their own bookings.
+      // Admins can also manage bookings.
+      allow update, delete: if (request.auth != null && resource.data.userId == request.auth.uid) ||
+                              (request.auth != null && isAdmin(request.auth.uid));
     }
-
-    // Settings can be read by anyone, but only written by admins
-    match /settings/{settingId} {
-        allow read: if true;
-        allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Contact messages can only be created. Admins can read them.
+    
+    // Rules for the 'contactMessages' collection
     match /contactMessages/{messageId} {
-        allow create: if true;
-        allow read, write, delete: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      // Anyone can create (send) a contact message.
+      allow create: if true;
+      
+      // Only admins can read contact messages.
+      allow read, list: if request.auth != null && isAdmin(request.auth.uid);
+    }
+
+    // Rules for the 'settings' collection (global app settings)
+    match /settings/{docId} {
+      // Anyone can read settings (e.g., for homepage images, social links).
+      allow get, list: if true;
+      
+      // Only admins can write to settings.
+      allow write: if request.auth != null && isAdmin(request.auth.uid);
     }
   }
 }
