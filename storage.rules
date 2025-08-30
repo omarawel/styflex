@@ -1,10 +1,24 @@
 
 rules_version = '2';
+
 service firebase.storage {
   match /b/{bucket}/o {
-    match /homepage-images/{imageId} {
-      allow read: if true;
-      allow write: if request.auth != null && exists(/databases/(default)/documents/users/$(request.auth.uid)) && get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    // Default allow read access for all files.
+    // This allows anyone to view images like homepage content or salon profiles.
+    allow read;
+
+    // 1. Admins have unrestricted write access everywhere.
+    // We check the user's role from their Firestore document.
+    match /{allPaths=**} {
+      allow write: if request.auth != null && 
+                      get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // 2. Allow any authenticated user (customer or salon) to upload files
+    // into a directory named with their own user ID. This is a common
+    // pattern for profile pictures, gallery images, etc.
+    match /users/{userId}/{allPaths=**} {
+      allow write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
