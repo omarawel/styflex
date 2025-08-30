@@ -28,22 +28,37 @@ export async function getProducts(): Promise<Product[]> {
 
 // Add a new product
 export async function addProduct(productData: ProductSchemaType): Promise<void> {
+    // Create a temporary product data object without the image source
+    const { imgSrc, ...dataWithoutImage } = productData;
+    
+    // Add the document to Firestore to get an ID
     const docRef = await addDoc(collection(db, PRODUCTS_COLLECTION), {
-        ...productData,
+        ...dataWithoutImage,
         createdAt: serverTimestamp()
     });
-    if (productData.imgSrc) {
-        const imageUrl = await uploadImage(productData.imgSrc, docRef.id);
-        await updateDoc(docRef, { imgSrc: imageUrl });
+
+    // Now, if there is an image, upload it using the document ID and update the document
+    if (imgSrc) {
+        try {
+            const imageUrl = await uploadImage(imgSrc, docRef.id);
+            await updateDoc(docRef, { imgSrc: imageUrl });
+        } catch (error) {
+            console.error("Error uploading image and updating document:", error);
+            // Optional: delete the created document if image upload fails
+            await deleteDoc(docRef);
+            throw new Error("Failed to upload product image.");
+        }
     }
 }
+
 
 // Update an existing product
 export async function updateProduct(productId: string, productData: ProductSchemaType): Promise<void> {
     const docRef = doc(db, PRODUCTS_COLLECTION, productId);
-    let finalProductData: Partial<ProductSchemaType> = { ...productData };
+    let finalProductData: any = { ...productData };
     
-    if (productData.imgSrc) {
+    // Check if imgSrc exists and needs to be uploaded (is a data URL)
+    if (productData.imgSrc && productData.imgSrc.startsWith('data:')) {
         const imageUrl = await uploadImage(productData.imgSrc, productId);
         finalProductData.imgSrc = imageUrl;
     }
@@ -60,8 +75,9 @@ export async function deleteProduct(productId: string): Promise<void> {
         const imageRef = ref(storage, `products/${productId}/image`);
         await deleteObject(imageRef);
     } catch (error: any) {
+        // It's okay if the object doesn't exist, we just want to ensure it's gone if it does.
         if (error.code !== 'storage/object-not-found') {
-            console.warn("Could not delete product image, it might not exist.", error);
+            console.warn("Could not delete product image, it might not exist or another error occurred.", error);
         }
     }
     
