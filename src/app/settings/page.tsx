@@ -286,8 +286,19 @@ export default function SettingsPage() {
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
-                            <Label htmlFor="description">Beschreibung</Label>
-                            <Textarea id="description" value={profileData.description} onChange={handleProfileChange} rows={4} />
+                            <div className="flex justify-between items-center">
+                                <Label htmlFor="description">Beschreibung</Label>
+                                <span className="text-xs text-muted-foreground">
+                                    {profileData.description.length} / 30
+                                </span>
+                            </div>
+                            <Textarea 
+                                id="description" 
+                                value={profileData.description} 
+                                onChange={handleProfileChange} 
+                                rows={4}
+                                maxLength={30}
+                             />
                         </div>
                          <div className="space-y-2">
                             <Label htmlFor="specialties">Spezialgebiete (durch Komma getrennt)</Label>
