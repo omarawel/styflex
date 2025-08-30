@@ -38,10 +38,10 @@ export const translations = {
     serviceCategoriesSubtitle: 'Finden Sie die perfekte Dienstleistung für sich, von Haarschnitten bis hin zu Wellness-Behandlungen.',
     searchServicesPlaceholder: 'Dienstleistungen suchen...',
     serviceCategoriesList: [
-      { name: "Salon", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
-      { name: "Barber", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
-      { name: "Haarfarbe", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
-      { name: "Styling", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
+      { name: "Salon", imgSrc: "https://placehold.co/300x250", hint: "salon chair" },
+      { name: "Barber", imgSrc: "https://placehold.co/300x251", hint: "barber tools" },
+      { name: "Haarfarbe", imgSrc: "https://placehold.co/300x252", hint: "hair dye" },
+      { name: "Styling", imgSrc: "https://placehold.co/300x253", hint: "hairstyle" },
     ],
 
     // Featured Salons
@@ -52,7 +52,7 @@ export const translations = {
        {
         name: "Luxury Cuts",
         location: "Stadtzentrum",
-        imgSrc: "https://picsum.photos/400/250?random=31",
+        imgSrc: "https://placehold.co/400x250",
         hint: "luxury salon interior",
         rating: 5.0,
         reviews: 215,
@@ -60,7 +60,7 @@ export const translations = {
       {
         name: "The Modern Barber",
         location: "Kreativviertel",
-        imgSrc: "https://picsum.photos/400/250?random=32",
+        imgSrc: "https://placehold.co/400x250",
         hint: "modern barber smiling",
         rating: 4.9,
         reviews: 189,
@@ -68,7 +68,7 @@ export const translations = {
       {
         name: "Colorista Studio",
         location: "Altstadt",
-        imgSrc: "https://picsum.photos/400/250?random=33",
+        imgSrc: "https://placehold.co/400x250",
         hint: "hair color specialist",
         rating: 4.9,
         reviews: 150,
@@ -82,7 +82,7 @@ export const translations = {
         {
             name: "Debbie Beck - Nails & B...",
             location: "Rustenburgerweg 84, Heerhugo...",
-            imgSrc: "https://picsum.photos/400/250?random=41",
+            imgSrc: "https://placehold.co/400x250",
             hint: "nail salon interior",
             rating: 4.8,
             reviews: 4,
@@ -91,7 +91,7 @@ export const translations = {
         {
             name: "Ivan Martynov Hair",
             location: "Bermondsey, London",
-            imgSrc: "https://picsum.photos/400/250?random=42",
+            imgSrc: "https://placehold.co/400x250",
             hint: "modern hair salon",
             rating: 5.0,
             reviews: 26,
@@ -100,7 +100,7 @@ export const translations = {
         {
             name: "The Classic Cut",
             location: "Innenstadt",
-            imgSrc: "https://picsum.photos/400/250?random=43",
+            imgSrc: "https://placehold.co/400x250",
             hint: "classic barbershop",
             rating: 4.9,
             reviews: 112,
@@ -109,7 +109,7 @@ export const translations = {
         {
             name: "Wellness Oase",
             location: "Kurviertel",
-            imgSrc: "https://picsum.photos/400/250?random=44",
+            imgSrc: "https://placehold.co/400x250",
             hint: "spa relaxing",
             rating: 4.8,
             reviews: 78,
@@ -120,7 +120,7 @@ export const translations = {
         {
             name: "Ginis Nails",
             location: "Stadtbezirk 1",
-            imgSrc: "https://picsum.photos/400/250?random=51",
+            imgSrc: "https://placehold.co/400x250",
             hint: "pedicure chairs",
             rating: 5.0,
             reviews: 1876,
@@ -129,7 +129,7 @@ export const translations = {
         {
             name: "Retro 36 Barber",
             location: "Veldhoven, Veldh...",
-            imgSrc: "https://picsum.photos/400/250?random=52",
+            imgSrc: "https://placehold.co/400x250",
             hint: "retro barber chair",
             rating: 4.9,
             reviews: 436,
@@ -138,7 +138,7 @@ export const translations = {
         {
             name: "Urban Hair",
             location: "Hafen",
-            imgSrc: "https://picsum.photos/400/250?random=53",
+            imgSrc: "https://placehold.co/400x250",
             hint: "urban hair salon",
             rating: 4.8,
             reviews: 502,
@@ -147,7 +147,7 @@ export const translations = {
         {
             name: "Beauty Lounge",
             location: "Pempelfort",
-            imgSrc: "https://picsum.photos/400/250?random=54",
+            imgSrc: "https://placehold.co/400x250",
             hint: "elegant beauty lounge",
             rating: 4.9,
             reviews: 812,
@@ -180,19 +180,19 @@ export const translations = {
       {
         title: "Salon",
         description: "Für Friseursalons, die mehr Kunden erreichen möchten.",
-        imgSrc: "https://picsum.photos/400/300",
+        imgSrc: "https://placehold.co/400x300",
         hint: "salon interior"
       },
       {
         title: "Barber",
         description: "Für Barbershops, die moderne Buchungslösungen suchen.",
-        imgSrc: "https://picsum.photos/400/301",
+        imgSrc: "https://placehold.co/400x301",
         hint: "barber shop"
       },
       {
         title: "Kunden",
         description: "Für Kunden, die einfach und schnell Termine buchen möchten.",
-        imgSrc: "https://picsum.photos/400/302",
+        imgSrc: "https://placehold.co/400x302",
         hint: "customer smiling"
       }
     ],
@@ -207,19 +207,19 @@ export const translations = {
         {
             quote: "StyFlex hat unseren Salon revolutioniert. Wir haben mehr Kunden als je zuvor!",
             author: "– Glam Studio Altstadt",
-            imgSrc: "https://picsum.photos/400/200?random=61",
+            imgSrc: "https://placehold.co/400x200",
             hint: "happy customer"
         },
         {
             quote: "Als Kundin liebe ich die Flexibilität. Endlich kann ich meine Termine so planen, wie es für mich am besten passt.",
             author: "– Maria S., StyFlex Nutzerin",
-            imgSrc: "https://picsum.photos/400/200?random=62",
+            imgSrc: "https://placehold.co/400x200",
             hint: "woman smiling"
         },
         {
             quote: "Die Plattform ist unglaublich benutzerfreundlich und hat unseren administrativen Aufwand halbiert.",
             author: "– The Modern Barber",
-            imgSrc: "https://picsum.photos/400/200?random=63",
+            imgSrc: "https://placehold.co/400x200",
             hint: "barber at work"
         },
     ],
@@ -313,7 +313,7 @@ export const translations = {
         brand: "Von Wella Professionals",
         price: "€24.99",
         description: "Nachhaltiges Shampoo.",
-        imgSrc: "https://picsum.photos/400/310",
+        imgSrc: "https://placehold.co/400x310",
         hint: "shampoo bottle"
       },
       {
@@ -321,7 +321,7 @@ export const translations = {
         brand: "Von Schwarzkopf",
         price: "€19.99",
         description: "Langanhaltender Halt.",
-        imgSrc: "https://picsum.photos/400/311",
+        imgSrc: "https://placehold.co/400x311",
         hint: "hair gel"
       },
       {
@@ -329,7 +329,7 @@ export const translations = {
         brand: "Von Nivea",
         price: "€29.99",
         description: "Sanfte Reinigung.",
-        imgSrc: "https://picsum.photos/400/312",
+        imgSrc: "https://placehold.co/400x312",
         hint: "face cleanser"
       },
     ],
@@ -466,10 +466,10 @@ export const translations = {
     serviceCategoriesSubtitle: 'Find the perfect service for you, from haircuts to wellness treatments.',
     searchServicesPlaceholder: 'Search services...',
     serviceCategoriesList: [
-      { name: "Salon", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
-      { name: "Barber", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
-      { name: "Hair Color", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
-      { name: "Styling", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
+      { name: "Salon", imgSrc: "https://placehold.co/300x250", hint: "salon chair" },
+      { name: "Barber", imgSrc: "https://placehold.co/300x251", hint: "barber tools" },
+      { name: "Hair Color", imgSrc: "https://placehold.co/300x252", hint: "hair dye" },
+      { name: "Styling", imgSrc: "https://placehold.co/300x253", hint: "hairstyle" },
     ],
 
     // Featured Salons
@@ -480,7 +480,7 @@ export const translations = {
       {
         name: "Luxury Cuts",
         location: "City Center",
-        imgSrc: "https://picsum.photos/400/250?random=31",
+        imgSrc: "https://placehold.co/400x250",
         hint: "luxury salon interior",
         rating: 5.0,
         reviews: 215,
@@ -488,7 +488,7 @@ export const translations = {
       {
         name: "The Modern Barber",
         location: "Creative District",
-        imgSrc: "https://picsum.photos/400/250?random=32",
+        imgSrc: "https://placehold.co/400x250",
         hint: "modern barber smiling",
         rating: 4.9,
         reviews: 189,
@@ -496,7 +496,7 @@ export const translations = {
       {
         name: "Colorista Studio",
         location: "Old Town",
-        imgSrc: "https://picsum.photos/400/250?random=33",
+        imgSrc: "https://placehold.co/400x250",
         hint: "hair color specialist",
         rating: 4.9,
         reviews: 150,
@@ -510,7 +510,7 @@ export const translations = {
         {
             name: "Debbie Beck - Nails & B...",
             location: "Rustenburgerweg 84, Heerhugo...",
-            imgSrc: "https://picsum.photos/400/250?random=41",
+            imgSrc: "https://placehold.co/400x250",
             hint: "nail salon interior",
             rating: 4.8,
             reviews: 4,
@@ -519,7 +519,7 @@ export const translations = {
         {
             name: "Ivan Martynov Hair",
             location: "Bermondsey, London",
-            imgSrc: "https://picsum.photos/400/250?random=42",
+            imgSrc: "https://placehold.co/400x250",
             hint: "modern hair salon",
             rating: 5.0,
             reviews: 26,
@@ -528,7 +528,7 @@ export const translations = {
         {
             name: "The Classic Cut",
             location: "City Center",
-            imgSrc: "https://picsum.photos/400/250?random=43",
+            imgSrc: "https://placehold.co/400x250",
             hint: "classic barbershop",
             rating: 4.9,
             reviews: 112,
@@ -537,7 +537,7 @@ export const translations = {
         {
             name: "Wellness Oasis",
             location: "Spa District",
-            imgSrc: "https://picsum.photos/400/250?random=44",
+            imgSrc: "https://placehold.co/400x250",
             hint: "spa relaxing",
             rating: 4.8,
             reviews: 78,
@@ -548,7 +548,7 @@ export const translations = {
         {
             name: "Ginis Nails",
             location: "District 1",
-            imgSrc: "https://picsum.photos/400/250?random=51",
+            imgSrc: "https://placehold.co/400x250",
             hint: "pedicure chairs",
             rating: 5.0,
             reviews: 1876,
@@ -557,7 +557,7 @@ export const translations = {
         {
             name: "Retro 36 Barber",
             location: "Veldhoven, Veldh...",
-            imgSrc: "https://picsum.photos/400/250?random=52",
+            imgSrc: "https://placehold.co/400x250",
             hint: "retro barber chair",
             rating: 4.9,
             reviews: 436,
@@ -566,7 +566,7 @@ export const translations = {
         {
             name: "Urban Hair",
             location: "Harbor",
-            imgSrc: "https://picsum.photos/400/250?random=53",
+            imgSrc: "https://placehold.co/400x250",
             hint: "urban hair salon",
             rating: 4.8,
             reviews: 502,
@@ -575,7 +575,7 @@ export const translations = {
         {
             name: "Beauty Lounge",
             location: "Pempelfort",
-            imgSrc: "https://picsum.photos/400/250?random=54",
+            imgSrc: "https://placehold.co/400x250",
             hint: "elegant beauty lounge",
             rating: 4.9,
             reviews: 812,
@@ -607,19 +607,19 @@ export const translations = {
       {
         title: "Salon",
         description: "For hair salons that want to reach more customers.",
-        imgSrc: "https://picsum.photos/400/300",
+        imgSrc: "https://placehold.co/400x300",
         hint: "salon interior"
       },
       {
         title: "Barber",
         description: "For barbershops looking for modern booking solutions.",
-        imgSrc: "https://picsum.photos/400/301",
+        imgSrc: "https://placehold.co/400x301",
         hint: "barber shop"
       },
       {
         title: "Customers",
         description: "For customers who want to book appointments easily and quickly.",
-        imgSrc: "https://picsum.photos/400/302",
+        imgSrc: "https://placehold.co/400x302",
         hint: "customer smiling"
       }
     ],
@@ -634,19 +634,19 @@ export const translations = {
         {
             quote: "StyFlex has revolutionized our salon. We have more customers than ever before!",
             author: "– Glam Studio Old Town",
-            imgSrc: "https://picsum.photos/400/200?random=61",
+            imgSrc: "https://placehold.co/400x200",
             hint: "happy customer"
         },
         {
             quote: "As a customer, I love the flexibility. I can finally schedule my appointments in a way that works best for me.",
             author: "– Maria S., StyFlex User",
-            imgSrc: "https://picsum.photos/400/200?random=62",
+            imgSrc: "https://placehold.co/400x200",
             hint: "woman smiling"
         },
         {
             quote: "The platform is incredibly user-friendly and has cut our administrative workload in half.",
             author: "– The Modern Barber",
-            imgSrc: "https://picsum.photos/400/200?random=63",
+            imgSrc: "https://placehold.co/400x200",
             hint: "barber at work"
         },
     ],
@@ -740,7 +740,7 @@ export const translations = {
         brand: "By Wella Professionals",
         price: "€24.99",
         description: "Sustainable shampoo.",
-        imgSrc: "https://picsum.photos/400/310",
+        imgSrc: "https://placehold.co/400x310",
         hint: "shampoo bottle"
       },
       {
@@ -748,7 +748,7 @@ export const translations = {
         brand: "By Schwarzkopf",
         price: "€19.99",
         description: "Long-lasting hold.",
-        imgSrc: "https://picsum.photos/400/311",
+        imgSrc: "https://placehold.co/400x311",
         hint: "hair gel"
       },
       {
@@ -756,7 +756,7 @@ export const translations = {
         brand: "By Nivea",
         price: "€29.99",
         description: "Gentle cleansing.",
-        imgSrc: "https://picsum.photos/400/312",
+        imgSrc: "https://placehold.co/400x312",
         hint: "face cleanser"
       },
     ],
@@ -863,3 +863,6 @@ export type TranslationKey = keyof typeof translations.de;
 
 
 
+
+
+    

@@ -17,7 +17,7 @@ export default function FeaturedSalonsPage() {
         {
             name: "Urban Style",
             location: "Hafen",
-            imgSrc: "https://picsum.photos/400/250?random=34",
+            imgSrc: "https://placehold.co/400x250",
             hint: "urban salon cool",
             rating: 4.8,
             reviews: 130,
@@ -25,7 +25,7 @@ export default function FeaturedSalonsPage() {
         {
             name: "Beauty Palace",
             location: "Pempelfort",
-            imgSrc: "https://picsum.photos/400/250?random=35",
+            imgSrc: "https://placehold.co/400x250",
             hint: "elegant beauty salon",
             rating: 4.9,
             reviews: 180,
@@ -33,7 +33,7 @@ export default function FeaturedSalonsPage() {
         {
             name: "Gentleman's Choice",
             location: "Unterbilk",
-            imgSrc: "https://picsum.photos/400/250?random=36",
+            imgSrc: "https://placehold.co/400x250",
             hint: "classic barber interior",
             rating: 4.8,
             reviews: 112,
@@ -82,3 +82,5 @@ export default function FeaturedSalonsPage() {
     </div>
   );
 }
+
+    

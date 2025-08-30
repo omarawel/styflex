@@ -16,24 +16,24 @@ const initialSectionsData = {
   hero: {
     title: "Hero Section",
     images: [
-        { id: "hero-main", title: "Hero Image", alt: "Hero Image Alt", imgSrc: "https://picsum.photos/1200/600", hint: "salon software" }
+        { id: "hero-main", title: "Hero Image", alt: "Hero Image Alt", imgSrc: "https://placehold.co/1200x600", hint: "salon software" }
     ]
   },
   serviceCategories: {
       title: "Top-Beauty-Dienstleistungen",
       images: [
-          { id: "cat-salon", title: "Salon", alt: "Salon Alt", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
-          { id: "cat-barber", title: "Barber", alt: "Barber Alt", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
-          { id: "cat-haircolor", title: "Haarfarbe", alt: "Haarfarbe Alt", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
-          { id: "cat-styling", title: "Styling", alt: "Styling Alt", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
+          { id: "cat-salon", title: "Salon", alt: "Salon Alt", imgSrc: "https://placehold.co/300x250", hint: "salon chair" },
+          { id: "cat-barber", title: "Barber", alt: "Barber Alt", imgSrc: "https://placehold.co/300x250", hint: "barber tools" },
+          { id: "cat-haircolor", title: "Haarfarbe", alt: "Haarfarbe Alt", imgSrc: "https://placehold.co/300x250", hint: "hair dye" },
+          { id: "cat-styling", title: "Styling", alt: "Styling Alt", imgSrc: "https://placehold.co/300x250", hint: "hairstyle" },
       ]
   },
   featuredSalons: {
       title: "Unsere Top Salons",
       images: [
-          { id: "feat-luxury", title: "Luxury Cuts", alt: "Luxury Cuts Alt", imgSrc: "https://picsum.photos/400/250?random=31", hint: "luxury salon interior" },
-          { id: "feat-modern", title: "The Modern Barber", alt: "The Modern Barber Alt", imgSrc: "https://picsum.photos/400/250?random=32", hint: "modern barber smiling" },
-          { id: "feat-colorista", title: "Colorista Studio", alt: "Colorista Studio Alt", imgSrc: "https://picsum.photos/400/250?random=33", hint: "hair color specialist" },
+          { id: "feat-luxury", title: "Luxury Cuts", alt: "Luxury Cuts Alt", imgSrc: "https://placehold.co/400x250", hint: "luxury salon interior" },
+          { id: "feat-modern", title: "The Modern Barber", alt: "The Modern Barber Alt", imgSrc: "https://placehold.co/400x250", hint: "modern barber smiling" },
+          { id: "feat-colorista", title: "Colorista Studio", alt: "Colorista Studio Alt", imgSrc: "https://placehold.co/400x250", hint: "hair color specialist" },
       ]
   },
   trendingAndNew: {
@@ -43,19 +43,19 @@ const initialSectionsData = {
           { 
               title: "Neu bei Styflex",
               images: [
-                  { id: "new-nails", title: "Debbie Beck - Nails", alt: "Debbie Beck - Nails Alt", imgSrc: "https://picsum.photos/400/250?random=41", hint: "nail salon interior" },
-                  { id: "new-ivan", title: "Ivan Martynov Hair", alt: "Ivan Martynov Hair Alt", imgSrc: "https://picsum.photos/400/250?random=42", hint: "modern hair salon" },
-                  { id: "new-classic", title: "The Classic Cut", alt: "The Classic Cut Alt", imgSrc: "https://picsum.photos/400/250?random=43", hint: "classic barbershop" },
-                  { id: "new-wellness", title: "Wellness Oase", alt: "Wellness Oase Alt", imgSrc: "https://picsum.photos/400/250?random=44", hint: "spa relaxing" },
+                  { id: "new-nails", title: "Debbie Beck - Nails", alt: "Debbie Beck - Nails Alt", imgSrc: "https://placehold.co/400x250", hint: "nail salon interior" },
+                  { id: "new-ivan", title: "Ivan Martynov Hair", alt: "Ivan Martynov Hair Alt", imgSrc: "https://placehold.co/400x250", hint: "modern hair salon" },
+                  { id: "new-classic", title: "The Classic Cut", alt: "The Classic Cut Alt", imgSrc: "https://placehold.co/400x250", hint: "classic barbershop" },
+                  { id: "new-wellness", title: "Wellness Oase", alt: "Wellness Oase Alt", imgSrc: "https://placehold.co/400x250", hint: "spa relaxing" },
               ]
           },
           {
               title: "Trending",
               images: [
-                  { id: "trend-ginis", title: "Ginis Nails", alt: "Ginis Nails Alt", imgSrc: "https://picsum.photos/400/250?random=51", hint: "pedicure chairs" },
-                  { id: "trend-retro", title: "Retro 36 Barber", alt: "Retro 36 Barber Alt", imgSrc: "https://picsum.photos/400/250?random=52", hint: "retro barber chair" },
-                  { id: "trend-urban", title: "Urban Hair", alt: "Urban Hair Alt", imgSrc: "https://picsum.photos/400/250?random=53", hint: "urban hair salon" },
-                  { id: "trend-lounge", title: "Beauty Lounge", alt: "Beauty Lounge Alt", imgSrc: "https://picsum.photos/400/250?random=54", hint: "elegant beauty lounge" },
+                  { id: "trend-ginis", title: "Ginis Nails", alt: "Ginis Nails Alt", imgSrc: "https://placehold.co/400x250", hint: "pedicure chairs" },
+                  { id: "trend-retro", title: "Retro 36 Barber", alt: "Retro 36 Barber Alt", imgSrc: "https://placehold.co/400x250", hint: "retro barber chair" },
+                  { id: "trend-urban", title: "Urban Hair", alt: "Urban Hair Alt", imgSrc: "https://placehold.co/400x250", hint: "urban hair salon" },
+                  { id: "trend-lounge", title: "Beauty Lounge", alt: "Beauty Lounge Alt", imgSrc: "https://placehold.co/400x250", hint: "elegant beauty lounge" },
               ]
           }
       ]
@@ -63,43 +63,43 @@ const initialSectionsData = {
   platform: {
     title: "Eine Plattform für alle",
     images: [
-      { id: "platform-salon", title: "Platform - Salon", alt: "Platform - Salon Alt", imgSrc: "https://picsum.photos/400/300", hint: "salon interior" },
-      { id: "platform-barber", title: "Platform - Barber", alt: "Platform - Barber Alt", imgSrc: "https://picsum.photos/400/301", hint: "barber shop" },
-      { id: "platform-customer", title: "Platform - Customer", alt: "Platform - Customer Alt", imgSrc: "https://picsum.photos/400/302", hint: "customer smiling" },
+      { id: "platform-salon", title: "Platform - Salon", alt: "Platform - Salon Alt", imgSrc: "https://placehold.co/400x300", hint: "salon interior" },
+      { id: "platform-barber", title: "Platform - Barber", alt: "Platform - Barber Alt", imgSrc: "https://placehold.co/400x300", hint: "barber shop" },
+      { id: "platform-customer", title: "Platform - Customer", alt: "Platform - Customer Alt", imgSrc: "https://placehold.co/400x300", hint: "customer smiling" },
     ]
   },
   industryChoice: {
       title: "Die bevorzugte Wahl der Branche",
       images: [
-          { id: "industry-testimonial", title: "Testimonial Image", alt: "Testimonial Image Alt", imgSrc: "https://picsum.photos/400/200", hint: "happy customer" }
+          { id: "industry-testimonial", title: "Testimonial Image", alt: "Testimonial Image Alt", imgSrc: "https://placehold.co/400x200", hint: "happy customer" }
       ]
   },
   payments: {
     title: "Zahlungen Section",
     images: [
-        { id: "payments-main", title: "Payments Image", alt: "Payments Image Alt", imgSrc: "https://picsum.photos/800/600", hint: "payment terminal" }
+        { id: "payments-main", title: "Payments Image", alt: "Payments Image Alt", imgSrc: "https://placehold.co/800x600", hint: "payment terminal" }
     ]
   },
   vip: {
     title: "VIP Service Section",
     images: [
-        { id: "vip-main", title: "VIP Image", alt: "VIP Image Alt", imgSrc: "https://picsum.photos/800/601", hint: "luxury beauty" }
+        { id: "vip-main", title: "VIP Image", alt: "VIP Image Alt", imgSrc: "https://placehold.co/800x600", hint: "luxury beauty" }
     ]
   },
   shop: {
       title: "Beauty Essentials Shop",
       images: [
-          { id: "shop-wella", title: "Wella Organic Shampoo", alt: "Wella Organic Shampoo Alt", imgSrc: "https://picsum.photos/400/310", hint: "shampoo bottle" },
-          { id: "shop-schwarzkopf", title: "Schwarzkopf Styling Gel", alt: "Schwarzkopf Styling Gel Alt", imgSrc: "https://picsum.photos/400/311", hint: "hair gel" },
-          { id: "shop-nivea", title: "Nivea Facial Cleanser", alt: "Nivea Facial Cleanser Alt", imgSrc: "https://picsum.photos/400/312", hint: "face cleanser" },
+          { id: "shop-wella", title: "Wella Organic Shampoo", alt: "Wella Organic Shampoo Alt", imgSrc: "https://placehold.co/400x300", hint: "shampoo bottle" },
+          { id: "shop-schwarzkopf", title: "Schwarzkopf Styling Gel", alt: "Schwarzkopf Styling Gel Alt", imgSrc: "https://placehold.co/400x300", hint: "hair gel" },
+          { id: "shop-nivea", title: "Nivea Facial Cleanser", alt: "Nivea Facial Cleanser Alt", imgSrc: "https://placehold.co/400x300", hint: "face cleanser" },
       ]
   },
   premierSalons: {
       title: "Entdecke Premier Salons",
       images: [
-          { id: "premier-glam", title: "Glam Studio Altstadt", alt: "Glam Studio Altstadt Alt", imgSrc: "https://picsum.photos/300/200", hint: "modern salon" },
-          { id: "premier-chic", title: "Chic Salon Oberkassel", alt: "Chic Salon Oberkassel Alt", imgSrc: "https://picsum.photos/300/201", hint: "classy salon" },
-          { id: "premier-elegance", title: "Elegance Spa Flingern", alt: "Elegance Spa Flingern Alt", imgSrc: "https://picsum.photos/300/202", hint: "spa interior" },
+          { id: "premier-glam", title: "Glam Studio Altstadt", alt: "Glam Studio Altstadt Alt", imgSrc: "https://placehold.co/300x200", hint: "modern salon" },
+          { id: "premier-chic", title: "Chic Salon Oberkassel", alt: "Chic Salon Oberkassel Alt", imgSrc: "https://placehold.co/300x200", hint: "classy salon" },
+          { id: "premier-elegance", title: "Elegance Spa Flingern", alt: "Elegance Spa Flingern Alt", imgSrc: "https://placehold.co/300x200", hint: "spa interior" },
       ]
   }
 };
@@ -355,3 +355,5 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
+
+    

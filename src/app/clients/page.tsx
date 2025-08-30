@@ -14,7 +14,7 @@ const clients = [
     lastVisit: "2024-07-15",
     totalSpent: "€ 450.00",
     status: "Active",
-    avatar: "https://picsum.photos/100/100?random=1",
+    avatar: "https://placehold.co/100x100",
   },
   {
     name: "Ben Weber",
@@ -22,7 +22,7 @@ const clients = [
     lastVisit: "2024-06-28",
     totalSpent: "€ 280.50",
     status: "Active",
-    avatar: "https://picsum.photos/100/100?random=2",
+    avatar: "https://placehold.co/100x100",
   },
   {
     name: "Clara Schmidt",
@@ -30,7 +30,7 @@ const clients = [
     lastVisit: "2024-03-10",
     totalSpent: "€ 120.00",
     status: "Inactive",
-    avatar: "https://picsum.photos/100/100?random=3",
+    avatar: "https://placehold.co/100x100",
   },
   {
     name: "David Klein",
@@ -38,7 +38,7 @@ const clients = [
     lastVisit: "2024-07-22",
     totalSpent: "€ 850.75",
     status: "VIP",
-    avatar: "https://picsum.photos/100/100?random=4",
+    avatar: "https://placehold.co/100x100",
   }
 ];
 
@@ -112,3 +112,5 @@ export default function ClientsPage() {
     </div>
   );
 }
+
+    

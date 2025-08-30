@@ -8,10 +8,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import Image from "next/image";
 
 const products = [
-    { id: "PROD-001", name: "Wella Organic Shampoo", brand: "Wella", price: "€24.99", stock: 150, rating: 4.8, imgSrc: "https://picsum.photos/100/100?random=21" },
-    { id: "PROD-002", name: "Schwarzkopf Styling Gel", brand: "Schwarzkopf", price: "€19.99", stock: 88, rating: 4.5, imgSrc: "https://picsum.photos/100/100?random=22" },
-    { id: "PROD-003", name: "Nivea Facial Cleanser", brand: "Nivea", price: "€29.99", stock: 210, rating: 4.9, imgSrc: "https://picsum.photos/100/100?random=23" },
-    { id: "PROD-004", name: "L'Oréal Pro Hair Spray", brand: "L'Oréal", price: "€15.50", stock: 0, rating: 4.7, imgSrc: "https://picsum.photos/100/100?random=24" },
+    { id: "PROD-001", name: "Wella Organic Shampoo", brand: "Wella", price: "€24.99", stock: 150, rating: 4.8, imgSrc: "https://placehold.co/100x100" },
+    { id: "PROD-002", name: "Schwarzkopf Styling Gel", brand: "Schwarzkopf", price: "€19.99", stock: 88, rating: 4.5, imgSrc: "https://placehold.co/100x100" },
+    { id: "PROD-003", name: "Nivea Facial Cleanser", brand: "Nivea", price: "€29.99", stock: 210, rating: 4.9, imgSrc: "https://placehold.co/100x100" },
+    { id: "PROD-004", name: "L'Oréal Pro Hair Spray", brand: "L'Oréal", price: "€15.50", stock: 0, rating: 4.7, imgSrc: "https://placehold.co/100x100" },
 ];
 
 export default function AdminProductsPage() {
@@ -84,3 +84,5 @@ export default function AdminProductsPage() {
     </div>
   );
 }
+
+    

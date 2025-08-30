@@ -13,28 +13,28 @@ const vipStylists = [
     name: "Elena Vogue",
     specialty: "Avant-Garde & Editorial",
     description: "Elena ist bekannt für ihre kreativen und mutigen Styles, die die Grenzen der Haarkunst neu definieren. Perfekt für Fashion-Events und Fotoshootings.",
-    imgSrc: "https://picsum.photos/400/400?random=1",
+    imgSrc: "https://placehold.co/400x400",
     hint: "fashion model portrait"
   },
   {
     name: "Marco Cavalli",
     specialty: "Classic Cuts & Luxury Color",
     description: "Marco meistert die Kunst der klassischen Eleganz. Seine Farbtechniken sind unübertroffen und verleihen jedem Look eine luxuriöse Tiefe.",
-    imgSrc: "https://picsum.photos/400/400?random=2",
+    imgSrc: "https://placehold.co/400x400",
     hint: "male model classic"
   },
   {
     name: "Sophia Lorenza",
     specialty: "Bridal & Red Carpet",
     description: "Sophia kreiert atemberaubende Looks für die wichtigsten Momente im Leben. Ihre Hochsteckfrisuren und glamourösen Wellen sind legendär.",
-    imgSrc: "https://picsum.photos/400/400?random=3",
+    imgSrc: "https://placehold.co/400x400",
     hint: "elegant woman hair"
   },
     {
     name: "Leonardo Ricci",
     specialty: "Men's Grooming & Modern Styles",
     description: "Leonardo ist der Experte für den modernen Gentleman. Von präzisen Fades bis hin zu perfektionierten Bärten – er liefert erstklassige Ergebnisse.",
-    imgSrc: "https://picsum.photos/400/400?random=4",
+    imgSrc: "https://placehold.co/400x400",
     hint: "man grooming beard"
   },
 ];
@@ -65,7 +65,7 @@ export default function VipStylistsPage() {
         <CardHeader className="p-0">
             <div className="relative w-full h-64">
                 <Image
-                    src="https://picsum.photos/1200/400"
+                    src="https://placehold.co/1200x400"
                     alt="VIP Stylists Banner"
                     layout="fill"
                     objectFit="cover"
@@ -106,3 +106,5 @@ export default function VipStylistsPage() {
     </div>
   );
 }
+
+    

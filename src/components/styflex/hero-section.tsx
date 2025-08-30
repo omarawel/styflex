@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -30,7 +31,7 @@ export function HeroSection() {
         </div>
         <div className="mt-12 w-full max-w-md mx-auto md:max-w-4xl">
           <Image 
-            src="https://picsum.photos/1200/600"
+            src="https://placehold.co/1200x600"
             alt={t('heroAlt')}
             width={1200}
             height={600}
@@ -42,3 +43,5 @@ export function HeroSection() {
     </section>
   );
 }
+
+    

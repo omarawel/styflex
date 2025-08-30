@@ -8,22 +8,22 @@ const staffMembers = [
   {
     name: "Julia Schneider",
     specialty: "Color Expert & Balayage",
-    avatar: "https://picsum.photos/100/100?random=10",
+    avatar: "https://placehold.co/100x100",
   },
   {
     name: "Max Fischer",
     specialty: "Men's Cuts & Barbering",
-    avatar: "https://picsum.photos/100/100?random=11",
+    avatar: "https://placehold.co/100x100",
   },
   {
     name: "Sophie Wagner",
     specialty: "Bridal & Updo Stylist",
-    avatar: "https://picsum.photos/100/100?random=12",
+    avatar: "https://placehold.co/100x100",
   },
    {
     name: "Laura Becker",
     specialty: "Extensions & Styling",
-    avatar: "https://picsum.photos/100/100?random=13",
+    avatar: "https://placehold.co/100x100",
   },
 ];
 
@@ -68,3 +68,5 @@ export default function StaffPage() {
     </div>
   );
 }
+
+    

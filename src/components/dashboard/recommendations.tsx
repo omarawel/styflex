@@ -8,19 +8,19 @@ const recommendations = [
     {
         name: "Wellness-Massage",
         salon: "Elegance Spa Flingern",
-        imgSrc: "https://picsum.photos/200/200?random=11",
+        imgSrc: "https://placehold.co/200x200",
         hint: "spa massage",
     },
     {
         name: "Luxe Maniküre",
         salon: "Chic Salon Oberkassel",
-        imgSrc: "https://picsum.photos/200/200?random=12",
+        imgSrc: "https://placehold.co/200x200",
         hint: "manicure nails",
     },
     {
         name: "Barber's Special Shave",
         salon: "The Dapper Gent",
-        imgSrc: "https://picsum.photos/200/200?random=13",
+        imgSrc: "https://placehold.co/200x200",
         hint: "barber shave",
     }
 ];
@@ -54,3 +54,5 @@ export function Recommendations() {
     </Card>
   );
 }
+
+    
