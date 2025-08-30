@@ -28,7 +28,7 @@ export const translations = {
 
     // Hero Section
     heroTitle: 'Die führende Software für Salons und Spas',
-    heroSubtitle: 'Styflex ist eine zukunftsorientierte, digitale Plattform, die Kunden und Beauty-Dienstleister (z. B. Friseure, Salons) effektiv verbindet. Im Kern bietet sie ein mehrstufiges Abonnement-Modell für regelmäßige Beauty- und Friseur-Services zu planbaren, vergünstigten Konditionen. Dies umfasst Terminbuchung, Kundendatenanalyse, Marketingtools und Umsatzoptimierung für Salons, mit Fokus auf Flexibilität, Zeitersparnis und Komfort in einer digitalisierten Gesellschaft.',
+    heroSubtitle: 'Die All-in-One-Plattform für Salons und Kunden. Buchen Sie Termine, entdecken Sie flexible Abos und steigern Sie Ihr Geschäft – alles an einem Ort.',
     getStarted: 'Jetzt loslegen',
     watchIntro: 'Einführung ansehen',
     heroAlt: 'Salon Buchungssoftware',
@@ -158,7 +158,7 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Warum StyFlex wählen?',
-    benefitsSubtitle: 'Im Gegensatz zu klassischen Buchungsplattformen (z. B. Treatwell oder Termin.de) geht Styflex über bloße Terminvermittlung hinaus: Es integriert ein Abo-Modell für langfristige Kundenbindung und stabile Auslastung für Salons, ähnlich wie Netflix oder Spotify in anderen Branchen. Zusätzlich bietet es digitale Tools für Salons (z. B. Terminmanagement, Analysen), Green-Optionen für Nachhaltigkeit und VIP-Services für exklusive Erlebnisse. Keine versteckten Gebühren, Fokus auf finanzielle Transparenz und operative Modernisierung machen es einzigartig.',
+    benefitsSubtitle: 'Wir sind mehr als nur eine Buchungsplattform. Unser einzigartiges Abo-Modell sorgt für langfristige Kundenbindung und stabile Umsätze für Salons.',
     forEndCustomers: 'Für Endkunden',
     forSalons: 'Für Salons',
     customerBenefitsList: [
@@ -176,7 +176,7 @@ export const translations = {
 
     // Platform Section
     platformTitle: 'Eine innovative Plattform für alle',
-    platformSubtitle: 'Styflex ist innovativ durch die Kombination von Abonnement-Modell, NFC/Wallet-Integration für nahtlose Check-ins und KI-basierte Tools (z. B. Umsatzoptimierung, Marketingkampagnen). Es transformiert die traditionelle Branche, indem es Kunden stabile Preise und Flexibilität bietet, während Salons durch Datenanalyse und Premium-Badges (für höhere Sichtbarkeit) wachsen. Die Green-Option (CO₂-Kompensation) und NFC-Karten (PVC, Bambus, Metall) machen es umweltfreundlich und tech-savvy, mit Skalierbarkeit für EU-Expansion.',
+    platformSubtitle: 'Wir kombinieren flexible Abos mit NFC-Integration und KI-basierten Tools, um die Beauty-Branche für Salons und Kunden neu zu definieren.',
     platforms: [
       {
         title: "Salon",
@@ -237,7 +237,7 @@ export const translations = {
 
     // Management Section
     managementTitle: 'Was wir verändern',
-    managementSubtitle: 'Styflex ändert das klassische Geschäftsmodell der Beauty- und Friseurbranche fundamental, indem es von spontanen, variablen Besuchen zu planbaren, abonnementsbasierten Services wechselt. Wir reduzieren Leerlauf in Salons, steigern Kundenbindung durch Treuepunkte und Rabatte, fördern Nachhaltigkeit und digitalisieren den Sektor. Dadurch werden Beauty-Salons nicht nur technisch modernisiert, sondern operativ aufgewertet, was zu mehr Effizienz, Umsatz und Zufriedenheit für alle Beteiligten führt.',
+    managementSubtitle: 'Wir transformieren das klassische Geschäftsmodell der Branche von spontanen Besuchen zu planbaren, abonnementbasierten Services – für mehr Effizienz, Umsatz und Zufriedenheit.',
     bookings: 'Buchungen',
     bookingsText: 'Verwalte Termine einfach und effizient.',
     customers: 'Kunden',
@@ -457,7 +457,7 @@ export const translations = {
 
     // Hero Section
     heroTitle: 'The Leading Software for Salons and Spas',
-    heroSubtitle: 'Simple, flexible, and powerful booking software for your business.',
+    heroSubtitle: 'The all-in-one platform for salons and customers. Book appointments, discover flexible subscriptions, and grow your business—all in one place.',
     getStarted: 'Get Started',
     watchIntro: 'Watch Intro',
     heroAlt: 'Salon Booking Software',
@@ -586,7 +586,7 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Why Choose StyFlex?',
-    benefitsSubtitle: 'Benefits for end customers and salons.',
+    benefitsSubtitle: "We're more than just a booking platform. Our unique subscription model ensures long-term customer loyalty and stable revenue for salons.",
     forEndCustomers: 'For End Customers',
     forSalons: 'For Salons',
     customerBenefitsList: [
@@ -604,7 +604,7 @@ export const translations = {
 
     // Platform Section
     platformTitle: 'One Platform for Everyone',
-    platformSubtitle: 'Styflex is innovative through its combination of a subscription model, NFC/wallet integration for seamless check-ins, and AI-based tools (e.g., revenue optimization, marketing campaigns). It transforms the traditional industry by offering customers stable prices and flexibility, while helping salons grow through data analysis and premium badges (for increased visibility). The Green option (CO₂ compensation) and NFC cards (PVC, bamboo, metal) make it environmentally friendly and tech-savvy, with scalability for EU expansion.',
+    platformSubtitle: 'We combine flexible subscriptions with NFC integration and AI-based tools to redefine the beauty industry for both salons and customers.',
     platforms: [
       {
         title: "Salon",
@@ -665,7 +665,7 @@ export const translations = {
     
     // Management Section
     managementTitle: 'Business Management',
-    managementSubtitle: 'StyFlex helps you develop your salon, attract new customers, and increase revenue. See how it works.',
+    managementSubtitle: 'We transform the industry’s classic business model from spontaneous visits to plannable, subscription-based services—for more efficiency, revenue, and satisfaction.',
     bookings: 'Bookings',
     bookingsText: 'Manage appointments easily and efficiently.',
     customers: 'Customers',
@@ -870,3 +870,5 @@ export type TranslationKey = keyof typeof translations.de;
     
 
       
+
+    
