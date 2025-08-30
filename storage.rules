@@ -1,16 +1,41 @@
-
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    // Allow public read access to all files
+
+    // Default deny all reads and writes
     match /{allPaths=**} {
-      allow read;
+      allow read, write: if false;
     }
 
-    // Allow authenticated users to upload to the homepage-images directory
+    // Allow anyone to read homepage images, but only admins to write.
+    // This allows the public website to display the images.
     match /homepage-images/{imageId} {
-      allow write: if request.auth != null;
+      allow read: if true;
+      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Allow anyone to read product images, but only admins to write.
+    match /products/{productId} {
+       allow read: if true;
+       allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // Allow authenticated users to write to their own user folder (e.g., for profile pictures).
+    // Allow anyone to read these images.
+    match /users/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Allow approved salons to write to their own portfolio folder.
+    // Allow anyone to read these images.
+    match /salons/{salonId}/portfolio/{imageId} {
+      allow read: if true;
+      allow write: if request.auth != null 
+                    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'salon'
+                    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true
+                    && request.auth.uid == salonId; // Ensures salon owns this folder
     }
   }
 }
