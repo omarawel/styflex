@@ -3,6 +3,7 @@ export const translations = {
   de: {
     // Header
     navLinks: [
+      { href: '/about-us', label: 'Über Uns', auth: false },
       { href: '#abos', label: 'Abos', auth: false },
       { href: '#vip', label: 'VIP', auth: false },
       { href: '/vip-stylists', label: 'VIP Stylisten', auth: false },
@@ -28,7 +29,7 @@ export const translations = {
 
     // Hero Section
     heroTitle: 'Die führende Software für Salons und Spas',
-    heroSubtitle: 'Die All-in-One-Plattform für Salons und Kunden. Buchen Sie Termine, entdecken Sie flexible Abos und steigern Sie Ihr Geschäft – alles an einem Ort.',
+    heroSubtitle: 'Die All-in-One-Plattform für Salons und Kunden – mit flexiblen Abos, Buchungen und smarten Tools.',
     getStarted: 'Jetzt loslegen',
     watchIntro: 'Einführung ansehen',
     heroAlt: 'Salon Buchungssoftware',
@@ -158,7 +159,7 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Warum StyFlex wählen?',
-    benefitsSubtitle: 'Wir sind mehr als nur eine Buchungsplattform. Unser einzigartiges Abo-Modell sorgt für langfristige Kundenbindung und stabile Umsätze für Salons.',
+    benefitsSubtitle: 'Unser einzigartiges Abo-Modell sorgt für langfristige Kundenbindung und stabile Umsätze für Salons.',
     forEndCustomers: 'Für Endkunden',
     forSalons: 'Für Salons',
     customerBenefitsList: [
@@ -176,7 +177,7 @@ export const translations = {
 
     // Platform Section
     platformTitle: 'Eine innovative Plattform für alle',
-    platformSubtitle: 'Wir kombinieren flexible Abos mit NFC-Integration und KI-basierten Tools, um die Beauty-Branche für Salons und Kunden neu zu definieren.',
+    platformSubtitle: 'Wir kombinieren flexible Abos mit NFC-Integration und KI-basierten Tools, um die Beauty-Branche neu zu definieren.',
     platforms: [
       {
         title: "Salon",
@@ -237,7 +238,7 @@ export const translations = {
 
     // Management Section
     managementTitle: 'Was wir verändern',
-    managementSubtitle: 'Wir transformieren das klassische Geschäftsmodell der Branche von spontanen Besuchen zu planbaren, abonnementbasierten Services – für mehr Effizienz, Umsatz und Zufriedenheit.',
+    managementSubtitle: 'Wir transformieren das klassische Geschäftsmodell der Branche hin zu planbaren, abonnementbasierten Services.',
     bookings: 'Buchungen',
     bookingsText: 'Verwalte Termine einfach und effizient.',
     customers: 'Kunden',
@@ -428,10 +429,22 @@ export const translations = {
     imprint: 'Impressum',
     followUs: 'Folge uns',
 
+    // About Us Page
+    aboutUsTitle: "Unsere Vision für die Zukunft der Beauty-Branche",
+    ourMissionTitle: "Unsere Mission: Flexibilität und Wachstum",
+    ourMissionText: "Styflex ist eine zukunftsorientierte, digitale Plattform, die Kunden und Beauty-Dienstleister (z. B. Friseure, Salons) effektiv verbindet. Im Kern bietet sie ein mehrstufiges Abonnement-Modell für regelmäßige Beauty- und Friseur-Services zu planbaren, vergünstigten Konditionen. Dies umfasst Terminbuchung, Kundendatenanalyse, Marketingtools und Umsatzoptimierung für Salons, mit Fokus auf Flexibilität, Zeitersparnis und Komfort in einer digitalisierten Gesellschaft.",
+    whatMakesUsUniqueTitle: "Was uns einzigartig macht",
+    whatMakesUsUniqueText: "Im Gegensatz zu klassischen Buchungsplattformen (z. B. Treatwell oder Termin.de) geht Styflex über bloße Terminvermittlung hinaus: Es integriert ein Abo-Modell für langfristige Kundenbindung und stabile Auslastung für Salons, ähnlich wie Netflix oder Spotify in anderen Branchen. Zusätzlich bietet es digitale Tools für Salons (z. B. Terminmanagement, Analysen), Green-Optionen für Nachhaltigkeit und VIP-Services für exklusive Erlebnisse. Keine versteckten Gebühren, Fokus auf finanzielle Transparenz und operative Modernisierung machen es einzigartig.",
+    ourInnovationTitle: "Unsere Innovation: Technologie trifft Beauty",
+    ourInnovationText: "Styflex ist innovativ durch die Kombination von Abonnement-Modell, NFC/Wallet-Integration für nahtlose Check-ins und KI-basierte Tools (z. B. Umsatzoptimierung, Marketingkampagnen). Es transformiert die traditionelle Branche, indem es Kunden stabile Preise und Flexibilität bietet, während Salons durch Datenanalyse und Premium-Badges (für höhere Sichtbarkeit) wachsen. Die Green-Option (CO₂-Kompensation) und NFC-Karten (PVC, Bambus, Metall) machen es umweltfreundlich und tech-savvy, mit Skalierbarkeit für EU-Expansion.",
+    howWeChangeTheIndustryTitle: "Wie wir die Branche verändern",
+    howWeChangeTheIndustryText: "Styflex ändert das klassische Geschäftsmodell der Beauty- und Friseurbranche fundamental, indem es von spontanen, variablen Besuchen zu planbaren, abonnementsbasierten Services wechselt. Wir reduzieren Leerlauf in Salons, steigern Kundenbindung durch Treuepunkte und Rabatte, fördern Nachhaltigkeit und digitalisieren den Sektor. Dadurch werden Beauty-Salons nicht nur technisch modernisiert, sondern operativ aufgewertet, was zu mehr Effizienz, Umsatz und Zufriedenheit für alle Beteiligten führt.",
+
   },
   en: {
     // Header
     navLinks: [
+      { href: '/about-us', label: 'About Us', auth: false },
       { href: '#abos', label: 'Subscriptions', auth: false },
       { href: '#vip', label: 'VIP', auth: false },
       { href: '/vip-stylists', label: 'VIP Stylists', auth: false },
@@ -457,7 +470,7 @@ export const translations = {
 
     // Hero Section
     heroTitle: 'The Leading Software for Salons and Spas',
-    heroSubtitle: 'The all-in-one platform for salons and customers. Book appointments, discover flexible subscriptions, and grow your business—all in one place.',
+    heroSubtitle: 'The all-in-one platform for salons and customers—with flexible subscriptions, bookings, and smart tools.',
     getStarted: 'Get Started',
     watchIntro: 'Watch Intro',
     heroAlt: 'Salon Booking Software',
@@ -586,7 +599,7 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Why Choose StyFlex?',
-    benefitsSubtitle: "We're more than just a booking platform. Our unique subscription model ensures long-term customer loyalty and stable revenue for salons.",
+    benefitsSubtitle: "Our unique subscription model ensures long-term customer loyalty and stable revenue for salons.",
     forEndCustomers: 'For End Customers',
     forSalons: 'For Salons',
     customerBenefitsList: [
@@ -604,7 +617,7 @@ export const translations = {
 
     // Platform Section
     platformTitle: 'One Platform for Everyone',
-    platformSubtitle: 'We combine flexible subscriptions with NFC integration and AI-based tools to redefine the beauty industry for both salons and customers.',
+    platformSubtitle: 'We combine flexible subscriptions with NFC integration and AI-based tools to redefine the beauty industry.',
     platforms: [
       {
         title: "Salon",
@@ -664,8 +677,8 @@ export const translations = {
     ],
     
     // Management Section
-    managementTitle: 'Business Management',
-    managementSubtitle: 'We transform the industry’s classic business model from spontaneous visits to plannable, subscription-based services—for more efficiency, revenue, and satisfaction.',
+    managementTitle: 'What We Change',
+    managementSubtitle: 'We transform the industry’s classic business model towards plannable, subscription-based services.',
     bookings: 'Bookings',
     bookingsText: 'Manage appointments easily and efficiently.',
     customers: 'Customers',
@@ -855,20 +868,19 @@ export const translations = {
     terms: 'Terms',
     imprint: 'Imprint',
     followUs: 'Follow us',
+
+     // About Us Page
+    aboutUsTitle: "Our Vision for the Future of the Beauty Industry",
+    ourMissionTitle: "Our Mission: Flexibility and Growth",
+    ourMissionText: "Styflex is a forward-thinking digital platform that effectively connects customers and beauty service providers (e.g., hairdressers, salons). At its core, it offers a multi-tiered subscription model for regular beauty and hairdressing services at predictable, discounted rates. This includes appointment booking, customer data analysis, marketing tools, and revenue optimization for salons, with a focus on flexibility, time savings, and convenience in a digitized society.",
+    whatMakesUsUniqueTitle: "What Makes Us Unique",
+    whatMakesUsUniqueText: "Unlike classic booking platforms (e.g., Treatwell or Termin.de), Styflex goes beyond mere appointment scheduling: it integrates a subscription model for long-term customer loyalty and stable utilization for salons, similar to Netflix or Spotify in other industries. Additionally, it offers digital tools for salons (e.g., appointment management, analytics), green options for sustainability, and VIP services for exclusive experiences. No hidden fees, a focus on financial transparency, and operational modernization make it unique.",
+    ourInnovationTitle: "Our Innovation: Technology Meets Beauty",
+    ourInnovationText: "Styflex is innovative through its combination of a subscription model, NFC/Wallet integration for seamless check-ins, and AI-based tools (e.g., revenue optimization, marketing campaigns). It transforms the traditional industry by offering customers stable prices and flexibility, while salons grow through data analysis and premium badges (for higher visibility). The Green Option (CO₂ compensation) and NFC cards (PVC, bamboo, metal) make it environmentally friendly and tech-savvy, with scalability for EU expansion.",
+    howWeChangeTheIndustryTitle: "How We Are Changing the Industry",
+    howWeChangeTheIndustryText: "Styflex fundamentally changes the classic business model of the beauty and hairdressing industry by shifting from spontaneous, variable visits to plannable, subscription-based services. We reduce salon downtime, increase customer loyalty through loyalty points and discounts, promote sustainability, and digitize the sector. As a result, beauty salons are not only technically modernized but also operationally enhanced, leading to more efficiency, revenue, and satisfaction for all parties involved.",
+
   },
 };
 
 export type TranslationKey = keyof typeof translations.de;
-
-    
-
-
-
-
-
-
-    
-
-      
-
-    

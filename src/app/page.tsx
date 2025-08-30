@@ -43,6 +43,7 @@ import AdminHomepageImagesPage from './admin/homepage-images/page';
 import AdminSocialMediaPage from './admin/social-media/page';
 import { StatsSection } from '@/components/styflex/stats-section';
 import AdminUsersPage from './admin/users/page';
+import AboutUsPage from './about-us/page';
 
 
 export default function Home() {
@@ -67,6 +68,7 @@ export default function Home() {
   const isFeaturedSalons = pathname.startsWith('/featured-salons');
   const isAdminHomepageImages = pathname.startsWith('/admin/homepage-images');
   const isAdminSocialMedia = pathname.startsWith('/admin/social-media');
+  const isAboutUs = pathname.startsWith('/about-us');
 
 
   return (
@@ -114,6 +116,8 @@ export default function Home() {
             <AdminHomepageImagesPage />
         ) : isAdminSocialMedia ? (
             <AdminSocialMediaPage />
+        ) : isAboutUs ? (
+            <AboutUsPage />
         ) : (
           <>
             <HeroSection />
