@@ -43,28 +43,43 @@ export async function getPendingSalons(): Promise<AdminUser[]> {
     return querySnapshot.docs.map(doc => doc.data() as AdminUser);
 }
 
-async function findUserDocRefByUid(uid: string): Promise<DocumentReference<DocumentData>> {
-    const usersRef = collection(db, "users");
-    const q = query(usersRef, where("uid", "==", uid), limit(1));
-    const querySnapshot = await getDocs(q);
-    if (querySnapshot.empty) {
-        throw new Error(`User with uid ${uid} not found.`);
+// This is the correct and most efficient way to get a document by its ID.
+async function getUserDocRefByUid(uid: string): Promise<DocumentReference<DocumentData>> {
+    if (!uid) {
+        throw new Error("User UID is required.");
     }
-    return querySnapshot.docs[0].ref;
+    const userDocRef = doc(db, "users", uid);
+    const docSnap = await getDoc(userDocRef);
+
+    if (!docSnap.exists()) {
+        // Fallback for cases where the document might not exist under the UID for some reason,
+        // though this should be the standard.
+        console.warn(`User document with ID ${uid} not found directly. Falling back to query.`);
+        const usersRef = collection(db, "users");
+        const q = query(usersRef, where("uid", "==", uid), limit(1));
+        const querySnapshot = await getDocs(q);
+        if (querySnapshot.empty) {
+            throw new Error(`User with uid ${uid} not found.`);
+        }
+        return querySnapshot.docs[0].ref;
+    }
+    
+    return userDocRef;
 }
 
+
 export async function approveSalon(uid: string): Promise<void> {
-    const userDocRef = await findUserDocRefByUid(uid);
+    const userDocRef = await getUserDocRefByUid(uid);
     await updateDoc(userDocRef, {
         approved: true
     });
 }
 
 export async function rejectSalon(uid: string): Promise<void> {
-    const userDocRef = await findUserDocRefByUid(uid);
+    const userDocRef = await getUserDocRefByUid(uid);
     await updateDoc(userDocRef, {
-        approved: false,
-        status: 'rejected'
+        approved: false, // Explicitly set approved to false
+        // You could add another status here if needed, e.g., status: 'rejected'
     });
 }
 
