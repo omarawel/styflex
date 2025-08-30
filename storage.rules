@@ -1,41 +1,63 @@
+
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // Default deny all reads and writes
-    match /{allPaths=**} {
-      allow read, write: if false;
+    // Helper function to check if the user is an admin by checking their custom claims or Firestore document.
+    // Reading from Firestore in rules can be slow, so checking claims is preferred if set up.
+    // For now, we rely on the Firestore document.
+    function isAdmin() {
+      // Ensure the user is authenticated before trying to access their data
+      return request.auth != null &&
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Allow anyone to read homepage images, but only admins to write.
-    // This allows the public website to display the images.
+    // --- GENERAL RULES ---
+    // Public read for most assets is common, but writes should be restricted.
+    // The most specific rule wins, so the default deny below is a safe fallback.
+
+    // --- HOMEPAGE IMAGES (Admin only) ---
+    // Path: /homepage-images/{any_image_name}
+    // Admins can write, everyone can read
     match /homepage-images/{imageId} {
       allow read: if true;
-      allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      allow write: if isAdmin();
     }
 
-    // Allow anyone to read product images, but only admins to write.
-    match /products/{productId} {
-       allow read: if true;
-       allow write: if request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Allow authenticated users to write to their own user folder (e.g., for profile pictures).
-    // Allow anyone to read these images.
+    // --- USER PROFILE PICTURES ---
+    // Path: /users/{the_user_id}/{any_file_name}
+    // Users can write to their own folder, everyone can read
     match /users/{userId}/{fileName} {
       allow read: if true;
       allow write: if request.auth != null && request.auth.uid == userId;
     }
-    
-    // Allow approved salons to write to their own portfolio folder.
-    // Allow anyone to read these images.
-    match /salons/{salonId}/portfolio/{imageId} {
+
+    // --- SALON PORTFOLIO IMAGES ---
+    // Path: /salons/{any_salon_id}/{any_image_id}
+    // Authenticated users who are approved salon owners can write, everyone can read
+    match /salons/{salonId}/{imageId} {
       allow read: if true;
-      allow write: if request.auth != null 
-                    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'salon'
-                    && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true
-                    && request.auth.uid == salonId; // Ensures salon owns this folder
+      allow write: if request.auth != null &&
+                     exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'salon' &&
+                     get(/databases/$(database)/documents/users/$(request.auth.uid)).data.approved == true;
+    }
+
+    // --- SHOP PRODUCT IMAGES (Admin only) ---
+    // Path: /products/{any_product_id}/{any_image_id}
+    // Admins can write, everyone can read
+    match /products/{productId}/{imageId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    
+    // --- CATCH-ALL ---
+    // This rule denies access to any path not explicitly matched above.
+    // It is a critical security measure.
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
