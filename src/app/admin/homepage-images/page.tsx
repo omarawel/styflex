@@ -16,24 +16,24 @@ const initialSectionsData = {
   hero: {
     title: "Hero Section",
     images: [
-        { id: "hero-main", title: "Hero Image", imgSrc: "https://picsum.photos/1200/600", hint: "salon software" }
+        { id: "hero-main", title: "Hero Image", alt: "Hero Image Alt", imgSrc: "https://picsum.photos/1200/600", hint: "salon software" }
     ]
   },
   serviceCategories: {
       title: "Top-Beauty-Dienstleistungen",
       images: [
-          { id: "cat-salon", title: "Salon", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
-          { id: "cat-barber", title: "Barber", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
-          { id: "cat-haircolor", title: "Haarfarbe", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
-          { id: "cat-styling", title: "Styling", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
+          { id: "cat-salon", title: "Salon", alt: "Salon Alt", imgSrc: "https://picsum.photos/300/250", hint: "salon chair" },
+          { id: "cat-barber", title: "Barber", alt: "Barber Alt", imgSrc: "https://picsum.photos/300/251", hint: "barber tools" },
+          { id: "cat-haircolor", title: "Haarfarbe", alt: "Haarfarbe Alt", imgSrc: "https://picsum.photos/300/252", hint: "hair dye" },
+          { id: "cat-styling", title: "Styling", alt: "Styling Alt", imgSrc: "https://picsum.photos/300/253", hint: "hairstyle" },
       ]
   },
   featuredSalons: {
       title: "Unsere Top Salons",
       images: [
-          { id: "feat-luxury", title: "Luxury Cuts", imgSrc: "https://picsum.photos/400/250?random=31", hint: "luxury salon interior" },
-          { id: "feat-modern", title: "The Modern Barber", imgSrc: "https://picsum.photos/400/250?random=32", hint: "modern barber smiling" },
-          { id: "feat-colorista", title: "Colorista Studio", imgSrc: "https://picsum.photos/400/250?random=33", hint: "hair color specialist" },
+          { id: "feat-luxury", title: "Luxury Cuts", alt: "Luxury Cuts Alt", imgSrc: "https://picsum.photos/400/250?random=31", hint: "luxury salon interior" },
+          { id: "feat-modern", title: "The Modern Barber", alt: "The Modern Barber Alt", imgSrc: "https://picsum.photos/400/250?random=32", hint: "modern barber smiling" },
+          { id: "feat-colorista", title: "Colorista Studio", alt: "Colorista Studio Alt", imgSrc: "https://picsum.photos/400/250?random=33", hint: "hair color specialist" },
       ]
   },
   trendingAndNew: {
@@ -43,19 +43,19 @@ const initialSectionsData = {
           { 
               title: "Neu bei Styflex",
               images: [
-                  { id: "new-nails", title: "Debbie Beck - Nails", imgSrc: "https://picsum.photos/400/250?random=41", hint: "nail salon interior" },
-                  { id: "new-ivan", title: "Ivan Martynov Hair", imgSrc: "https://picsum.photos/400/250?random=42", hint: "modern hair salon" },
-                  { id: "new-classic", title: "The Classic Cut", imgSrc: "https://picsum.photos/400/250?random=43", hint: "classic barbershop" },
-                  { id: "new-wellness", title: "Wellness Oase", imgSrc: "https://picsum.photos/400/250?random=44", hint: "spa relaxing" },
+                  { id: "new-nails", title: "Debbie Beck - Nails", alt: "Debbie Beck - Nails Alt", imgSrc: "https://picsum.photos/400/250?random=41", hint: "nail salon interior" },
+                  { id: "new-ivan", title: "Ivan Martynov Hair", alt: "Ivan Martynov Hair Alt", imgSrc: "https://picsum.photos/400/250?random=42", hint: "modern hair salon" },
+                  { id: "new-classic", title: "The Classic Cut", alt: "The Classic Cut Alt", imgSrc: "https://picsum.photos/400/250?random=43", hint: "classic barbershop" },
+                  { id: "new-wellness", title: "Wellness Oase", alt: "Wellness Oase Alt", imgSrc: "https://picsum.photos/400/250?random=44", hint: "spa relaxing" },
               ]
           },
           {
               title: "Trending",
               images: [
-                  { id: "trend-ginis", title: "Ginis Nails", imgSrc: "https://picsum.photos/400/250?random=51", hint: "pedicure chairs" },
-                  { id: "trend-retro", title: "Retro 36 Barber", imgSrc: "https://picsum.photos/400/250?random=52", hint: "retro barber chair" },
-                  { id: "trend-urban", title: "Urban Hair", imgSrc: "https://picsum.photos/400/250?random=53", hint: "urban hair salon" },
-                  { id: "trend-lounge", title: "Beauty Lounge", imgSrc: "https://picsum.photos/400/250?random=54", hint: "elegant beauty lounge" },
+                  { id: "trend-ginis", title: "Ginis Nails", alt: "Ginis Nails Alt", imgSrc: "https://picsum.photos/400/250?random=51", hint: "pedicure chairs" },
+                  { id: "trend-retro", title: "Retro 36 Barber", alt: "Retro 36 Barber Alt", imgSrc: "https://picsum.photos/400/250?random=52", hint: "retro barber chair" },
+                  { id: "trend-urban", title: "Urban Hair", alt: "Urban Hair Alt", imgSrc: "https://picsum.photos/400/250?random=53", hint: "urban hair salon" },
+                  { id: "trend-lounge", title: "Beauty Lounge", alt: "Beauty Lounge Alt", imgSrc: "https://picsum.photos/400/250?random=54", hint: "elegant beauty lounge" },
               ]
           }
       ]
@@ -63,52 +63,52 @@ const initialSectionsData = {
   platform: {
     title: "Eine Plattform für alle",
     images: [
-      { id: "platform-salon", title: "Platform - Salon", imgSrc: "https://picsum.photos/400/300", hint: "salon interior" },
-      { id: "platform-barber", title: "Platform - Barber", imgSrc: "https://picsum.photos/400/301", hint: "barber shop" },
-      { id: "platform-customer", title: "Platform - Customer", imgSrc: "https://picsum.photos/400/302", hint: "customer smiling" },
+      { id: "platform-salon", title: "Platform - Salon", alt: "Platform - Salon Alt", imgSrc: "https://picsum.photos/400/300", hint: "salon interior" },
+      { id: "platform-barber", title: "Platform - Barber", alt: "Platform - Barber Alt", imgSrc: "https://picsum.photos/400/301", hint: "barber shop" },
+      { id: "platform-customer", title: "Platform - Customer", alt: "Platform - Customer Alt", imgSrc: "https://picsum.photos/400/302", hint: "customer smiling" },
     ]
   },
   industryChoice: {
       title: "Die bevorzugte Wahl der Branche",
       images: [
-          { id: "industry-testimonial", title: "Testimonial Image", imgSrc: "https://picsum.photos/400/200", hint: "happy customer" }
+          { id: "industry-testimonial", title: "Testimonial Image", alt: "Testimonial Image Alt", imgSrc: "https://picsum.photos/400/200", hint: "happy customer" }
       ]
   },
   payments: {
     title: "Zahlungen Section",
     images: [
-        { id: "payments-main", title: "Payments Image", imgSrc: "https://picsum.photos/800/600", hint: "payment terminal" }
+        { id: "payments-main", title: "Payments Image", alt: "Payments Image Alt", imgSrc: "https://picsum.photos/800/600", hint: "payment terminal" }
     ]
   },
   vip: {
     title: "VIP Service Section",
     images: [
-        { id: "vip-main", title: "VIP Image", imgSrc: "https://picsum.photos/800/601", hint: "luxury beauty" }
+        { id: "vip-main", title: "VIP Image", alt: "VIP Image Alt", imgSrc: "https://picsum.photos/800/601", hint: "luxury beauty" }
     ]
   },
   shop: {
       title: "Beauty Essentials Shop",
       images: [
-          { id: "shop-wella", title: "Wella Organic Shampoo", imgSrc: "https://picsum.photos/400/310", hint: "shampoo bottle" },
-          { id: "shop-schwarzkopf", title: "Schwarzkopf Styling Gel", imgSrc: "https://picsum.photos/400/311", hint: "hair gel" },
-          { id: "shop-nivea", title: "Nivea Facial Cleanser", imgSrc: "https://picsum.photos/400/312", hint: "face cleanser" },
+          { id: "shop-wella", title: "Wella Organic Shampoo", alt: "Wella Organic Shampoo Alt", imgSrc: "https://picsum.photos/400/310", hint: "shampoo bottle" },
+          { id: "shop-schwarzkopf", title: "Schwarzkopf Styling Gel", alt: "Schwarzkopf Styling Gel Alt", imgSrc: "https://picsum.photos/400/311", hint: "hair gel" },
+          { id: "shop-nivea", title: "Nivea Facial Cleanser", alt: "Nivea Facial Cleanser Alt", imgSrc: "https://picsum.photos/400/312", hint: "face cleanser" },
       ]
   },
   premierSalons: {
       title: "Entdecke Premier Salons",
       images: [
-          { id: "premier-glam", title: "Glam Studio Altstadt", imgSrc: "https://picsum.photos/300/200", hint: "modern salon" },
-          { id: "premier-chic", title: "Chic Salon Oberkassel", imgSrc: "https://picsum.photos/300/201", hint: "classy salon" },
-          { id: "premier-elegance", title: "Elegance Spa Flingern", imgSrc: "https://picsum.photos/300/202", hint: "spa interior" },
+          { id: "premier-glam", title: "Glam Studio Altstadt", alt: "Glam Studio Altstadt Alt", imgSrc: "https://picsum.photos/300/200", hint: "modern salon" },
+          { id: "premier-chic", title: "Chic Salon Oberkassel", alt: "Chic Salon Oberkassel Alt", imgSrc: "https://picsum.photos/300/201", hint: "classy salon" },
+          { id: "premier-elegance", title: "Elegance Spa Flingern", alt: "Elegance Spa Flingern Alt", imgSrc: "https://picsum.photos/300/202", hint: "spa interior" },
       ]
   }
 };
 
-export type ImageType = { id: string; title: string; imgSrc: string; hint: string };
+export type ImageType = { id: string; title: string; alt?: string; imgSrc: string; hint: string };
 type SectionsType = typeof initialSectionsData;
 
 
-function ImageCard({ image, onImageChange, onHintChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; }) {
+function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt', value: string) => void; }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleButtonClick = () => {
@@ -130,13 +130,21 @@ function ImageCard({ image, onImageChange, onHintChange }: { image: ImageType; o
 
     return (
         <div className="space-y-4 p-4 border rounded-lg">
-            <Image src={image.imgSrc} alt={image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
+            <Image src={image.imgSrc || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
              <div className="space-y-2">
                 <Label htmlFor={`url-${image.id}`}>Bild-URL</Label>
                 <Input id={`url-${image.id}`} value={image.imgSrc.startsWith('data:') ? '' : image.imgSrc} onChange={(e) => onImageChange(image.id, e.target.value)} placeholder="https://example.com/image.png" />
             </div>
             <div className="space-y-2">
-                <Label htmlFor={`hint-${image.id}`}>{image.title} - AI Hint</Label>
+                <Label htmlFor={`title-${image.id}`}>Titel</Label>
+                <Input id={`title-${image.id}`} value={image.title} onChange={(e) => onFieldChange(image.id, 'title', e.target.value)} />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor={`alt-${image.id}`}>Alternativer Text (für SEO)</Label>
+                <Input id={`alt-${image.id}`} value={image.alt || ''} onChange={(e) => onFieldChange(image.id, 'alt', e.target.value)} />
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor={`hint-${image.id}`}>AI Hint</Label>
                 <Input id={`hint-${image.id}`} value={image.hint} onChange={(e) => onHintChange(image.id, e.target.value)} />
             </div>
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
@@ -216,45 +224,29 @@ export default function AdminHomepageImagesPage() {
     });
   };
 
-  const handleImageChange = (id: string, newSrc: string) => {
+  const updateImageField = (id: string, field: keyof ImageType, value: string) => {
       handleStateChange(prevSections => {
           const newSections = JSON.parse(JSON.stringify(prevSections));
           for (const key in newSections) {
               const section = newSections[key as keyof SectionsType];
               if (section.images) {
                   const imageIndex = section.images.findIndex((img: ImageType) => img.id === id);
-                  if (imageIndex > -1) { section.images[imageIndex].imgSrc = newSrc; return newSections; }
+                  if (imageIndex > -1) { (section.images[imageIndex] as any)[field] = value; return newSections; }
               }
               if (section.groups) {
                   for (const group of section.groups) {
                        const imageIndex = group.images.findIndex((img: ImageType) => img.id === id);
-                       if (imageIndex > -1) { group.images[imageIndex].imgSrc = newSrc; return newSections; }
+                       if (imageIndex > -1) { (group.images[imageIndex] as any)[field] = value; return newSections; }
                   }
               }
           }
           return newSections;
       });
   };
-  
-  const handleHintChange = (id: string, newHint: string) => {
-      handleStateChange(prevSections => {
-          const newSections = JSON.parse(JSON.stringify(prevSections));
-          for (const key in newSections) {
-              const section = newSections[key as keyof SectionsType];
-              if (section.images) {
-                  const imageIndex = section.images.findIndex((img: ImageType) => img.id === id);
-                  if (imageIndex > -1) { section.images[imageIndex].hint = newHint; return newSections; }
-              }
-              if (section.groups) {
-                  for (const group of section.groups) {
-                       const imageIndex = group.images.findIndex((img: ImageType) => img.id === id);
-                       if (imageIndex > -1) { group.images[imageIndex].hint = newHint; return newSections; }
-                  }
-              }
-          }
-          return newSections;
-      });
-  };
+
+  const handleImageChange = (id: string, newSrc: string) => updateImageField(id, 'imgSrc', newSrc);
+  const handleHintChange = (id: string, newHint: string) => updateImageField(id, 'hint', newHint);
+  const handleFieldChange = (id: string, field: 'title' | 'alt', value: string) => updateImageField(id, field, value);
 
   const handleSave = async (sectionKey: keyof SectionsType) => {
     if (!sections) return;
@@ -302,18 +294,18 @@ export default function AdminHomepageImagesPage() {
       <div className="space-y-8">
 
         <SectionCard section={sections.hero} onSave={() => handleSave('hero')} isSaving={isSaving.hero}>
-            <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
+            <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
         
         <SectionCard section={sections.serviceCategories} onSave={() => handleSave('serviceCategories')} isSaving={isSaving.serviceCategories}>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
+                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
         
         <SectionCard section={sections.featuredSalons} onSave={() => handleSave('featuredSalons')} isSaving={isSaving.featuredSalons}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
+                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
         
@@ -322,7 +314,7 @@ export default function AdminHomepageImagesPage() {
                 <div key={group.title} className="mb-8 last:mb-0">
                     <h3 className="text-lg font-semibold mb-4 border-b pb-2">{group.title}</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {group.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
+                        {group.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
                     </div>
                 </div>
             ))}
@@ -330,31 +322,31 @@ export default function AdminHomepageImagesPage() {
         
         <SectionCard section={sections.platform} onSave={() => handleSave('platform')} isSaving={isSaving.platform}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
+                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
         
         <SectionCard section={sections.industryChoice} onSave={() => handleSave('industryChoice')} isSaving={isSaving.industryChoice}>
-             <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
+             <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
 
         <SectionCard section={sections.payments} onSave={() => handleSave('payments')} isSaving={isSaving.payments}>
-             <ImageCard image={sections.payments.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
+             <ImageCard image={sections.payments.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
 
         <SectionCard section={sections.vip} onSave={() => handleSave('vip')} isSaving={isSaving.vip}>
-             <ImageCard image={sections.vip.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} />
+             <ImageCard image={sections.vip.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
         
         <SectionCard section={sections.shop} onSave={() => handleSave('shop')} isSaving={isSaving.shop}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
+                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
 
         <SectionCard section={sections.premierSalons} onSave={() => handleSave('premierSalons')} isSaving={isSaving.premierSalons}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} />)}
+                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
 
