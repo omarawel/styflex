@@ -24,15 +24,35 @@ export async function getHomepageImages() {
     }
 }
 
+// Helper to convert Dropbox URL to a direct image link
+function convertDropboxUrl(url: string): string {
+    if (url.includes("dropbox.com")) {
+        try {
+            const urlObject = new URL(url);
+            if (urlObject.hostname === 'www.dropbox.com') {
+                // Change hostname and remove search parameters to get direct link
+                urlObject.hostname = 'dl.dropboxusercontent.com';
+                urlObject.search = '';
+                return urlObject.toString();
+            }
+        } catch (e) {
+            console.error("Invalid URL for Dropbox conversion:", url, e);
+            return url; // return original url if parsing fails
+        }
+    }
+    return url;
+}
+
 // Helper function to upload an image if it's a new data URI
 async function uploadImageIfNeeded(image: ImageType): Promise<ImageType> {
-    if (image.imgSrc.startsWith('data:')) {
+    const processedUrl = convertDropboxUrl(image.imgSrc);
+    if (processedUrl.startsWith('data:')) {
         const storageRef = ref(storage, `homepage-images/${image.id}-${new Date().getTime()}`);
-        const snapshot = await uploadString(storageRef, image.imgSrc, 'data_url');
+        const snapshot = await uploadString(storageRef, processedUrl, 'data_url');
         const downloadURL = await getDownloadURL(snapshot.ref);
         return { ...image, imgSrc: downloadURL };
     }
-    return image;
+    return { ...image, imgSrc: processedUrl };
 }
 
 
