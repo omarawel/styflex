@@ -15,6 +15,12 @@ export interface AdminUser {
     createdAt?: Timestamp;
 }
 
+export interface PublicStats {
+    totalCustomers: number;
+    totalSalons: number;
+    totalRevenue: number; // Placeholder for now
+}
+
 
 export async function getRecentUsers(count: number = 5): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
@@ -67,4 +73,34 @@ export async function getActiveSalons(): Promise<number> {
     const snapshot = await getCountFromServer(q);
     return snapshot.data().count;
 }
-    
+
+export async function getPublicStats(): Promise<PublicStats> {
+    try {
+        const usersRef = collection(db, "users");
+
+        const customersQuery = query(usersRef, where("role", "==", "customer"));
+        const customersSnapshot = await getCountFromServer(customersQuery);
+        const totalCustomers = customersSnapshot.data().count;
+
+        const salonsQuery = query(usersRef, where("role", "==", "salon"), where("approved", "==", true));
+        const salonsSnapshot = await getCountFromServer(salonsQuery);
+        const totalSalons = salonsSnapshot.data().count;
+
+        // Placeholder for revenue calculation, as pricing is not in bookings yet
+        const totalRevenue = 0;
+
+        return {
+            totalCustomers,
+            totalSalons,
+            totalRevenue,
+        };
+    } catch (error) {
+        console.error("Error fetching public stats:", error);
+        // Return zeroed stats on error
+        return {
+            totalCustomers: 0,
+            totalSalons: 0,
+            totalRevenue: 0,
+        };
+    }
+}

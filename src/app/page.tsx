@@ -41,6 +41,7 @@ import FeaturedSalonsPage from './featured-salons/page';
 import { TrendingAndNewSection } from '@/components/styflex/trending-and-new-section';
 import AdminHomepageImagesPage from './admin/homepage-images/page';
 import AdminSocialMediaPage from './admin/social-media/page';
+import { StatsSection } from '@/components/styflex/stats-section';
 
 
 export default function Home() {
@@ -114,6 +115,7 @@ export default function Home() {
             <HeroSection />
             <ServiceCategories />
             <FeaturedSalonsSection />
+            <StatsSection />
             <BenefitsSection />
             <TrendingAndNewSection />
             <PlatformSection />
