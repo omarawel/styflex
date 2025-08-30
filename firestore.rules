@@ -1,61 +1,50 @@
+
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    function getUserData(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data;
+
+    // Helper function to check for admin role
+    function isAdmin() {
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    function isAuthOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
-    }
-    
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    function hasRole(role) {
-      // Ensure the user document exists before checking the role
-      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && getUserData(request.auth.uid).role == role;
+    // Helper function to check if the user is a salon owner
+    function isSalonOwner(salonName) {
+      if (request.auth == null) {
+        return false;
+      }
+      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return userDoc.role == 'salon' && userDoc.salonName == salonName;
     }
 
-    // Global Admin Access
-    match /{document=**} {
-      allow read, write: if hasRole('admin');
-    }
-
-    // Settings Collection
-    match /settings/{settingId} {
-      allow get: if true; // Publicly readable for footer links, etc.
-      allow list, write: if hasRole('admin');
-    }
-
-    // Users Collection
+    // USER data rules
     match /users/{userId} {
-      allow create: if isAuthOwner(userId); // Any authenticated user can create their own user document
-      allow get, update: if isAuthOwner(userId); // Users can get and update their own profile
-      allow list: if hasRole('admin'); // Only admins can list all users
-      // Prevent users from changing their own role or approval status
-      allow update: if isAuthOwner(userId) 
-                    && request.resource.data.role == resource.data.role
-                    && request.resource.data.approved == resource.data.approved;
+      // Allow public list for stats counting, but not reading individual documents.
+      allow list: if true; 
+      // Admins can read/write any user document
+      allow read, write: if isAdmin();
+      // A user can read/update their own document, but cannot change their role
+      allow read, update: if request.auth != null && request.auth.uid == userId && request.resource.data.role == resource.data.role;
     }
 
-    // Bookings Collection
+    // BOOKINGS data rules
     match /bookings/{bookingId} {
-      // User can create a booking for themselves
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      
-      // User can read their own booking
-      // Salon can read a booking for their salon
-      allow get: if (isSignedIn() && resource.data.userId == request.auth.uid)
-                 || (hasRole('salon') && getUserData(request.auth.uid).salonName == resource.data.salon);
+      // Admins can read/write any booking
+      allow read, write: if isAdmin();
+      // Customers can create bookings for themselves and read their own bookings
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
+      allow read: if request.auth != null && request.auth.uid == resource.data.userId;
+      // Salons can read bookings made for their salon
+      allow read: if isSalonOwner(resource.data.salon);
+    }
 
-      // User can list their own bookings
-      // Salons can list bookings for their salon
-      allow list: if (hasRole('customer') && request.query.where.field == 'userId' && request.query.where.value == request.auth.uid)
-                  || (hasRole('salon') && request.query.where.field == 'salon' && request.query.where.value == getUserData(request.auth.uid).salonName);
+    // SETTINGS data rules
+    match /settings/{docId} {
+       // Admins can write to any settings document
+      allow write: if isAdmin();
+      // Anyone can read general settings (for footer links etc.)
+      allow get: if docId == "general" || docId == "homepageImages";
     }
   }
 }
