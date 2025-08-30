@@ -6,6 +6,8 @@ import { Toaster } from '@/components/ui/toaster';
 import { LanguageProvider } from '@/context/language-context';
 import { CartProvider } from '@/context/cart-context';
 import { AuthProvider } from '@/context/auth-context';
+import { Header } from '@/components/styflex/header';
+import { Footer } from '@/components/styflex/footer';
 
 export const metadata: Metadata = {
   title: 'StyFlex - Flexible Beauty-Abos in Düsseldorf',
@@ -34,7 +36,11 @@ export default function RootLayout({
                 enableSystem
                 disableTransitionOnChange
               >
-                {children}
+                <div className="flex min-h-screen flex-col bg-background">
+                  <Header />
+                  <main className="flex-1">{children}</main>
+                  <Footer />
+                </div>
                 <Toaster />
               </ThemeProvider>
             </CartProvider>

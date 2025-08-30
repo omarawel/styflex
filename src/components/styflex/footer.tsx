@@ -40,7 +40,7 @@ export function Footer() {
           <div>
             <h3 className="text-lg font-bold mb-4">{t('company')}</h3>
             <ul className="space-y-2">
-              <li><a href="#" className="text-gray-400 hover:text-white">{t('aboutUs')}</a></li>
+              <li><Link href="/about-us" className="text-gray-400 hover:text-white">{t('aboutUs')}</Link></li>
               <li><a href="#" className="text-gray-400 hover:text-white">{t('careers')}</a></li>
               <li><a href="#" className="text-gray-400 hover:text-white">{t('blog')}</a></li>
             </ul>

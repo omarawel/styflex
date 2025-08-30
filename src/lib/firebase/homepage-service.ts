@@ -1,5 +1,7 @@
 
-import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
+'use server';
+
+import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db, storage } from "./config";
 import { ref, uploadString, getDownloadURL } from "firebase/storage";
 import type { ImageType } from "@/app/admin/homepage-images/page";

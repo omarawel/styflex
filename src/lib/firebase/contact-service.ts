@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, limit, Timestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, limit, DocumentData } from "firebase/firestore";
 import { db } from "./config";
 
 interface ContactData {
@@ -28,19 +28,22 @@ export async function saveContactMessage(data: ContactData): Promise<void> {
     }
 }
 
+function processContactMessageDoc(doc: DocumentData): ContactMessage {
+    const data = doc.data();
+    return {
+        id: doc.id,
+        ...data,
+        createdAt: data.createdAt?.toDate().toISOString(),
+    } as ContactMessage
+}
+
+
 export async function getRecentContactMessages(count: number = 10): Promise<ContactMessage[]> {
     try {
         const messagesRef = collection(db, "contactMessages");
         const q = query(messagesRef, orderBy("createdAt", "desc"), limit(count));
         const querySnapshot = await getDocs(q);
-        return querySnapshot.docs.map(doc => {
-            const data = doc.data();
-            return {
-                id: doc.id,
-                ...data,
-                createdAt: data.createdAt?.toDate().toISOString(),
-            } as ContactMessage
-        });
+        return querySnapshot.docs.map(processContactMessageDoc);
     } catch (error) {
         console.error("Error fetching contact messages:", error);
         return [];
