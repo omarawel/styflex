@@ -2,21 +2,32 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-  
-    // Standardmäßig kann jeder alle Objekte lesen (z.B. Produktbilder im Shop).
-    match /{allPaths=**} {
-      allow read;
-    }
-
-    // Schreibzugriff auf den "products"-Ordner ist nur für authentifizierte Benutzer erlaubt.
-    // Da nur Admins die Upload-Funktion in der App haben, sind dies in der Praxis nur Admins.
-    match /products/{allPaths=**} {
-      allow write: if request.auth != null;
+    
+    // Hilfsfunktion, um die Admin-Rolle aus Firestore zu lesen
+    function isAdmin() {
+      // Überprüft, ob der Benutzer authentifiziert ist und in der 'users'-Sammlung die Rolle 'admin' hat.
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
     
-    // Schreibzugriff auf den "homepage-images"-Ordner ist nur für authentifizierte Benutzer erlaubt.
-    match /homepage-images/{allPaths=**} {
-      allow write: if request.auth != null;
+    // Standardregel: Lesezugriff für alle, um Bilder öffentlich anzuzeigen.
+    match /{allPaths=**} {
+      allow read: true;
+    }
+
+    // Regel für Produktbilder: Nur Admins dürfen hochladen/schreiben.
+    match /products/{productId}/{allPaths=**} {
+      allow write: if isAdmin();
+    }
+    
+    // Regel für Homepage-Bilder: Nur Admins dürfen hochladen/schreiben.
+    match /homepage-images/{imageId}/{allPaths=**} {
+      allow write: if isAdmin();
+    }
+    
+    // Regel für Benutzer-Uploads (z.B. Profilbilder):
+    // Benutzer dürfen nur in ihren eigenen Ordner schreiben.
+    match /users/{userId}/{allPaths=**} {
+      allow write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }

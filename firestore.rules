@@ -1,50 +1,64 @@
-
 rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+  
+    // Hilfsfunktionen zur Überprüfung von Benutzerrollen
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+    }
+    
+    function isAdmin() {
+      return request.auth != null && getUserRole(request.auth.uid) == 'admin';
+    }
 
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    
     function isSignedIn() {
       return request.auth != null;
     }
 
-    function isOwner(userId) {
-      return request.auth.uid == userId;
-    }
-
-    function getRole(userId) {
-      // Allow reading own user document to check role
-      return get(/databases/$(database)/documents/users/$(userId)).data.role;
-    }
-
-    function isAdmin() {
-      return isSignedIn() && getRole(request.auth.uid) == 'admin';
-    }
-
+    // Sammlung: users
+    // Jeder kann die Liste der Salons sehen.
+    // Benutzer können ihr eigenes Profil lesen und aktualisieren.
+    // Admins haben vollen Zugriff.
     match /users/{userId} {
-      // Users can read their own document. Admins can read any.
-      allow read: if isOwner(userId) || isAdmin();
-      // Users can update their own document. Admins can update any.
-      allow update, delete: if isOwner(userId) || isAdmin();
-      // Any signed-in user can create their own user document.
-      allow create: if isSignedIn();
-      // Admins can list all users.
-      allow list: if isAdmin();
+      allow read: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow list: if isSignedIn(); // Erlaubt das Auflisten von Benutzern (z.B. für Salonsuche)
+      allow update: if isOwner(userId) || isAdmin();
+      allow create, delete: if isAdmin();
     }
     
-    match /contactMessages/{docId} {
-      allow read, list: if isAdmin();
-      allow create: if true;
-    }
-
-    match /settings/{docId} {
-      allow read: if true;
-      allow write, create: if isAdmin();
-    }
-
+    // Sammlung: products
+    // Jeder kann Produkte lesen/auflisten (für den Shop).
+    // Nur Admins können Produkte erstellen, aktualisieren oder löschen.
     match /products/{productId} {
-      allow read, list: if true;
-      allow write: if isAdmin(); // create, update, delete
+      allow read, list: true;
+      allow write: if isAdmin();
+    }
+    
+    // Sammlung: bookings
+    // Angemeldete Benutzer können Buchungen erstellen.
+    // Nur der Ersteller oder ein Admin kann eine Buchung lesen oder ändern.
+    match /bookings/{bookingId} {
+      allow create: if isSignedIn();
+      allow read, update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
+    }
+    
+    // Sammlung: contactMessages
+    // Jeder kann eine Nachricht senden (create).
+    // Nur Admins können Nachrichten lesen.
+    match /contactMessages/{messageId} {
+      allow create: true;
+      allow read, list, update, delete: if isAdmin();
+    }
+    
+    // Sammlung: settings
+    // Nur Admins haben vollen Zugriff auf die Einstellungen.
+    match /settings/{settingId} {
+      allow read, write: if isAdmin();
     }
   }
 }
