@@ -83,8 +83,12 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
                 toast({ title: "Erfolg", description: "Neues Produkt wurde hinzugefügt." });
             }
             onSuccess();
-        } catch (error) {
-            toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
+        } catch (error: any) {
+            toast({ 
+                title: "Fehler", 
+                description: error.message || "Aktion konnte nicht ausgeführt werden.", 
+                variant: "destructive" 
+            });
         } finally {
             setIsSaving(false);
         }
@@ -173,7 +177,7 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
                                             <FormItem>
                                                 <FormLabel className="text-xs">Bild-URL</FormLabel>
                                                 <FormControl>
-                                                    <Input placeholder="https://..." {...field} />
+                                                    <Input placeholder="https://..." {...field} value={field.value ?? ''} />
                                                 </FormControl>
                                                 <FormMessage />
                                             </FormItem>
