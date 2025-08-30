@@ -259,7 +259,8 @@ export default function AdminHomepageImagesPage() {
             title: "Gespeichert!",
             description: `Die Änderungen für "${sectionData.title}" wurden erfolgreich gespeichert.`,
         });
-        // Optional: reload data from firebase to get the new URLs
+        
+        // Reload data from firebase to get the new URLs
         const updatedData = await getHomepageImages();
          if (updatedData) {
             const mergedData = { ...initialSectionsData, ...updatedData };
@@ -354,5 +355,3 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
-
-    
