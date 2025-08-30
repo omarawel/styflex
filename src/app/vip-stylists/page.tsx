@@ -61,22 +61,10 @@ export default function VipStylistsPage() {
 
   return (
     <div className="p-4 md:p-8">
-      <Card className="overflow-hidden">
-        <CardHeader className="p-0">
-            <div className="relative w-full h-64">
-                <Image
-                    src="https://placehold.co/1200x400"
-                    alt="VIP Stylists Banner"
-                    layout="fill"
-                    objectFit="cover"
-                    className="brightness-50"
-                    data-ai-hint="luxury salon interior"
-                />
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center text-white p-4">
-                     <h1 className="text-4xl md:text-5xl font-bold font-headline">Unsere VIP Stylisten</h1>
-                     <p className="mt-2 text-lg max-w-2xl">Buchen Sie einen exklusiven Termin mit den besten Stylisten der Stadt für ein unvergleichliches Erlebnis.</p>
-                </div>
-            </div>
+      <Card>
+        <CardHeader>
+           <CardTitle className="text-4xl md:text-5xl font-bold font-headline text-center">Unsere VIP Stylisten</CardTitle>
+           <CardDescription className="text-lg max-w-2xl text-center mx-auto">Buchen Sie einen exklusiven Termin mit den besten Stylisten der Stadt für ein unvergleichliches Erlebnis.</CardDescription>
         </CardHeader>
         <CardContent className="p-4 md:p-8">
             {booking ? (
@@ -106,5 +94,3 @@ export default function VipStylistsPage() {
     </div>
   );
 }
-
-    
