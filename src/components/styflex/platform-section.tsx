@@ -40,9 +40,12 @@ export function PlatformSection() {
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
-        <h2 className="text-3xl md:text-5xl font-bold text-center mb-12 text-foreground">
+        <h2 className="text-3xl md:text-5xl font-bold text-center mb-6 text-foreground">
           {t('platformTitle')}
         </h2>
+         <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
+          {t('platformSubtitle')}
+        </p>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {loading ? (
             [...Array(3)].map((_, i) => (
@@ -78,3 +81,5 @@ export function PlatformSection() {
     </section>
   );
 }
+
+      
