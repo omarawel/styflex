@@ -16,9 +16,9 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 export type BookingState = {
   salon: string;
   salonId: string;
-  services: string[];
+  services: { name: string, type: 'base' | 'extra', price: number }[]; // Updated service structure
   step: number;
-  selectedServices: string[];
+  selectedServices: { name: string, type: 'base' | 'extra', price: number }[];
   selectedDate: Date | null;
   selectedTime: string | null;
 };
@@ -64,9 +64,10 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
     const [isCheckingAuth, setIsCheckingAuth] = useState(false);
     const [showUpgradeAlert, setShowUpgradeAlert] = useState(false);
     
-    const handleToggleService = (service: string) => {
-        const newSelectedServices = booking.selectedServices.includes(service)
-            ? booking.selectedServices.filter(s => s !== service)
+    const handleToggleService = (service: { name: string, type: 'base' | 'extra', price: number }) => {
+        const isSelected = booking.selectedServices.some(s => s.name === service.name);
+        const newSelectedServices = isSelected
+            ? booking.selectedServices.filter(s => s.name !== service.name)
             : [...booking.selectedServices, service];
         setBooking({ ...booking, selectedServices: newSelectedServices });
     };
@@ -83,6 +84,22 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
     const handleTimeSelect = (time: string) => {
         setBooking({ ...booking, selectedTime: time, step: 4 });
     };
+
+    const calculateTotal = () => {
+        if (!user || !user.subscription) return { total: 0, discount: 0 };
+
+        const plan = user.subscription.plan;
+        let discountPercent = 0;
+        if (plan === 'basic') discountPercent = 0.10;
+        if (plan === 'premium') discountPercent = 0.15;
+        if (plan === 'pro') discountPercent = 0.20;
+        
+        const extraServices = booking.selectedServices.filter(s => s.type === 'extra');
+        const total = extraServices.reduce((acc, service) => acc + service.price, 0);
+        const discount = total * discountPercent;
+        
+        return { total, discount, finalTotal: total - discount };
+    }
     
     const handleConfirmBooking = async () => {
         setIsCheckingAuth(true);
@@ -111,13 +128,12 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
             return;
         }
 
-        // Check subscription status
+        const baseServicesCount = booking.selectedServices.filter(s => s.type === 'base').length;
         const userSub = currentUser.subscription;
-        if (!userSub || userSub.remainingServices <= 0) {
+        if (!userSub || userSub.remainingServices < baseServicesCount) {
             setShowUpgradeAlert(true);
             return;
         }
-
 
         setIsSubmitting(true);
         try {
@@ -129,23 +145,27 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                     throw "Benutzerdokument nicht gefunden!";
                 }
                 const currentRemaining = subDoc.data().subscription?.remainingServices || 0;
-                if (currentRemaining < booking.selectedServices.length) {
+                if (currentRemaining < baseServicesCount) {
                     throw "Nicht genügend Leistungen verfügbar.";
                 }
 
-                const newRemaining = currentRemaining - booking.selectedServices.length;
+                const newRemaining = currentRemaining - baseServicesCount;
                 transaction.update(userSubRef, { "subscription.remainingServices": newRemaining });
 
                 const bookingRef = doc(collection(db, "bookings"));
+                const { finalTotal } = calculateTotal();
+
                 transaction.set(bookingRef, {
                     userId: currentUser.uid,
                     salon: booking.salon,
                     salonId: booking.salonId,
-                    services: booking.selectedServices,
+                    services: booking.selectedServices.map(s => s.name),
                     dateTime: booking.selectedDate, // Storing as dateTime
                     time: booking.selectedTime, // Keep time for easy display
                     status: "confirmed",
                     createdAt: serverTimestamp(),
+                    extraServices: booking.selectedServices.filter(s => s.type === 'extra'),
+                    totalPaid: finalTotal,
                 });
             });
 
@@ -166,12 +186,14 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
 
     const availableTimes = ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
 
-    const selectedServicesText = booking.selectedServices.join(', ');
+    const selectedServicesText = booking.selectedServices.map(s => s.name).join(', ');
+    const { finalTotal } = calculateTotal();
 
     const getButtonText = () => {
         if (isCheckingAuth) return "Benutzer wird geprüft...";
         if (isSubmitting) return "Wird gebucht...";
-        return t('bookWithBinding');
+        const priceText = finalTotal > 0 ? `(€${finalTotal.toFixed(2)})` : '';
+        return `${t('bookWithBinding')} ${priceText}`;
     }
 
     return (
@@ -183,17 +205,38 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
             {booking.step === 1 && (
                 <div>
                     <h4 className="font-bold text-lg mb-4">{t('chooseService')}</h4>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        {booking.services.map(service => (
-                            <Button 
-                                key={service} 
-                                variant={booking.selectedServices.includes(service) ? 'default' : 'outline'} 
-                                onClick={() => handleToggleService(service)}
-                                className="h-auto whitespace-normal py-2 text-wrap"
-                            >
-                                {service}
-                            </Button>
-                        ))}
+                    <div className="space-y-4">
+                        <div>
+                            <p className="text-sm font-semibold text-muted-foreground mb-2">Basis-Leistungen (im Abo enthalten)</p>
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                {booking.services.filter(s => s.type === 'base').map(service => (
+                                    <Button 
+                                        key={service.name} 
+                                        variant={booking.selectedServices.some(s => s.name === service.name) ? 'default' : 'outline'} 
+                                        onClick={() => handleToggleService(service)}
+                                        className="h-auto whitespace-normal py-2 text-wrap"
+                                    >
+                                        {service.name}
+                                    </Button>
+                                ))}
+                            </div>
+                        </div>
+                         <div>
+                            <p className="text-sm font-semibold text-muted-foreground mb-2">Zusatzleistungen (rabattiert)</p>
+                             <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                                {booking.services.filter(s => s.type === 'extra').map(service => (
+                                    <Button 
+                                        key={service.name} 
+                                        variant={booking.selectedServices.some(s => s.name === service.name) ? 'default' : 'outline'} 
+                                        onClick={() => handleToggleService(service)}
+                                        className="h-auto whitespace-normal py-2 text-wrap flex-col"
+                                    >
+                                        <span>{service.name}</span>
+                                        <span className="text-xs opacity-80">€{service.price.toFixed(2)}</span>
+                                    </Button>
+                                ))}
+                            </div>
+                        </div>
                     </div>
                     {booking.selectedServices.length > 0 && (
                         <div className="mt-6 flex justify-end">
@@ -237,6 +280,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                         <p><strong>{t('service')}:</strong> {selectedServicesText}</p>
                         <p><strong>{t('date')}:</strong> {booking.selectedDate?.toLocaleDateString('de-DE')}</p>
                         <p><strong>{t('time')}:</strong> {booking.selectedTime}</p>
+                        {finalTotal > 0 && <p className="font-bold text-foreground"><strong>Zusätzliche Kosten:</strong> €{finalTotal.toFixed(2)}</p>}
                     </div>
                     <Button className="mt-6 w-full md:w-auto" size="lg" onClick={handleConfirmBooking} disabled={isSubmitting || isCheckingAuth}>
                         {getButtonText()}

@@ -19,7 +19,7 @@ interface Salon {
     name: string;
     badge: string;
     location: string;
-    services: string;
+    services: { name: string; type: 'base' | 'extra'; price: number; }[];
     imgSrc: string;
     hint: string;
     rating: number;
@@ -32,7 +32,11 @@ const defaultSalons: Salon[] = [
     name: "Glam Studio Altstadt",
     badge: "Premium Badge",
     location: "Altstadt, Düsseldorf",
-    services: "Haarschnitt, Färben, Maniküre",
+    services: [
+        { name: "Haarschnitt", type: "base", price: 0 },
+        { name: "Färben", type: "extra", price: 50 },
+        { name: "Maniküre", type: "extra", price: 30 },
+    ],
     imgSrc: "https://placehold.co/300x200",
     hint: "modern salon",
     rating: 4.9,
@@ -43,7 +47,11 @@ const defaultSalons: Salon[] = [
     name: "Chic Salon Oberkassel",
     badge: "Standard Badge",
     location: "Oberkassel, Düsseldorf",
-    services: "Bartpflege, Augenbrauenkorrektur",
+    services: [
+        { name: "Haarschnitt", type: "base", price: 0 },
+        { name: "Bartpflege", type: "base", price: 0 },
+        { name: "Augenbrauenkorrektur", type: "extra", price: 15 },
+    ],
     imgSrc: "https://placehold.co/300x201",
     hint: "classy salon",
     rating: 4.7,
@@ -54,7 +62,11 @@ const defaultSalons: Salon[] = [
     name: "Elegance Spa Flingern",
     badge: "Premium Badge",
     location: "Flingern, Düsseldorf",
-    services: "Haarschnitt, Wellness-Behandlungen",
+    services: [
+        { name: "Haarschnitt", type: "base", price: 0 },
+        { name: "Wellness-Behandlungen", type: "extra", price: 80 },
+        { name: "Styling", type: "extra", price: 40 },
+    ],
     imgSrc: "https://placehold.co/300x202",
     hint: "spa interior",
     rating: 4.8,
@@ -87,14 +99,14 @@ export function SalonsSection() {
     const filteredSalons = salons.filter(salon =>
         salon.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         salon.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        salon.services.toLowerCase().includes(searchTerm.toLowerCase())
+        salon.services.some(s => s.name.toLowerCase().includes(searchTerm.toLowerCase()))
     );
 
     const startBooking = (salon: Salon) => {
         setBooking({
             salon: salon.name,
             salonId: salon.id,
-            services: salon.services.split(', '),
+            services: salon.services,
             step: 1,
             selectedServices: [],
             selectedDate: null,
@@ -123,7 +135,7 @@ export function SalonsSection() {
                     <span>{salon.rating} ({salon.reviews} {t('reviews')})</span>
                 </div>
                 <p className="text-muted-foreground mb-1">{salon.location}</p>
-                <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {salon.services}</p>
+                <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {salon.services.map(s => s.name).join(', ')}</p>
                 <Button className="w-full mt-auto" onClick={() => startBooking(salon)}>{t('bookNow')}</Button>
             </div>
         </div>

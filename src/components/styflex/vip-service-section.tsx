@@ -31,7 +31,12 @@ export function VipServiceSection() {
   }, []);
 
   const startBooking = () => {
-    const vipServices = ['On-Demand Styling', 'Express-Styling Event', 'Private Wellness'];
+    const vipServices = [
+      { name: 'On-Demand Styling', type: 'extra', price: 300 },
+      { name: 'Express-Styling Event', type: 'extra', price: 500 },
+      { name: 'Private Wellness', type: 'extra', price: 1000 },
+    ] as { name: string, type: 'base' | 'extra', price: number }[];
+    
     setBooking({
         salon: "VIP Service",
         salonId: "vip-service", // A special ID for VIP services

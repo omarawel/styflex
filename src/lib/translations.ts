@@ -57,6 +57,11 @@ export const translations = {
         hint: "luxury salon interior",
         rating: 5.0,
         reviews: 215,
+        services: [
+            { name: "Exklusiver Haarschnitt", type: "base", price: 0 },
+            { name: "Farbkorrektur", type: "extra", price: 150 },
+            { name: "Keratin-Behandlung", type: "extra", price: 200 }
+        ]
       },
       {
         name: "The Modern Barber",
@@ -65,6 +70,11 @@ export const translations = {
         hint: "modern barber smiling",
         rating: 4.9,
         reviews: 189,
+        services: [
+            { name: "Klassischer Haarschnitt", type: "base", price: 0 },
+            { name: "Premium Bartpflege", type: "base", price: 0 },
+            { name: "Gesichtsbehandlung", type: "extra", price: 45 }
+        ]
       },
       {
         name: "Colorista Studio",
@@ -73,6 +83,11 @@ export const translations = {
         hint: "hair color specialist",
         rating: 4.9,
         reviews: 150,
+        services: [
+            { name: "Haarschnitt & Styling", type: "base", price: 0 },
+            { name: "Balayage", type: "extra", price: 120 },
+            { name: "Olaplex-Behandlung", type: "extra", price: 50 }
+        ]
       },
     ],
 
@@ -163,16 +178,16 @@ export const translations = {
     forEndCustomers: 'Für Endkunden',
     forSalons: 'Für Salons',
     customerBenefitsList: [
-      { title: "Planbare und vergünstigte Services", text: "Regelmäßige Beauty-Leistungen zu festen, reduzierten Preisen." },
-      { title: "Flexibilität und Komfort", text: "Jederzeit online buchen und Zeit sparen." },
-      { title: "Upselling und Treueprogramm", text: "Rabatte auf Zusatzleistungen und Treuepunkte sammeln." },
-      { title: "Nachhaltigkeitsoption", text: "Optionaler Green-Zuschlag für CO₂-Kompensation." },
+      { title: "Planbare und vergünstigte Services", text: "Regelmäßige Beauty-Leistungen zu festen, reduzierten Preisen, ohne Überraschungen – ähnlich wie bei Netflix oder Spotify." },
+      { title: "Flexibilität und Komfort", text: "Jederzeit buchbare Termine per App, Zeitersparnis durch digitale Plattform, stabile Preise in einer digitalisierten Gesellschaft." },
+      { title: "Upselling und Treueprogramm", text: "Rabatte auf Zusatzleistungen (komplexere Services), Treuepunkte für Gratisleistungen." },
+      { title: "Nachhaltigkeitsoption", text: "Green-Zuschlag für CO₂-Kompensation, umweltfreundlich." },
     ],
     salonBenefitsList: [
-      { title: "Langfristige Kundenbindung", text: "Das Abo-Modell sichert wiederkehrende Kunden und stabile Auslastung." },
-      { title: "Digitale Tools", text: "Effizientes Terminmanagement, Kundendatenanalyse und Marketing-Tools." },
-      { title: "Höhere Sichtbarkeit", text: "Premium Badges für ein besseres Ranking in der App." },
-      { title: "Umsatzsteigerung", text: "Faire Provisionen, Upselling-Möglichkeiten und Marketing-Support." },
+      { title: "Langfristige Kundenbindung", text: "Abo-Modell sichert wiederkehrende Kunden und stabile Auslastung, reduziert Leerlauf." },
+      { title: "Digitale Tools", text: "Terminmanagement, Kundendatenanalyse, Marketingkampagnen und Umsatzoptimierung – Salons werden technisch modernisiert und operativ aufgewertet." },
+      { title: "Höhere Sichtbarkeit", text: "Premium Badges für bessere Ranking in der App, mehr Buchungen." },
+      { title: "Umsatzsteigerung", text: "Provisionen von Abo-Kunden, Upselling durch Zusatzleistungen, Marketingunterstützung." },
     ],
 
     // Platform Section
@@ -398,11 +413,11 @@ export const translations = {
         },
         {
             question: "Wie bekommen Salons Geld von den Abo-Plänen?",
-            answer: "Salons erhalten Provisionen aus den Abo-Einnahmen: Bei Abo-Buchungen in ihrem Salon fließt ein Anteil (z. B. 85–95%, abhängig vom Badge-Status) direkt an sie. Zusätzlich verdienen sie an Upselling (Zusatzleistungen wie Färben oder Styling) und Premium-Badges (€49.99 Gebühr für höhere Provisionen und Sichtbarkeit)."
+            answer: "Salons erhalten Provisionen aus den Abo-Einnahmen: Bei Abo-Buchungen in ihrem Salon fließt ein Anteil (z. B. 85-95%, abhängig vom Badge-Status) direkt an sie. Zusätzlich verdienen sie an Upselling (Zusatzleistungen wie Färben oder Styling) und Premium-Badges (€49.99 Gebühr für höhere Provisionen und Sichtbarkeit)."
         },
         {
             question: "Wie generiert Styflex Einkommen?",
-            answer: "Styflex verdient durch: Abo-Gebühren von Endkunden, Provisionsanteile (5–15%) auf Buchungen, Badge-Gebühren von Salons, NFC-Karten-Verkauf, Provisionen von VIP-Services (€300–1000 pro Service) und Anteile am Green-Zuschlag."
+            answer: "Styflex verdient durch: Abo-Gebühren von Endkunden, Provisionsanteile (5–15%) auf Abo-Buchungen und Zusatzleistungen in Salons, Badge-Gebühren von Salons, NFC-Karten-Verkauf, Provisionen von VIP-Services (€300–1000 pro Service) und Anteile am Green-Zuschlag."
         },
     ],
 
@@ -498,6 +513,11 @@ export const translations = {
         hint: "luxury salon interior",
         rating: 5.0,
         reviews: 215,
+        services: [
+            { name: "Exclusive Haircut", type: "base", price: 0 },
+            { name: "Color Correction", type: "extra", price: 150 },
+            { name: "Keratin Treatment", type: "extra", price: 200 }
+        ]
       },
       {
         name: "The Modern Barber",
@@ -506,6 +526,11 @@ export const translations = {
         hint: "modern barber smiling",
         rating: 4.9,
         reviews: 189,
+         services: [
+            { name: "Classic Haircut", type: "base", price: 0 },
+            { name: "Premium Beard Trim", type: "base", price: 0 },
+            { name: "Facial Treatment", type: "extra", price: 45 }
+        ]
       },
       {
         name: "Colorista Studio",
@@ -514,6 +539,11 @@ export const translations = {
         hint: "hair color specialist",
         rating: 4.9,
         reviews: 150,
+        services: [
+            { name: "Haircut & Styling", type: "base", price: 0 },
+            { name: "Balayage", type: "extra", price: 120 },
+            { name: "Olaplex Treatment", type: "extra", price: 50 }
+        ]
       },
     ],
 
@@ -603,16 +633,16 @@ export const translations = {
     forEndCustomers: 'For End Customers',
     forSalons: 'For Salons',
     customerBenefitsList: [
-        { title: "Plannable and Discounted Services", text: "Regular beauty services at fixed, reduced prices." },
-        { title: "Flexibility and Convenience", text: "Book online anytime and save time." },
-        { title: "Upselling and Loyalty Program", text: "Discounts on additional services and earn loyalty points." },
-        { title: "Sustainability Option", text: "Optional Green surcharge for CO₂ compensation." },
+        { title: "Plannable and Discounted Services", text: "Regular beauty services at fixed, reduced prices, with no surprises—similar to Netflix or Spotify." },
+        { title: "Flexibility and Convenience", text: "Book appointments anytime via the app, save time with a digital platform, and enjoy stable prices in a digitized society." },
+        { title: "Upselling and Loyalty Program", text: "Discounts on additional services (more complex services) and earn loyalty points for free services." },
+        { title: "Sustainability Option", text: "Green surcharge for CO₂ compensation, environmentally friendly." },
     ],
     salonBenefitsList: [
-        { title: "Long-term Customer Loyalty", text: "The subscription model ensures recurring customers and stable utilization." },
-        { title: "Digital Tools", text: "Efficient appointment management, customer data analysis, and marketing tools." },
-        { title: "Higher Visibility", text: "Premium Badges for a better ranking in the app." },
-        { title: "Revenue Increase", text: "Fair commissions, upselling opportunities, and marketing support." },
+        { title: "Long-term Customer Loyalty", text: "The subscription model ensures recurring customers and stable utilization, reducing idle time." },
+        { title: "Digital Tools", text: "Appointment management, customer data analysis, marketing campaigns, and revenue optimization—salons are technically modernized and operationally enhanced." },
+        { title: "Higher Visibility", text: "Premium Badges for a better ranking in the app, leading to more bookings." },
+        { title: "Revenue Increase", text: "Commissions from subscription customers, upselling through additional services, and marketing support." },
     ],
 
     // Platform Section
@@ -838,11 +868,11 @@ export const translations = {
       },
       {
         question: "How do salons get money from the subscription plans?",
-        answer: "Salons receive commissions from the subscription revenues: For subscription bookings in their salon, a share (e.g., 85–95%, depending on the badge status) goes directly to them. They also earn from upselling (additional services like coloring or styling) and Premium Badges (€49.99 fee for higher commissions and visibility)."
+        answer: "Salons receive commissions from the subscription revenues: For subscription bookings in their salon, a share (e.g., 85-95%, depending on the badge status) goes directly to them. They also earn from upselling (additional services like coloring or styling) and Premium Badges (€49.99 fee for higher commissions and visibility)."
       },
       {
         question: "How does Styflex generate income?",
-        answer: "Styflex earns through: Subscription fees from end customers, commission shares (5–15%) on bookings, badge fees from salons, NFC card sales, commissions from VIP services (€300–1000 per service), and a share of the Green surcharge."
+        answer: "Styflex earns through: Subscription fees from end customers, commission shares (5–15%) on subscription bookings and additional services in salons, badge fees from salons, NFC card sales, commissions from VIP services (€300–1000 per service), and a share of the Green surcharge."
       },
     ],
 
