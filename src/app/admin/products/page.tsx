@@ -187,12 +187,14 @@ export default function AdminProductsPage() {
         </CardContent>
       </Card>
       
-      <ProductForm 
-        isOpen={isFormOpen}
-        setIsOpen={setIsFormOpen}
-        product={selectedProduct}
-        onSuccess={handleFormSuccess}
-      />
+      {isFormOpen && (
+        <ProductForm 
+            isOpen={isFormOpen}
+            setIsOpen={setIsFormOpen}
+            product={selectedProduct}
+            onSuccess={handleFormSuccess}
+        />
+      )}
 
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
@@ -212,5 +214,3 @@ export default function AdminProductsPage() {
     </div>
   );
 }
-
-    
