@@ -12,7 +12,7 @@ export interface AdminUser {
     approved?: boolean;
     name?: string;
     salonName?: string;
-    createdAt?: Timestamp;
+    createdAt?: string; // Changed from Timestamp to string
 }
 
 export interface PublicStats {
@@ -21,26 +21,35 @@ export interface PublicStats {
     totalRevenue: number; // Placeholder for now
 }
 
+// Helper function to process documents and convert Timestamps
+function processUserDoc(doc: DocumentData): AdminUser {
+    const data = doc.data();
+    return {
+        ...data,
+        createdAt: data.createdAt?.toDate().toISOString(),
+    } as AdminUser;
+}
+
 
 export async function getRecentUsers(count: number = 5): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"), limit(count));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => doc.data() as AdminUser);
+    return querySnapshot.docs.map(processUserDoc);
 }
 
 export async function getAllUsers(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => doc.data() as AdminUser);
+    return querySnapshot.docs.map(processUserDoc);
 }
 
 export async function getPendingSalons(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("role", "==", "salon"), where("approved", "==", false));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => doc.data() as AdminUser);
+    return querySnapshot.docs.map(processUserDoc);
 }
 
 async function getUserDocRefByUid(uid: string): Promise<DocumentData> {

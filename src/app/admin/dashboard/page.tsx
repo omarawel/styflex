@@ -350,7 +350,7 @@ export default function AdminDashboardPage() {
                                 <TableCell>
                                     <Badge variant={user.role === 'salon' ? 'secondary' : 'outline'}>{user.role}</Badge>
                                 </TableCell>
-                                <TableCell>{user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
+                                <TableCell>{user.createdAt ? new Date(user.createdAt).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -419,7 +419,7 @@ export default function AdminDashboardPage() {
                                         <TableCell className="font-medium">{msg.name}</TableCell>
                                         <TableCell>{msg.email}</TableCell>
                                         <TableCell className="max-w-xs truncate">{msg.message}</TableCell>
-                                        <TableCell>{msg.createdAt ? new Date(msg.createdAt.seconds * 1000).toLocaleString('de-DE') : 'N/A'}</TableCell>
+                                        <TableCell>{msg.createdAt ? new Date(msg.createdAt).toLocaleString('de-DE') : 'N/A'}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

@@ -112,7 +112,7 @@ export default function AdminUsersPage() {
                                             </Badge>
                                         )}
                                     </TableCell>
-                                    <TableCell>{user.createdAt ? new Date(user.createdAt.seconds * 1000).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
+                                    <TableCell>{user.createdAt ? new Date(user.createdAt).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
                                     <TableCell className="text-right">
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
