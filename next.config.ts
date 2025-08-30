@@ -33,6 +33,12 @@ const nextConfig: NextConfig = {
         hostname: 'dl.dropboxusercontent.com',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'skitterphoto.com',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
