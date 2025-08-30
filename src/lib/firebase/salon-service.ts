@@ -47,17 +47,17 @@ export async function deleteSalonService(salonId: string, serviceId: string): Pr
 }
 
 // Update salon profile data
-export async function updateSalonProfile(uid: string, data: any): Promise<void> {
+export async function updateSalonProfile(uid: string, data: any, requiresApproval: boolean = false): Promise<void> {
     const userDocRef = doc(db, "users", uid);
     const processedData = { ...data };
 
-    // Handle profile picture upload
-    if (processedData.profilePictureUrl && processedData.profilePictureUrl.startsWith('data:')) {
+    // Handle profile picture upload if it's a public profile update
+    if (requiresApproval && processedData.profilePictureUrl && processedData.profilePictureUrl.startsWith('data:')) {
         processedData.profilePictureUrl = await uploadImage(uid, 'profile', processedData.profilePictureUrl);
     }
 
-    // Handle gallery images upload
-    if (processedData.galleryImageUrls && Array.isArray(processedData.galleryImageUrls)) {
+    // Handle gallery images upload if it's a public profile update
+    if (requiresApproval && processedData.galleryImageUrls && Array.isArray(processedData.galleryImageUrls)) {
         processedData.galleryImageUrls = await Promise.all(
             processedData.galleryImageUrls.map((url: string, index: number) => 
                 url.startsWith('data:') ? uploadImage(uid, 'gallery', url, index) : url
@@ -65,11 +65,10 @@ export async function updateSalonProfile(uid: string, data: any): Promise<void> 
         );
     }
     
-    // Set status to pending for admin review, unless it's just saving settings
-    if (data.profilePictureUrl || data.galleryImageUrls || data.specialties) {
+    // Set status to pending for admin review if specified
+    if (requiresApproval) {
        processedData.profileStatus = 'pending_changes';
     }
-
 
     await updateDoc(userDocRef, processedData);
 }

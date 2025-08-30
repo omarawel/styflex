@@ -106,7 +106,7 @@ export default function SettingsPage() {
     });
     const [openingHours, setOpeningHours] = useState<OpeningHours>(initialOpeningHours);
     const [isSaving, setIsSaving] = useState(false);
-    const [activeTab, setActiveTab] = useState("profile");
+    const [activeTab, setActiveTab] = useState("master-data");
 
     useEffect(() => {
         if (user) {
@@ -159,26 +159,38 @@ export default function SettingsPage() {
         setOpeningHours(prev => ({ ...prev, [day]: value }));
     };
 
-    const handleSave = async (tab: string) => {
+    const handleSave = async (formType: 'master-data' | 'public-profile' | 'hours') => {
         if (!user) return;
         setIsSaving(true);
         try {
             let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
-            if (tab === 'profile') {
-                dataToSave = { 
-                    ...profileData,
+            let toastMessage = "Ihre Änderungen wurden erfolgreich gespeichert.";
+
+            if (formType === 'master-data') {
+                dataToSave = {
+                    salonName: profileData.salonName,
+                    address: profileData.address,
+                    phone: profileData.phone,
+                    website: profileData.website,
+                };
+            } else if (formType === 'public-profile') {
+                 dataToSave = { 
+                    description: profileData.description,
+                    specialties: profileData.specialties,
+                    profilePictureUrl: profileData.profilePictureUrl,
                     galleryImageUrls: profileData.galleryImageUrls.filter(Boolean),
                 };
-            } else if (tab === 'hours') {
+                toastMessage = "Ihre Änderungen wurden erfolgreich zur Überprüfung eingereicht.";
+            } else if (formType === 'hours') {
                 dataToSave = { openingHours };
             }
 
-            await updateSalonProfile(user.uid, dataToSave);
+            await updateSalonProfile(user.uid, dataToSave, formType === 'public-profile');
             await refreshUser(); // Refresh user data in context
 
             toast({
                 title: "Gespeichert!",
-                description: "Ihre Änderungen wurden erfolgreich gespeichert und zur Überprüfung eingereicht.",
+                description: toastMessage,
             });
         } catch (error) {
             toast({
@@ -226,17 +238,18 @@ export default function SettingsPage() {
         </div>
         <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="grid grid-cols-1 md:grid-cols-5 gap-8">
             <TabsList className="md:col-span-1 flex flex-col h-auto items-stretch bg-transparent p-0 border-0">
-                <TabsTrigger value="profile">Profil</TabsTrigger>
+                <TabsTrigger value="master-data">Stammdaten</TabsTrigger>
+                <TabsTrigger value="public-profile">Öffentliches Profil</TabsTrigger>
                 <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
                 <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
                 <TabsTrigger value="subscription">Abonnement & Badge</TabsTrigger>
             </TabsList>
             <div className="md:col-span-4">
-                <TabsContent value="profile">
+                <TabsContent value="master-data">
                     <Card>
                     <CardHeader>
-                        <CardTitle>Salonprofil</CardTitle>
-                        <CardDescription>Diese Informationen werden öffentlich angezeigt, nachdem sie vom Admin genehmigt wurden.</CardDescription>
+                        <CardTitle>Stammdaten</CardTitle>
+                        <CardDescription>Diese Informationen werden für die Verwaltung Ihres Kontos verwendet.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
@@ -257,6 +270,21 @@ export default function SettingsPage() {
                                 <Input id="website" type="url" value={profileData.website} onChange={handleProfileChange} />
                             </div>
                         </div>
+                    </CardContent>
+                     <CardFooter className="flex justify-end">
+                        <Button onClick={() => handleSave('master-data')} disabled={isSaving}>
+                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                        </Button>
+                    </CardFooter>
+                    </Card>
+                </TabsContent>
+                <TabsContent value="public-profile">
+                    <Card>
+                    <CardHeader>
+                        <CardTitle>Öffentliches Profil</CardTitle>
+                        <CardDescription>Diese Informationen werden öffentlich angezeigt, nachdem sie vom Admin genehmigt wurden.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-6">
                         <div className="space-y-2">
                             <Label htmlFor="description">Beschreibung</Label>
                             <Textarea id="description" value={profileData.description} onChange={handleProfileChange} rows={4} />
@@ -289,7 +317,7 @@ export default function SettingsPage() {
                         </div>
                     </CardContent>
                      <CardFooter className="flex justify-end">
-                        <Button onClick={() => handleSave('profile')} disabled={isSaving}>
+                        <Button onClick={() => handleSave('public-profile')} disabled={isSaving}>
                             {isSaving ? 'Wird gespeichert...' : 'Änderungen zur Prüfung einreichen'}
                         </Button>
                     </CardFooter>
