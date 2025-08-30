@@ -115,7 +115,6 @@ export default function Home() {
             <HeroSection />
             <ServiceCategories />
             <FeaturedSalonsSection />
-            <StatsSection />
             <BenefitsSection />
             <TrendingAndNewSection />
             <PlatformSection />
@@ -128,6 +127,7 @@ export default function Home() {
             <VipServiceSection />
             <ShopSection />
             <SalonsSection />
+            <StatsSection />
             <FaqSection />
             <ContactSection />
           </>
