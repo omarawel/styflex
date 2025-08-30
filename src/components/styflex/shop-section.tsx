@@ -8,18 +8,8 @@ import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
-import { getHomepageImages } from "@/lib/firebase/homepage-service";
-import type { ImageType } from "@/app/admin/homepage-images/page";
+import { getProducts, type Product } from "@/lib/firebase/product-service";
 import { Skeleton } from "../ui/skeleton";
-
-interface Product {
-    name: string;
-    brand: string;
-    price: string;
-    description: string;
-    imgSrc: string;
-    hint: string;
-}
 
 export function ShopSection() {
   const { t } = useLanguage();
@@ -30,24 +20,35 @@ export function ShopSection() {
 
   useEffect(() => {
     async function fetchProducts() {
-      const imagesData = await getHomepageImages();
-      const defaultProducts = t('products');
-      const dbProducts: ImageType[] = imagesData?.shop?.images || [];
-
-      const mergedProducts = defaultProducts.map((product: Product, index: number) => {
-          const dbProduct = dbProducts[index];
-          return dbProduct ? { ...product, name: dbProduct.title, imgSrc: dbProduct.imgSrc, hint: dbProduct.hint } : product;
-      });
-
-      setProducts(mergedProducts);
-      setLoading(false);
+        try {
+            setLoading(true);
+            const fetchedProducts = await getProducts();
+            setProducts(fetchedProducts);
+        } catch (error) {
+            console.error("Failed to fetch products:", error);
+            toast({
+                title: "Fehler",
+                description: "Produkte konnten nicht geladen werden.",
+                variant: "destructive"
+            });
+        } finally {
+            setLoading(false);
+        }
     }
     fetchProducts();
-  }, [t]);
+  }, [toast]);
 
 
-  const handleAddToCart = (product: any) => {
-    addToCart(product);
+  const handleAddToCart = (product: Product) => {
+    // Adapt the product structure for the cart context
+    const cartProduct = {
+      ...product,
+      price: `€${product.price.toFixed(2)}`,
+      description: product.description || '',
+      imgSrc: product.imgSrc || "https://placehold.co/400x300",
+      hint: product.name.toLowerCase(),
+    };
+    addToCart(cartProduct);
     toast({
       title: "Produkt hinzugefügt",
       description: `${product.name} wurde zum Warenkorb hinzugefügt.`,
@@ -55,19 +56,19 @@ export function ShopSection() {
   };
 
   const renderProductCard = (product: Product) => (
-    <div key={product.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20 h-full">
+    <div key={product.id} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20 h-full">
         <Image 
-            src={product.imgSrc}
+            src={product.imgSrc || "https://placehold.co/400x300"}
             alt={product.name}
             width={400}
             height={300}
-            data-ai-hint={product.hint}
+            data-ai-hint={product.name.toLowerCase()}
             className="w-full h-56 object-cover" 
         />
         <div className="p-6 flex flex-col flex-grow">
             <h3 className="text-xl font-bold text-foreground mb-2">{product.name}</h3>
             <p className="text-sm text-muted-foreground mb-2">{product.brand}</p>
-            <p className="text-2xl font-bold text-primary mb-4">{product.price}</p>
+            <p className="text-2xl font-bold text-primary mb-4">€{product.price.toFixed(2)}</p>
             <p className="text-muted-foreground mb-6 flex-grow">{product.description}</p>
             <Button className="w-full text-lg mt-auto" onClick={() => handleAddToCart(product)}>{t('addToCart')}</Button>
         </div>
@@ -95,13 +96,13 @@ export function ShopSection() {
 
         {/* Mobile Carousel */}
         <div className="md:hidden">
-            <Carousel opts={{ loop: true }} className="w-full max-w-xs mx-auto">
+            <Carousel opts={{ loop: products.length > 1 }} className="w-full max-w-xs mx-auto">
                 <CarouselContent>
                     {loading ? (
                         <CarouselItem><Skeleton className="h-[500px] w-full rounded-2xl" /></CarouselItem>
                     ) : (
                         products.map((product) => (
-                            <CarouselItem key={product.name} className="basis-full">
+                            <CarouselItem key={product.id} className="basis-full">
                                 <div className="p-1 h-full">
                                    {renderProductCard(product)}
                                 </div>
@@ -109,12 +110,20 @@ export function ShopSection() {
                         ))
                     )}
                 </CarouselContent>
-                <div className="flex justify-center items-center gap-4 mt-4">
-                    <CarouselPrevious />
-                    <CarouselNext />
-                </div>
+                 {products.length > 1 && (
+                    <div className="flex justify-center items-center gap-4 mt-4">
+                        <CarouselPrevious />
+                        <CarouselNext />
+                    </div>
+                 )}
             </Carousel>
         </div>
+        
+         {products.length === 0 && !loading && (
+            <div className="text-center text-muted-foreground bg-card p-8 rounded-lg">
+                <p>Im Moment sind keine Produkte verfügbar. Schauen Sie bald wieder vorbei!</p>
+            </div>
+        )}
         
         <div className="text-center mt-12">
             <Button variant="outline" size="lg">{t('seeMore')}</Button>
