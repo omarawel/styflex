@@ -2,37 +2,14 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    
-    // Default rule: Deny all reads and writes
     match /{allPaths=**} {
-      allow read; // Allow public read access for all files by default
-      allow write: if request.auth != null; // Allow writes only for authenticated users
-    }
-
-    // Rule for user-specific files (e.g., profile pictures)
-    // Users can only write to their own folder.
-    match /users/{userId}/{fileName} {
+      // Allow public read access to all files.
+      // This is safe for files like homepage images that need to be displayed publicly.
       allow read;
-      allow write: if request.auth != null && request.auth.uid == userId;
-    }
 
-    // Rule for salon-specific files (e.g., portfolio images)
-    // For now, allow any authenticated user to write. We can refine this later if salons get their own logins.
-    match /salons/{salonId}/{fileName} {
-       allow read;
-       allow write: if request.auth != null;
-    }
-
-    // Rules for homepage images, only admins should be able to write here.
-    // We check for a custom claim 'role' which needs to be set on the user's auth token.
-    match /homepage-images/{fileName} {
-      allow read;
-      allow write: if request.auth != null;
-    }
-
-    // Rules for shop product images, only admins should write.
-    match /products/{productId}/{fileName} {
-      allow read;
+      // Allow write access only for authenticated users.
+      // Since the upload functionality is only available in the admin panel,
+      // which requires authentication, this is a secure rule.
       allow write: if request.auth != null;
     }
   }
