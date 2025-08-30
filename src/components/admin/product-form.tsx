@@ -25,7 +25,6 @@ interface ProductFormProps {
 export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFormProps) {
     const { toast } = useToast();
     const [isSaving, setIsSaving] = useState(false);
-    const [previewImage, setPreviewImage] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<ProductSchemaType>({
@@ -41,6 +40,8 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
         }
     });
 
+    const imgSrcValue = form.watch('imgSrc');
+
     useEffect(() => {
         if (product) {
             form.reset({
@@ -52,12 +53,10 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
                 description: product.description || '',
                 imgSrc: product.imgSrc || '',
             });
-            setPreviewImage(product.imgSrc || null);
         } else {
             form.reset({
                  name: '', brand: '', price: 0, stock: 0, rating: 4.5, description: '', imgSrc: ''
             });
-            setPreviewImage(null);
         }
     }, [product, form, isOpen]);
 
@@ -67,8 +66,7 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
             const reader = new FileReader();
             reader.onload = (e) => {
                 const result = e.target?.result as string;
-                setPreviewImage(result);
-                form.setValue('imgSrc', result);
+                form.setValue('imgSrc', result, { shouldValidate: true });
             };
             reader.readAsDataURL(file);
         }
@@ -159,19 +157,34 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
                         </div>
                         <div className="space-y-2">
                              <Label>Bild</Label>
-                             <div className="flex items-center gap-4">
+                             <div className="flex items-center gap-4 p-2 border rounded-md">
                                 <Image 
-                                    src={previewImage || 'https://placehold.co/100x100'} 
+                                    src={imgSrcValue || 'https://placehold.co/100x100'} 
                                     alt="Produktvorschau" 
                                     width={80} 
                                     height={80} 
                                     className="rounded-md object-cover"
                                 />
-                                 <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
-                                <Button type="button" variant="outline" size="sm" onClick={() => fileInputRef.current?.click()}>
-                                    <Upload className="mr-2 h-4 w-4" />
-                                    Bild ändern
-                                </Button>
+                                <div className="flex-1 space-y-2">
+                                    <FormField
+                                        control={form.control}
+                                        name="imgSrc"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormLabel className="text-xs">Bild-URL</FormLabel>
+                                                <FormControl>
+                                                    <Input placeholder="https://..." {...field} />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
+                                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                                    <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => fileInputRef.current?.click()}>
+                                        <Upload className="mr-2 h-4 w-4" />
+                                        Oder Datei hochladen
+                                    </Button>
+                                </div>
                              </div>
                         </div>
                         
