@@ -28,6 +28,7 @@ interface AuthUser extends User {
   role?: string;
   onboardingCompleted?: boolean;
   approved?: boolean;
+  profileStatus?: 'approved' | 'pending_changes' | 'rejected';
   subscription?: Subscription;
   [key: string]: any; // Allow for other properties from Firestore
 }
@@ -130,6 +131,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
     if (role === 'salon') {
       userData.approved = false;
+      userData.profileStatus = 'approved'; // Start with an approved (empty) profile
     }
 
     await setDoc(userDocRef, userData);

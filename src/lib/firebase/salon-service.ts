@@ -1,9 +1,21 @@
 
 'use server';
 
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
-import { db } from "./config";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, getCountFromServer, DocumentData } from "firebase/firestore";
+import { db, storage } from "./config";
 import type { SalonService, ServiceSchemaType } from "@/lib/types/salon-service";
+import { ref, uploadString, getDownloadURL } from 'firebase/storage';
+
+// Helper to upload an image if it's a new data URI
+async function uploadImage(uid: string, imageType: 'profile' | 'gallery', dataUrl: string, index?: number): Promise<string> {
+    if (dataUrl.startsWith('data:')) {
+        const path = imageType === 'gallery' ? `salon-profiles/${uid}/gallery_${index}_${Date.now()}` : `salon-profiles/${uid}/profile_${Date.now()}`;
+        const storageRef = ref(storage, path);
+        const snapshot = await uploadString(storageRef, dataUrl, 'data_url');
+        return getDownloadURL(snapshot.ref);
+    }
+    return dataUrl; // It's already a URL
+}
 
 // Get all services for a salon
 export async function getSalonServices(salonId: string): Promise<SalonService[]> {
@@ -35,7 +47,54 @@ export async function deleteSalonService(salonId: string, serviceId: string): Pr
 }
 
 // Update salon profile data
-export async function updateSalonProfile(uid: string, data: object): Promise<void> {
+export async function updateSalonProfile(uid: string, data: any): Promise<void> {
     const userDocRef = doc(db, "users", uid);
-    await updateDoc(userDocRef, data);
+    const processedData = { ...data };
+
+    // Handle profile picture upload
+    if (processedData.profilePictureUrl && processedData.profilePictureUrl.startsWith('data:')) {
+        processedData.profilePictureUrl = await uploadImage(uid, 'profile', processedData.profilePictureUrl);
+    }
+
+    // Handle gallery images upload
+    if (processedData.galleryImageUrls && Array.isArray(processedData.galleryImageUrls)) {
+        processedData.galleryImageUrls = await Promise.all(
+            processedData.galleryImageUrls.map((url: string, index: number) => 
+                url.startsWith('data:') ? uploadImage(uid, 'gallery', url, index) : url
+            )
+        );
+    }
+    
+    // Set status to pending for admin review, unless it's just saving settings
+    if (data.profilePictureUrl || data.galleryImageUrls || data.specialties) {
+       processedData.profileStatus = 'pending_changes';
+    }
+
+
+    await updateDoc(userDocRef, processedData);
+}
+
+
+// Admin function to get salons with pending profile changes
+export async function getPendingProfileApprovals(): Promise<any[]> {
+    const usersRef = collection(db, "users");
+    const q = query(usersRef, where("role", "==", "salon"), where("profileStatus", "==", "pending_changes"));
+    const querySnapshot = await getDocs(q);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+}
+
+
+// Admin function to approve or reject profile changes
+export async function setProfileStatus(uid: string, status: 'approved' | 'rejected'): Promise<void> {
+    const userDocRef = doc(db, "users", uid);
+    const updateData: { profileStatus: 'approved' | 'rejected'; lastAction?: any } = {
+        profileStatus: status
+    };
+
+    if (status === 'rejected') {
+        // Here you might want to revert changes or add a rejection reason field.
+        // For now, we just mark it as rejected.
+    }
+    
+    await updateDoc(userDocRef, updateData);
 }

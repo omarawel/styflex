@@ -4,7 +4,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2, Star } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2, Star, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { AdminHeader } from "@/components/admin/admin-header";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUsers, getActiveSalons, type AdminUser } from "@/lib/firebase/admin-service";
+import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUsers, getActiveSalons, type AdminUser, getPendingProfileApprovals } from "@/lib/firebase/admin-service";
 import { getRecentContactMessages, type ContactMessage } from "@/lib/firebase/contact-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -64,6 +64,7 @@ function AdminDashboardPageLoader() {
 export default function AdminDashboardPage() {
     const [recentUsers, setRecentUsers] = useState<AdminUser[]>([]);
     const [pendingSalons, setPendingSalons] = useState<AdminUser[]>([]);
+    const [pendingProfiles, setPendingProfiles] = useState<AdminUser[]>([]);
     const [totalUsers, setTotalUsers] = useState(0);
     const [activeSalons, setActiveSalons] = useState(0);
     const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
@@ -74,9 +75,10 @@ export default function AdminDashboardPage() {
     const fetchData = async () => {
         try {
             setLoading(true);
-            const [users, salons, totalUsersCount, activeSalonsCount, messages, requests] = await Promise.all([
+            const [users, salons, profiles, totalUsersCount, activeSalonsCount, messages, requests] = await Promise.all([
                 getRecentUsers(3),
                 getPendingSalons(),
+                getPendingProfileApprovals(),
                 getTotalUsers(),
                 getActiveSalons(),
                 getRecentContactMessages(50),
@@ -84,6 +86,7 @@ export default function AdminDashboardPage() {
             ]);
             setRecentUsers(users);
             setPendingSalons(salons);
+            setPendingProfiles(profiles);
             setTotalUsers(totalUsersCount);
             setActiveSalons(activeSalonsCount);
             setContactMessages(messages);
@@ -200,13 +203,15 @@ export default function AdminDashboardPage() {
            <Card>
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                        <FileDown className="w-5 h-5" />
-                        Finanzberichte
+                        <CheckCircle className="w-5 h-5" />
+                        Profil-Freigaben
                     </CardTitle>
-                    <CardDescription>Generieren Sie monatliche oder jährliche Berichte.</CardDescription>
+                    <CardDescription>Überprüfen Sie Salon-Profiländerungen.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <Button className="w-full">Monatsbericht herunterladen</Button>
+                    <Button asChild className="w-full">
+                        <Link href="/admin/approvals">Zu den Freigaben ({pendingProfiles.length})</Link>
+                    </Button>
                 </CardContent>
             </Card>
         </div>
@@ -493,5 +498,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-
-    

@@ -14,7 +14,8 @@ import { db } from '@/lib/firebase/config';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { Clock } from 'lucide-react';
+import { Clock, AlertTriangle } from 'lucide-react';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface SalonBooking {
   id: string;
@@ -109,9 +110,34 @@ export function SalonDashboard() {
     fetchTodaysBookings();
   }, [user]);
 
+  const showPendingApprovalAlert = user?.approved === false;
+  const showPendingChangesAlert = user?.profileStatus === 'pending_changes';
+
+
   return (
     <div className="flex flex-col gap-8 p-4 md:p-8">
         <SalonWelcomeHeader />
+
+        {showPendingApprovalAlert && (
+            <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Ihr Salon wartet auf Freischaltung</AlertTitle>
+                <AlertDescription>
+                    Ihr Salonprofil wurde noch nicht vom Administrator genehmigt. Sie können Ihr Profil vervollständigen, aber es ist noch nicht öffentlich sichtbar.
+                </AlertDescription>
+            </Alert>
+        )}
+
+        {showPendingChangesAlert && (
+             <Alert>
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Ihre Profiländerungen werden überprüft</AlertTitle>
+                <AlertDescription>
+                    Die von Ihnen vorgenommenen Änderungen am öffentlichen Profil werden derzeit vom Admin-Team geprüft und sind in Kürze sichtbar.
+                </AlertDescription>
+            </Alert>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <SalonStatsCards />
         </div>

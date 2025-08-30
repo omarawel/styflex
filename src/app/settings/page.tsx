@@ -9,13 +9,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from "@/components/ui/badge";
-import { Check, Star } from "lucide-react";
+import { Check, Star, Upload, X } from "lucide-react";
 import { ServiceManager } from "@/components/settings/service-manager";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { updateSalonProfile } from "@/lib/firebase/salon-service";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
 
 const timeOptions = [
     'geschlossen', '08:00 - 17:00', '09:00 - 18:00', '10:00 - 19:00', '11:00 - 20:00',
@@ -38,9 +39,56 @@ type ProfileData = {
     website: string;
     description: string;
     specialties: string;
+    profilePictureUrl: string;
+    galleryImageUrls: string[];
 };
 
 type OpeningHours = typeof initialOpeningHours;
+
+function ImageUploader({ label, imageUrl, onImageChange, onImageRemove }: { label: string, imageUrl: string, onImageChange: (dataUrl: string) => void, onImageRemove?: () => void }) {
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                if (event.target?.result) {
+                    onImageChange(event.target.result as string);
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    return (
+        <div className="space-y-2">
+            <Label>{label}</Label>
+            <div className="flex items-center gap-4 p-2 border rounded-lg">
+                <Image
+                    src={imageUrl || 'https://placehold.co/400x300'}
+                    alt={label}
+                    width={120}
+                    height={90}
+                    className="rounded-md object-cover aspect-[4/3]"
+                />
+                <div className="flex-1 space-y-2">
+                    <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+                    <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
+                        <Upload className="mr-2 h-4 w-4" />
+                        Bild ändern
+                    </Button>
+                    {onImageRemove && (
+                        <Button type="button" variant="ghost" size="sm" className="w-full text-destructive" onClick={onImageRemove}>
+                             <X className="mr-2 h-4 w-4" />
+                            Entfernen
+                        </Button>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
 
 export default function SettingsPage() {
     const { user, loading, refreshUser } = useAuth();
@@ -53,6 +101,8 @@ export default function SettingsPage() {
         website: '',
         description: '',
         specialties: '',
+        profilePictureUrl: '',
+        galleryImageUrls: [],
     });
     const [openingHours, setOpeningHours] = useState<OpeningHours>(initialOpeningHours);
     const [isSaving, setIsSaving] = useState(false);
@@ -67,6 +117,8 @@ export default function SettingsPage() {
                 website: user.website || '',
                 description: user.description || '',
                 specialties: user.specialties || '',
+                profilePictureUrl: user.profilePictureUrl || '',
+                galleryImageUrls: user.galleryImageUrls || [],
             });
             setOpeningHours(user.openingHours || initialOpeningHours);
         }
@@ -76,19 +128,51 @@ export default function SettingsPage() {
         const { id, value } = e.target;
         setProfileData(prev => ({ ...prev, [id]: value }));
     };
+    
+    const handleProfilePictureChange = (dataUrl: string) => {
+        setProfileData(prev => ({ ...prev, profilePictureUrl: dataUrl }));
+    };
+
+    const handleGalleryImageChange = (dataUrl: string, index: number) => {
+        setProfileData(prev => {
+            const newGallery = [...prev.galleryImageUrls];
+            newGallery[index] = dataUrl;
+            return { ...prev, galleryImageUrls: newGallery };
+        });
+    };
+    
+    const addGallerySlot = () => {
+         if (profileData.galleryImageUrls.length < 4) {
+            setProfileData(prev => ({ ...prev, galleryImageUrls: [...prev.galleryImageUrls, ''] }));
+        }
+    };
+
+    const removeGalleryImage = (index: number) => {
+        setProfileData(prev => ({
+            ...prev,
+            galleryImageUrls: prev.galleryImageUrls.filter((_, i) => i !== index),
+        }));
+    };
+
 
     const handleOpeningHoursChange = (day: keyof OpeningHours, value: string) => {
         setOpeningHours(prev => ({ ...prev, [day]: value }));
     };
 
-    const handleSave = async () => {
+    const handleSave = async (tab: string) => {
         if (!user) return;
         setIsSaving(true);
         try {
             let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
-            if (activeTab === 'profile') {
+            if (tab === 'profile') {
                 dataToSave = { ...profileData };
-            } else if (activeTab === 'hours') {
+            } else if (tab === 'public-profile') {
+                dataToSave = { 
+                    profilePictureUrl: profileData.profilePictureUrl,
+                    galleryImageUrls: profileData.galleryImageUrls.filter(Boolean), // Filter out empty slots
+                    specialties: profileData.specialties,
+                };
+            } else if (tab === 'hours') {
                 dataToSave = { openingHours };
             }
 
@@ -97,7 +181,7 @@ export default function SettingsPage() {
 
             toast({
                 title: "Gespeichert!",
-                description: "Ihre Änderungen wurden erfolgreich gespeichert.",
+                description: "Ihre Änderungen wurden erfolgreich gespeichert und zur Überprüfung eingereicht.",
             });
         } catch (error) {
             toast({
@@ -143,9 +227,10 @@ export default function SettingsPage() {
             <h1 className="text-3xl font-bold">Salon-Einstellungen</h1>
             <p className="text-muted-foreground">Verwalten Sie hier Ihr öffentliches Profil und Ihre Salon-Details.</p>
         </div>
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="grid grid-cols-1 md:grid-cols-5 gap-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="grid grid-cols-1 md:grid-cols-5 gap-8">
             <TabsList className="md:col-span-1 flex flex-col h-auto items-stretch bg-transparent p-0 border-0">
                 <TabsTrigger value="profile">Profil</TabsTrigger>
+                <TabsTrigger value="public-profile">Öffentliches Profil & Bilder</TabsTrigger>
                 <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
                 <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
                 <TabsTrigger value="subscription">Abonnement & Badge</TabsTrigger>
@@ -180,11 +265,52 @@ export default function SettingsPage() {
                             <Label htmlFor="description">Beschreibung</Label>
                             <Textarea id="description" value={profileData.description} onChange={handleProfileChange} rows={4} />
                         </div>
-                        <div className="space-y-2">
-                            <Label htmlFor="specialties">Spezialgebiete</Label>
-                            <Input id="specialties" value={profileData.specialties} onChange={handleProfileChange} />
-                        </div>
                     </CardContent>
+                     <CardFooter className="flex justify-end">
+                        <Button onClick={() => handleSave('profile')} disabled={isSaving}>
+                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                        </Button>
+                    </CardFooter>
+                    </Card>
+                </TabsContent>
+                 <TabsContent value="public-profile">
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Öffentliches Profil & Bilder</CardTitle>
+                            <CardDescription>Diese Inhalte werden auf Ihrer öffentlichen Salon-Seite angezeigt, nachdem sie vom Admin genehmigt wurden.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-6">
+                            <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} />
+                            
+                            <div>
+                                <Label>Bildergalerie (bis zu 4 Bilder)</Label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
+                                    {profileData.galleryImageUrls.map((url, index) => (
+                                        <ImageUploader 
+                                            key={index} 
+                                            label={`Galeriebild ${index + 1}`} 
+                                            imageUrl={url} 
+                                            onImageChange={(dataUrl) => handleGalleryImageChange(dataUrl, index)}
+                                            onImageRemove={() => removeGalleryImage(index)}
+                                        />
+                                    ))}
+                                </div>
+                                {profileData.galleryImageUrls.length < 4 && (
+                                    <Button type="button" variant="outline" className="mt-4" onClick={addGallerySlot}>
+                                        Weiteres Bild hinzufügen
+                                    </Button>
+                                )}
+                            </div>
+                             <div className="space-y-2">
+                                <Label htmlFor="specialties">Spezialgebiete (durch Komma getrennt)</Label>
+                                <Input id="specialties" value={profileData.specialties} onChange={handleProfileChange} placeholder="z.B. Balayage, Herrenhaarschnitt" />
+                            </div>
+                        </CardContent>
+                         <CardFooter className="flex justify-end">
+                            <Button onClick={() => handleSave('public-profile')} disabled={isSaving}>
+                                {isSaving ? 'Wird gespeichert...' : 'Änderungen zur Prüfung einreichen'}
+                            </Button>
+                        </CardFooter>
                     </Card>
                 </TabsContent>
                 <TabsContent value="services">
@@ -226,6 +352,11 @@ export default function SettingsPage() {
                             ))}
                         </div>
                     </CardContent>
+                     <CardFooter className="flex justify-end">
+                        <Button onClick={() => handleSave('hours')} disabled={isSaving}>
+                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                        </Button>
+                    </CardFooter>
                     </Card>
                 </TabsContent>
                 <TabsContent value="subscription">
@@ -275,13 +406,6 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
                 </TabsContent>
-                 {activeTab !== 'services' && activeTab !== 'subscription' && (
-                    <div className="mt-6 flex justify-end">
-                        <Button onClick={handleSave} disabled={isSaving}>
-                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
-                        </Button>
-                    </div>
-                )}
             </div>
         </Tabs>
       </div>
