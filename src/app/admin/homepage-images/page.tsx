@@ -130,7 +130,7 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { imag
 
     return (
         <div className="space-y-4 p-4 border rounded-lg">
-            <Image src={image.imgSrc || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
+            <Image src={image.imgSrc.trim() || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
              <div className="space-y-2">
                 <Label htmlFor={`url-${image.id}`}>Bild-URL</Label>
                 <Input id={`url-${image.id}`} value={image.imgSrc.startsWith('data:') ? '' : image.imgSrc} onChange={(e) => onImageChange(image.id, e.target.value)} placeholder="https://example.com/image.png" />
@@ -354,3 +354,5 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
+
+    
