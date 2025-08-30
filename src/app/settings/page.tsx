@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +10,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from "@/components/ui/badge";
 import { Check, Star } from "lucide-react";
+import { ServiceManager } from "@/components/settings/service-manager";
+import { useAuth } from "@/context/auth-context";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const timeOptions = [
     'geschlossen', '08:00 - 17:00', '09:00 - 18:00', '10:00 - 19:00', '11:00 - 20:00',
@@ -24,6 +29,32 @@ const openingHours = {
 };
 
 export default function SettingsPage() {
+    const { user, loading } = useAuth();
+
+    if (loading || !user) {
+        return (
+            <div className="p-4 md:p-8">
+                 <div className="max-w-6xl mx-auto">
+                    <div className="mb-8">
+                        <Skeleton className="h-8 w-1/2 mb-2" />
+                        <Skeleton className="h-4 w-3/4" />
+                    </div>
+                     <div className="grid grid-cols-1 md:grid-cols-5 gap-8">
+                         <div className="md:col-span-1 space-y-2">
+                             <Skeleton className="h-10 w-full" />
+                             <Skeleton className="h-10 w-full" />
+                             <Skeleton className="h-10 w-full" />
+                             <Skeleton className="h-10 w-full" />
+                         </div>
+                         <div className="md:col-span-4">
+                             <Skeleton className="h-96 w-full" />
+                         </div>
+                     </div>
+                 </div>
+            </div>
+        )
+    }
+
   return (
     <div className="p-4 md:p-8">
       <div className="max-w-6xl mx-auto">
@@ -32,14 +63,12 @@ export default function SettingsPage() {
             <p className="text-muted-foreground">Verwalten Sie hier Ihr öffentliches Profil und Ihre Salon-Details.</p>
         </div>
         <Tabs defaultValue="profile" className="grid grid-cols-1 md:grid-cols-5 gap-8">
-            <div className="md:col-span-1">
-                 <TabsList className="flex flex-col h-auto items-stretch bg-transparent p-0 border-0">
-                    <TabsTrigger value="profile">Profil</TabsTrigger>
-                    <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
-                    <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
-                    <TabsTrigger value="subscription">Abonnement & Badge</TabsTrigger>
-                 </TabsList>
-            </div>
+            <TabsList className="md:col-span-1 flex flex-col h-auto items-stretch bg-transparent p-0 border-0">
+                <TabsTrigger value="profile">Profil</TabsTrigger>
+                <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
+                <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
+                <TabsTrigger value="subscription">Abonnement & Badge</TabsTrigger>
+            </TabsList>
             <div className="md:col-span-4">
                 <TabsContent value="profile">
                     <Card>
@@ -83,11 +112,8 @@ export default function SettingsPage() {
                         <CardTitle>Dienstleistungen verwalten</CardTitle>
                         <CardDescription>Fügen Sie Ihre Dienstleistungen hinzu, bearbeiten oder entfernen Sie sie.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        {/* Placeholder for service management UI */}
-                        <div className="border-2 border-dashed rounded-lg h-64 flex items-center justify-center">
-                            <p className="text-muted-foreground text-center">Hier können Sie bald Ihre Dienstleistungen verwalten.</p>
-                        </div>
+                    <CardContent>
+                       <ServiceManager salonId={user.uid} />
                     </CardContent>
                     </Card>
                 </TabsContent>
