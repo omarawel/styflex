@@ -28,12 +28,18 @@ export function IndustryChoice() {
       const defaultTestimonials = t('testimonialsList');
       const dbImage: ImageType = imagesData?.industryChoice?.images?.[0];
 
-      if (dbImage) {
-        // Replace the image in the first testimonial with the one from the DB
-        defaultTestimonials[0] = { ...defaultTestimonials[0], imgSrc: dbImage.imgSrc, hint: dbImage.hint };
+      let finalTestimonials = defaultTestimonials;
+
+      if (dbImage?.imgSrc) {
+        // Apply the single DB image to ALL testimonials
+        finalTestimonials = defaultTestimonials.map((testimonial: Testimonial) => ({
+            ...testimonial,
+            imgSrc: dbImage.imgSrc,
+            hint: dbImage.hint,
+        }));
       }
       
-      setTestimonials(defaultTestimonials);
+      setTestimonials(finalTestimonials);
       setLoading(false);
     }
     fetchTestimonials();
