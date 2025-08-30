@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -12,6 +13,7 @@ import { useCart } from '@/context/cart-context';
 import Image from 'next/image';
 import { Trash2 } from 'lucide-react';
 import { Separator } from '../ui/separator';
+import Link from 'next/link';
 
 export function CartSheet() {
   const { isCartOpen, setIsCartOpen, cartItems, removeFromCart, getCartTotal, getCartDiscount } = useCart();
@@ -88,7 +90,9 @@ export function CartSheet() {
                 <p>€{(total - discount).toFixed(2)}</p>
               </div>
             </div>
-            <Button className="w-full">Zur Kasse</Button>
+            <Button asChild className="w-full" onClick={() => setIsCartOpen(false)}>
+              <Link href="/checkout">Zur Kasse</Link>
+            </Button>
             <Button variant="outline" className="w-full" onClick={() => setIsCartOpen(false)}>
               Weiter einkaufen
             </Button>
