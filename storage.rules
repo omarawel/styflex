@@ -1,38 +1,29 @@
+
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
   
-    // Helper function to get user role from Firestore.
-    // This allows storage rules to make decisions based on user roles stored in Firestore.
-    function getUserRole(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.role;
-    }
-
-    // Helper function to check if the user is an admin.
-    function isAdmin() {
-      return request.auth != null && getUserRole(request.auth.uid) == 'admin';
-    }
-
-    // Allow public read access to all files. This is necessary for images to be displayed on the public website.
-    match /{allPaths=**} {
-      allow read;
-    }
-
-    // Only admins can upload images for the homepage.
+    // Allow public read access to homepage images uploaded by admin
     match /homepage-images/{allPaths=**} {
-      allow write: if isAdmin();
+      allow read: if true;
+    }
+    
+    // Allow public read access to product images uploaded by admin
+    match /products/{allPaths=**} {
+      allow read: if true;
     }
 
-    // Only admins can upload product images.
-    match /products/{productId}/{allPaths=**} {
-      allow write: if isAdmin();
+    // Allow a signed-in user to read and write to their own profile folder.
+    // The folder is named after their user ID (uid).
+    match /salon-profiles/{uid}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.uid == uid;
     }
-
-    // Authenticated users can only write to their own folder, identified by their UID.
-    // This is useful for user-specific content like profile pictures.
-    match /users/{userId}/{allPaths=**} {
-      allow write: if request.auth != null && request.auth.uid == userId;
+    
+    // Deny all other access
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
