@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, Home } from "lucide-react";
+import { LogOut, Home, Gem } from "lucide-react";
+import { Badge } from "../ui/badge";
 
 export function WelcomeHeader() {
   const { user, signOut } = useAuth();
@@ -16,18 +17,30 @@ export function WelcomeHeader() {
     router.push('/');
   };
 
-  // Extract a username from the email, fallback to 'Alex' if no user
-  const username = user?.email ? user.email.split('@')[0] : 'Alex';
+  const username = user?.name || user?.email?.split('@')[0] || 'Alex';
   const capitalizedUsername = username.charAt(0).toUpperCase() + username.slice(1);
+
+  const subscription = user?.subscription;
 
   return (
     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
       <div>
-        <h1 className="text-3xl font-bold text-foreground">Welcome back, {capitalizedUsername}!</h1>
-        <p className="text-muted-foreground">Here's what's happening with your beauty schedule today.</p>
+        <h1 className="text-3xl font-bold text-foreground">Willkommen zurück, {capitalizedUsername}!</h1>
+        <div className="flex items-center gap-2 mt-2">
+            <p className="text-muted-foreground">Dein aktueller Plan:</p>
+            {subscription ? (
+                <Badge variant="secondary" className="gap-2">
+                    <Gem className="h-3 w-3" />
+                    <span className="capitalize">{subscription.plan}</span>
+                    <span>({subscription.remainingServices} Leistungen übrig)</span>
+                </Badge>
+            ) : (
+                <Badge variant="outline">Kein aktives Abo</Badge>
+            )}
+        </div>
       </div>
       <div className="flex items-center gap-2 flex-wrap">
-        <Button>Book New Appointment</Button>
+        <Button>Neuen Termin buchen</Button>
         <Button asChild variant="outline">
             <Link href="/">
                 <Home className="mr-2 h-4 w-4" />

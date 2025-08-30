@@ -7,13 +7,15 @@ import { useLanguage } from "@/context/language-context";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { Check, User, Calendar as CalendarIcon, Clock, CheckCircle } from "lucide-react";
 import { useAuth } from '@/context/auth-context';
-import { collection, addDoc, serverTimestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, doc, runTransaction } from "firebase/firestore";
 import { db } from '@/lib/firebase/config';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
 
 export type BookingState = {
   salon: string;
+  salonId: string;
   services: string[];
   step: number;
   selectedServices: string[];
@@ -60,6 +62,7 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
     const router = useRouter();
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isCheckingAuth, setIsCheckingAuth] = useState(false);
+    const [showUpgradeAlert, setShowUpgradeAlert] = useState(false);
     
     const handleToggleService = (service: string) => {
         const newSelectedServices = booking.selectedServices.includes(service)
@@ -84,7 +87,6 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
     const handleConfirmBooking = async () => {
         setIsCheckingAuth(true);
 
-        // This gives the auth state a moment to settle if it's still loading
         if (authLoading) {
             await new Promise(resolve => setTimeout(resolve, 500));
         }
@@ -109,20 +111,50 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
             return;
         }
 
+        // Check subscription status
+        const userSub = currentUser.subscription;
+        if (!userSub || userSub.remainingServices <= 0) {
+            setShowUpgradeAlert(true);
+            return;
+        }
+
+
         setIsSubmitting(true);
         try {
-            await addDoc(collection(db, "bookings"), {
-                userId: currentUser.uid,
-                salon: booking.salon,
-                services: booking.selectedServices,
-                date: booking.selectedDate,
-                time: booking.selectedTime,
-                createdAt: serverTimestamp(),
+            const userSubRef = doc(db, 'users', currentUser.uid);
+
+            await runTransaction(db, async (transaction) => {
+                const subDoc = await transaction.get(userSubRef);
+                if (!subDoc.exists()) {
+                    throw "Benutzerdokument nicht gefunden!";
+                }
+                const currentRemaining = subDoc.data().subscription?.remainingServices || 0;
+                if (currentRemaining < booking.selectedServices.length) {
+                    throw "Nicht genügend Leistungen verfügbar.";
+                }
+
+                const newRemaining = currentRemaining - booking.selectedServices.length;
+                transaction.update(userSubRef, { "subscription.remainingServices": newRemaining });
+
+                const bookingRef = doc(collection(db, "bookings"));
+                transaction.set(bookingRef, {
+                    userId: currentUser.uid,
+                    salon: booking.salon,
+                    salonId: booking.salonId,
+                    services: booking.selectedServices,
+                    dateTime: booking.selectedDate, // Storing as dateTime
+                    time: booking.selectedTime, // Keep time for easy display
+                    status: "confirmed",
+                    createdAt: serverTimestamp(),
+                });
             });
+
+            await useAuth.getState().refreshUser(); // Refresh user data in context
             setBooking({ ...booking, step: 5 });
+
         } catch (error) {
             console.error("Error adding document: ", error);
-            toast({ title: "Fehler", description: "Ihre Buchung konnte nicht gespeichert werden.", variant: "destructive" });
+            toast({ title: "Fehler", description: `Ihre Buchung konnte nicht gespeichert werden: ${error}`, variant: "destructive" });
         } finally {
             setIsSubmitting(false);
         }
@@ -237,6 +269,21 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                     <Button variant="ghost" onClick={resetBooking}>{t('cancelBooking')}</Button>
                 </div>
             )}
+
+             <AlertDialog open={showUpgradeAlert} onOpenChange={setShowUpgradeAlert}>
+                <AlertDialogContent>
+                    <AlertDialogHeader>
+                        <AlertDialogTitle>Basisleistungen aufgebraucht</AlertDialogTitle>
+                        <AlertDialogDescription>
+                            Ihre im Abonnement enthaltenen Basisleistungen für diesen Monat sind erschöpft. Möchten Sie Ihr Abonnement upgraden, um weitere Termine zu buchen?
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                        <AlertDialogCancel>Später</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => router.push('/dashboard')}>Upgrade</AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
         </div>
     );
 }

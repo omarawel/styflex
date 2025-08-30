@@ -15,12 +15,14 @@ import type { ImageType } from "@/app/admin/homepage-images/page";
 import { Skeleton } from "../ui/skeleton";
 
 interface Salon {
+    id: string;
     name: string,
     location: string,
     imgSrc: string,
     hint: string,
     rating: number,
-    reviews: number
+    reviews: number,
+    services: string[]
 }
 
 export function FeaturedSalonsSection() {
@@ -32,7 +34,7 @@ export function FeaturedSalonsSection() {
   useEffect(() => {
     async function fetchSalons() {
         const imagesData = await getHomepageImages();
-        const defaultSalons = t('featuredSalonsList');
+        const defaultSalons: Salon[] = t('featuredSalonsList').map((s: any, i: number) => ({...s, id: `featured-${i+1}`}));
         const fetchedSalons = imagesData?.featuredSalons?.images || [];
 
         const mergedSalons = defaultSalons.map((salon: Salon, index: number) => {
@@ -47,10 +49,10 @@ export function FeaturedSalonsSection() {
   }, [t]);
 
   const startBooking = (salon: Salon) => {
-    const mockServices = ['Haarschnitt', 'Färben', 'Styling'];
     setBooking({
         salon: salon.name,
-        services: mockServices,
+        salonId: salon.id,
+        services: salon.services,
         step: 1,
         selectedServices: [],
         selectedDate: null,

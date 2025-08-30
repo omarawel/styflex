@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { SalonWelcomeHeader } from './salon-welcome-header';
@@ -20,7 +19,7 @@ import { Clock } from 'lucide-react';
 interface SalonBooking {
   id: string;
   userId: string;
-  userName?: string; // We'll fetch this
+  userName?: string; 
   userEmail?: string;
   services: string[];
   date: Timestamp;
@@ -63,7 +62,7 @@ export function SalonDashboard() {
 
   useEffect(() => {
     const fetchTodaysBookings = async () => {
-        if (!user?.salonName) {
+        if (!user || user.role !== 'salon') {
              setIsLoading(false);
             return;
         };
@@ -75,10 +74,10 @@ export function SalonDashboard() {
 
             const q = query(
                 collection(db, "bookings"),
-                where("salon", "==", user.salonName),
-                where("date", ">=", startOfToday),
-                where("date", "<=", endOfToday),
-                orderBy("date", "asc")
+                where("salonId", "==", user.uid),
+                where("dateTime", ">=", startOfToday),
+                where("dateTime", "<=", endOfToday),
+                orderBy("dateTime", "asc")
             );
             
             const querySnapshot = await getDocs(q);

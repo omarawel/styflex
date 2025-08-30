@@ -31,7 +31,7 @@ export function SalonStatsCards() {
         const endOfToday = endOfDay(today);
         const bookingsQuery = query(
           collection(db, "bookings"),
-          where("salon", "==", user.salonName),
+          where("salonId", "==", user.uid), // Assuming salonId is the user's UID for salons
           where("date", ">=", startOfToday),
           where("date", "<=", endOfToday)
         );
@@ -39,7 +39,7 @@ export function SalonStatsCards() {
         const todaysBookingsCount = bookingsSnapshot.data().count;
 
         // 2. Get total unique clients
-        const allBookingsQuery = query(collection(db, "bookings"), where("salon", "==", user.salonName));
+        const allBookingsQuery = query(collection(db, "bookings"), where("salonId", "==", user.uid));
         const allBookingsSnapshot = await getDocs(allBookingsQuery);
         const uniqueClientIds = new Set(allBookingsSnapshot.docs.map(doc => doc.data().userId));
         const totalClientsCount = uniqueClientIds.size;

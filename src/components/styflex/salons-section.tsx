@@ -15,6 +15,7 @@ import { Skeleton } from "../ui/skeleton";
 import type { ImageType } from "@/app/admin/homepage-images/page";
 
 interface Salon {
+    id: string; // Using a unique ID, can be salon's user UID from Firebase
     name: string;
     badge: string;
     location: string;
@@ -27,6 +28,7 @@ interface Salon {
 
 const defaultSalons: Salon[] = [
   {
+    id: "salon-1",
     name: "Glam Studio Altstadt",
     badge: "Premium Badge",
     location: "Altstadt, Düsseldorf",
@@ -37,6 +39,7 @@ const defaultSalons: Salon[] = [
     reviews: 124,
   },
   {
+    id: "salon-2",
     name: "Chic Salon Oberkassel",
     badge: "Standard Badge",
     location: "Oberkassel, Düsseldorf",
@@ -47,6 +50,7 @@ const defaultSalons: Salon[] = [
     reviews: 88,
   },
   {
+    id: "salon-3",
     name: "Elegance Spa Flingern",
     badge: "Premium Badge",
     location: "Flingern, Düsseldorf",
@@ -86,10 +90,11 @@ export function SalonsSection() {
         salon.services.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
-    const startBooking = (salonName: string, services: string[]) => {
+    const startBooking = (salon: Salon) => {
         setBooking({
-            salon: salonName,
-            services: services,
+            salon: salon.name,
+            salonId: salon.id,
+            services: salon.services.split(', '),
             step: 1,
             selectedServices: [],
             selectedDate: null,
@@ -119,7 +124,7 @@ export function SalonsSection() {
                 </div>
                 <p className="text-muted-foreground mb-1">{salon.location}</p>
                 <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {salon.services}</p>
-                <Button className="w-full mt-auto" onClick={() => startBooking(salon.name, salon.services.split(', '))}>{t('bookNow')}</Button>
+                <Button className="w-full mt-auto" onClick={() => startBooking(salon)}>{t('bookNow')}</Button>
             </div>
         </div>
     );

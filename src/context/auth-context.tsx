@@ -16,11 +16,19 @@ import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firest
 // Zustand for immediate state access
 import { create } from 'zustand';
 
-// Extend the User type to include a custom role property
+interface Subscription {
+    plan: 'basic' | 'premium' | 'pro';
+    remainingServices: number;
+    renewalDate: string; // ISO String
+    stripeSubscriptionId: string;
+}
+
+// Extend the User type to include our custom data
 interface AuthUser extends User {
   role?: string;
   onboardingCompleted?: boolean;
   approved?: boolean;
+  subscription?: Subscription;
   [key: string]: any; // Allow for other properties from Firestore
 }
 
@@ -29,13 +37,35 @@ interface AuthState {
   loading: boolean;
   setUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
+  refreshUser: () => Promise<void>;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+const auth = getAuth(app);
+
+export const useAuthStore = create<AuthState>((set, get) => ({
     user: null,
     loading: true,
     setUser: (user) => set({ user }),
     setLoading: (loading) => set({ loading }),
+    refreshUser: async () => {
+        const currentUser = auth.currentUser;
+        if (currentUser) {
+            set({ loading: true });
+            const userDocRef = doc(db, 'users', currentUser.uid);
+            const userDoc = await getDoc(userDocRef);
+            let userWithData: AuthUser;
+            if (userDoc.exists()) {
+                const userData = userDoc.data();
+                userWithData = { 
+                    ...currentUser, 
+                    ...userData,
+                };
+            } else {
+                userWithData = { ...currentUser, role: 'customer' };
+            }
+            set({ user: userWithData, loading: false });
+        }
+    }
 }));
 
 
@@ -51,10 +81,9 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const auth = getAuth(app);
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
-  const { user, setUser, loading, setLoading } = useAuthStore();
+  const { user, loading } = useAuthStore();
+  const { refreshUser, setUser, setLoading } = useAuthStore.getState();
 
   const fetchUserData = async (firebaseUser: User): Promise<AuthUser> => {
     const userDocRef = doc(db, 'users', firebaseUser.uid);
@@ -66,15 +95,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             ...firebaseUser, 
             ...userData,
             role: userData.role || 'customer',
-            onboardingCompleted: userData.onboardingCompleted || false,
-            approved: userData.approved || false,
         };
     } else {
-        // Fallback if doc doesn't exist for some reason
-        userWithData = { ...firebaseUser, role: 'customer', onboardingCompleted: false, approved: false };
+        userWithData = { ...firebaseUser, role: 'customer' };
     }
-    // Set user state in Zustand store
-    useAuthStore.setState({ user: userWithData });
+    setUser(userWithData);
     return userWithData;
   }
 
@@ -83,21 +108,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       if (firebaseUser) {
         await fetchUserData(firebaseUser);
       } else {
-        useAuthStore.setState({ user: null });
+        setUser(null);
       }
-      useAuthStore.setState({ loading: false });
+      setLoading(false);
     });
     return () => unsubscribe();
-  }, []);
+  }, [setUser, setLoading]);
 
-  const refreshUser = async () => {
-    const currentUser = auth.currentUser;
-    if (currentUser) {
-      useAuthStore.setState({ loading: true });
-      await fetchUserData(currentUser);
-      useAuthStore.setState({ loading: false });
-    }
-  }
 
   const signUp = async (email: string, pass: string, role: string) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
@@ -112,13 +129,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       createdAt: serverTimestamp(),
     };
     if (role === 'salon') {
-      userData.approved = false; // Salons must be approved
+      userData.approved = false;
     }
 
     await setDoc(userDocRef, userData);
 
     const userWithData: AuthUser = { ...firebaseUser, ...userData };
-    useAuthStore.setState({ user: userWithData });
+    setUser(userWithData);
 
     return userCredential;
   };
@@ -133,11 +150,32 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const currentUser = useAuthStore.getState().user;
     if (!currentUser) throw new Error("User not authenticated");
     const userDocRef = doc(db, "users", currentUser.uid);
-    await updateDoc(userDocRef, {
-        ...data,
-        onboardingCompleted: true,
-    });
-    // Refresh user state to reflect completion
+
+    let updateData: any = {
+      ...data,
+      onboardingCompleted: true,
+    };
+
+    // If a plan was selected during customer onboarding, set up the subscription object
+    if (data.selectedPlan && currentUser.role === 'customer') {
+        const plan = data.selectedPlan.toLowerCase();
+        let remainingServices = 0;
+        if (plan === 'basic') remainingServices = 1;
+        if (plan === 'premium') remainingServices = 2;
+        if (plan === 'pro') remainingServices = 3;
+
+        const renewalDate = new Date();
+        renewalDate.setMonth(renewalDate.getMonth() + 1);
+
+        updateData.subscription = {
+            plan: plan,
+            remainingServices: remainingServices,
+            renewalDate: renewalDate.toISOString(),
+            stripeSubscriptionId: `sub_mock_${Date.now()}` // Mock ID
+        }
+    }
+
+    await updateDoc(userDocRef, updateData);
     await refreshUser();
   }
 
@@ -162,18 +200,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-// This hook provides reactive state for components
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  // Subscribe to Zustand store changes
   const { user, loading } = useAuthStore();
   return { ...context, user, loading };
 };
 
-// Add a static property to the hook for direct, non-reactive access to the store
 useAuth.getState = useAuthStore.getState;
-
-    
