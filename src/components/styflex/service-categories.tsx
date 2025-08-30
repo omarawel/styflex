@@ -1,14 +1,34 @@
+
 'use client';
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import { Skeleton } from "../ui/skeleton";
+import type { ImageType } from "@/app/admin/homepage-images/page";
 
 export function ServiceCategories() {
   const [searchTerm, setSearchTerm] = React.useState('');
   const { t } = useLanguage();
+  const [categories, setCategories] = useState<ImageType[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const allCategories = t('serviceCategoriesList');
+  useEffect(() => {
+    async function fetchCategories() {
+      const imagesData = await getHomepageImages();
+      const fetchedCategories = imagesData?.serviceCategories?.images || t('serviceCategoriesList');
+      setCategories(fetchedCategories);
+      setLoading(false);
+    }
+    fetchCategories();
+  }, [t]);
+
+  const allCategories = categories.map(cat => ({
+    name: cat.title,
+    imgSrc: cat.imgSrc,
+    hint: cat.hint,
+  }));
   
   const filteredCategories = allCategories.filter((category: {name: string}) =>
     category.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -31,14 +51,18 @@ export function ServiceCategories() {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-          {filteredCategories.map((category: {name: string, imgSrc: string, hint: string}) => (
-            <div key={category.name} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
-              <Image src={category.imgSrc} alt={category.name} width={300} height={250} data-ai-hint={category.hint} className="w-full h-48 object-cover" />
-              <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-                <p className="text-white text-xl font-bold">{category.name}</p>
+          {loading ? (
+            [...Array(4)].map((_, i) => <Skeleton key={i} className="w-full h-48 rounded-2xl" />)
+          ) : (
+            filteredCategories.map((category: {name: string, imgSrc: string, hint: string}) => (
+              <div key={category.name} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+                <Image src={category.imgSrc} alt={category.name} width={300} height={250} data-ai-hint={category.hint} className="w-full h-48 object-cover" />
+                <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+                  <p className="text-white text-xl font-bold">{category.name}</p>
+                </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
     </section>

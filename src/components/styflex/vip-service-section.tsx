@@ -5,16 +5,32 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { CheckIcon } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { BookingFlow, BookingState } from "./booking-flow";
+import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import { Skeleton } from "../ui/skeleton";
 
 export function VipServiceSection() {
   const { t } = useLanguage();
   const vipFeatures = t('vipFeaturesList');
   const [booking, setBooking] = useState<BookingState | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchImage() {
+        const imagesData = await getHomepageImages();
+        if (imagesData?.vip?.images?.[0]?.imgSrc) {
+            setImageUrl(imagesData.vip.images[0].imgSrc);
+        } else {
+            setImageUrl("https://placehold.co/800x600");
+        }
+        setLoading(false);
+    }
+    fetchImage();
+  }, []);
 
   const startBooking = () => {
-    // Mock services for VIP booking
     const vipServices = ['On-Demand Styling', 'Express-Styling Event', 'Private Wellness'];
     setBooking({
         salon: "VIP Service",
@@ -57,14 +73,16 @@ export function VipServiceSection() {
                 <Button size="lg" className="text-lg" onClick={startBooking}>{t('bookVipService')}</Button>
             </div>
             <div className="order-1 md:order-2">
-                <Image 
-                    src="https://picsum.photos/800/601"
-                    alt={t('vipAlt')}
-                    width={800}
-                    height={600}
-                    data-ai-hint="luxury beauty"
-                    className="rounded-2xl shadow-md w-full" 
-                />
+                 {loading ? <Skeleton className="rounded-2xl w-full aspect-[4/3]" /> : (
+                    <Image 
+                        src={imageUrl || "https://placehold.co/800x600"}
+                        alt={t('vipAlt')}
+                        width={800}
+                        height={600}
+                        data-ai-hint="luxury beauty"
+                        className="rounded-2xl shadow-md w-full" 
+                    />
+                 )}
             </div>
             </div>
         )}

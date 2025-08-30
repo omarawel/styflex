@@ -6,6 +6,10 @@ import Image from "next/image";
 import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { useEffect, useState } from "react";
+import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import type { ImageType } from "@/app/admin/homepage-images/page";
+import { Skeleton } from "../ui/skeleton";
 
 type SalonCardProps = {
     name: string;
@@ -43,79 +47,96 @@ function SalonCard({ salon }: { salon: SalonCardProps }) {
     )
 }
 
+function SalonSection({ title, defaultSalons, dbSalons }: { title: string, defaultSalons: SalonCardProps[], dbSalons: ImageType[] }) {
+    const mergedSalons = defaultSalons.map((salon, index) => {
+        const dbSalon = dbSalons?.[index];
+        return dbSalon ? { ...salon, name: dbSalon.title, imgSrc: dbSalon.imgSrc, hint: dbSalon.hint } : salon;
+    });
+
+    return (
+         <div>
+            <h2 className="text-3xl font-bold mb-8 text-foreground">{title}</h2>
+            {/* Desktop Grid */}
+            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {mergedSalons.map((salon: SalonCardProps) => (
+                <SalonCard key={salon.name} salon={salon} />
+            ))}
+            </div>
+            {/* Mobile Carousel */}
+            <div className="md:hidden">
+                <Carousel opts={{ align: "start", loop: true }} className="w-full max-w-xs mx-auto">
+                    <CarouselContent className="-ml-4">
+                        {mergedSalons.map((salon: SalonCardProps) => (
+                            <CarouselItem key={salon.name} className="pl-4 basis-full">
+                                <SalonCard salon={salon} />
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <div className="flex justify-center items-center gap-4 mt-4">
+                        <CarouselPrevious />
+                        <CarouselNext />
+                    </div>
+                </Carousel>
+            </div>
+        </div>
+    )
+}
+
+function TrendingAndNewLoader() {
+    return (
+         <div className="space-y-16">
+            <div>
+                <Skeleton className="h-8 w-1/3 mb-8" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-72 w-full rounded-2xl" />)}
+                </div>
+            </div>
+             <div>
+                <Skeleton className="h-8 w-1/3 mb-8" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-72 w-full rounded-2xl" />)}
+                </div>
+            </div>
+        </div>
+    )
+}
+
 
 export function TrendingAndNewSection() {
   const { t } = useLanguage();
-  const newSalons = t('newSalonsList');
-  const trendingSalons = t('trendingSalonsList');
+  const [imagesData, setImagesData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchImages() {
+        const data = await getHomepageImages();
+        setImagesData(data);
+        setLoading(false);
+    }
+    fetchImages();
+  }, []);
+
+  if (loading) {
+    return (
+        <section className="py-16 bg-background">
+            <div className="container mx-auto px-4">
+                <TrendingAndNewLoader />
+            </div>
+        </section>
+    );
+  }
+  
+  const defaultNewSalons = t('newSalonsList');
+  const dbNewSalons = imagesData?.trendingAndNew?.groups?.[0]?.images || [];
+  
+  const defaultTrendingSalons = t('trendingSalonsList');
+  const dbTrendingSalons = imagesData?.trendingAndNew?.groups?.[1]?.images || [];
 
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4 space-y-16">
-        
-        {/* New on Styflex Section */}
-        <div>
-            <h2 className="text-3xl font-bold mb-8 text-foreground">
-            {t('newOnStyflex')}
-            </h2>
-            
-            {/* Desktop Grid */}
-            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {newSalons.map((salon: SalonCardProps) => (
-                <SalonCard key={salon.name} salon={salon} />
-            ))}
-            </div>
-
-            {/* Mobile Carousel */}
-            <div className="md:hidden">
-                <Carousel opts={{ align: "start", loop: true }} className="w-full max-w-xs mx-auto">
-                    <CarouselContent className="-ml-4">
-                        {newSalons.map((salon: SalonCardProps) => (
-                            <CarouselItem key={salon.name} className="pl-4 basis-full">
-                                <SalonCard salon={salon} />
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <div className="flex justify-center items-center gap-4 mt-4">
-                        <CarouselPrevious />
-                        <CarouselNext />
-                    </div>
-                </Carousel>
-            </div>
-        </div>
-
-
-        {/* Trending Section */}
-        <div>
-            <h2 className="text-3xl font-bold mb-8 text-foreground">
-            {t('trending')}
-            </h2>
-            
-            {/* Desktop Grid */}
-            <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {trendingSalons.map((salon: SalonCardProps) => (
-                <SalonCard key={salon.name} salon={salon} />
-            ))}
-            </div>
-
-            {/* Mobile Carousel */}
-            <div className="md:hidden">
-                <Carousel opts={{ align: "start", loop: true }} className="w-full max-w-xs mx-auto">
-                    <CarouselContent className="-ml-4">
-                        {trendingSalons.map((salon: SalonCardProps) => (
-                            <CarouselItem key={salon.name} className="pl-4 basis-full">
-                                <SalonCard salon={salon} />
-                            </CarouselItem>
-                        ))}
-                    </CarouselContent>
-                    <div className="flex justify-center items-center gap-4 mt-4">
-                        <CarouselPrevious />
-                        <CarouselNext />
-                    </div>
-                </Carousel>
-            </div>
-        </div>
-
+        <SalonSection title={t('newOnStyflex')} defaultSalons={defaultNewSalons} dbSalons={dbNewSalons} />
+        <SalonSection title={t('trending')} defaultSalons={defaultTrendingSalons} dbSalons={dbTrendingSalons} />
       </div>
     </section>
   );

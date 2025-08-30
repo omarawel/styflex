@@ -6,9 +6,29 @@ import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
 import Link from "next/link";
 import { PlayCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import { Skeleton } from "../ui/skeleton";
 
 export function HeroSection() {
   const { t } = useLanguage();
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchImage() {
+      const imagesData = await getHomepageImages();
+      if (imagesData?.hero?.images?.[0]?.imgSrc) {
+        setImageUrl(imagesData.hero.images[0].imgSrc);
+      } else {
+        setImageUrl("https://placehold.co/1200x600");
+      }
+      setLoading(false);
+    }
+    fetchImage();
+  }, []);
+
+
   return (
     <section id="hero" className="relative flex items-center justify-center text-center bg-card py-16 md:py-20">
       <div className="container mx-auto px-4">
@@ -30,18 +50,21 @@ export function HeroSection() {
           </Button>
         </div>
         <div className="mt-12 w-full max-w-md mx-auto md:max-w-4xl">
-          <Image 
-            src="https://placehold.co/1200x600"
-            alt={t('heroAlt')}
-            width={1200}
-            height={600}
-            data-ai-hint="salon software"
-            className="rounded-2xl shadow-lg w-full h-auto" 
-          />
+           {loading ? (
+             <Skeleton className="rounded-2xl w-full h-[300px] md:h-[400px] lg:h-[500px]" />
+           ) : (
+            <Image 
+                src={imageUrl || "https://placehold.co/1200x600"}
+                alt={t('heroAlt')}
+                width={1200}
+                height={600}
+                data-ai-hint="salon software"
+                className="rounded-2xl shadow-lg w-full h-auto" 
+                priority
+            />
+           )}
         </div>
       </div>
     </section>
   );
 }
-
-    

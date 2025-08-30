@@ -1,12 +1,31 @@
+
 'use client';
 
 import Image from "next/image";
 import { CheckIcon } from "lucide-react";
 import { useLanguage } from "@/context/language-context";
+import { useEffect, useState } from "react";
+import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import { Skeleton } from "../ui/skeleton";
 
 export function PaymentsSection() {
   const { t } = useLanguage();
   const paymentFeatures = t('paymentFeaturesList');
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchImage() {
+        const imagesData = await getHomepageImages();
+        if (imagesData?.payments?.images?.[0]?.imgSrc) {
+            setImageUrl(imagesData.payments.images[0].imgSrc);
+        } else {
+            setImageUrl("https://placehold.co/800x600");
+        }
+        setLoading(false);
+    }
+    fetchImage();
+  }, []);
 
   return (
     <section className="py-16 bg-background">
@@ -19,14 +38,16 @@ export function PaymentsSection() {
         </p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
           <div>
-            <Image 
-                src="https://picsum.photos/800/600"
-                alt={t('paymentAlt')}
-                width={800}
-                height={600}
-                data-ai-hint="payment terminal"
-                className="rounded-2xl shadow-md w-full" 
-            />
+            {loading ? <Skeleton className="rounded-2xl w-full aspect-[4/3]" /> : (
+                <Image 
+                    src={imageUrl || "https://placehold.co/800x600"}
+                    alt={t('paymentAlt')}
+                    width={800}
+                    height={600}
+                    data-ai-hint="payment terminal"
+                    className="rounded-2xl shadow-md w-full" 
+                />
+            )}
           </div>
           <div>
             <ul className="space-y-4">

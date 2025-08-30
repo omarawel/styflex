@@ -4,21 +4,34 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from "@/context/language-context";
 import { Star, Award } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { BookingFlow, BookingState } from "./booking-flow";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import { Skeleton } from "../ui/skeleton";
+import type { ImageType } from "@/app/admin/homepage-images/page";
 
+interface Salon {
+    name: string;
+    badge: string;
+    location: string;
+    services: string;
+    imgSrc: string;
+    hint: string;
+    rating: number;
+    reviews: number;
+}
 
-const allSalons = [
+const defaultSalons: Salon[] = [
   {
     name: "Glam Studio Altstadt",
     badge: "Premium Badge",
     location: "Altstadt, Düsseldorf",
     services: "Haarschnitt, Färben, Maniküre",
-    imgSrc: "https://picsum.photos/300/200",
+    imgSrc: "https://placehold.co/300x200",
     hint: "modern salon",
     rating: 4.9,
     reviews: 124,
@@ -28,7 +41,7 @@ const allSalons = [
     badge: "Standard Badge",
     location: "Oberkassel, Düsseldorf",
     services: "Bartpflege, Augenbrauenkorrektur",
-    imgSrc: "https://picsum.photos/300/201",
+    imgSrc: "https://placehold.co/300x201",
     hint: "classy salon",
     rating: 4.7,
     reviews: 88,
@@ -38,7 +51,7 @@ const allSalons = [
     badge: "Premium Badge",
     location: "Flingern, Düsseldorf",
     services: "Haarschnitt, Wellness-Behandlungen",
-    imgSrc: "https://picsum.photos/300/202",
+    imgSrc: "https://placehold.co/300x202",
     hint: "spa interior",
     rating: 4.8,
     reviews: 95,
@@ -49,8 +62,25 @@ export function SalonsSection() {
     const { t } = useLanguage();
     const [searchTerm, setSearchTerm] = useState('');
     const [booking, setBooking] = useState<BookingState | null>(null);
+    const [salons, setSalons] = useState<Salon[]>([]);
+    const [loading, setLoading] = useState(true);
 
-    const filteredSalons = allSalons.filter(salon =>
+    useEffect(() => {
+        async function fetchSalons() {
+            const imagesData = await getHomepageImages();
+            const dbSalons: ImageType[] = imagesData?.premierSalons?.images || [];
+            
+            const mergedSalons = defaultSalons.map((salon, index) => {
+                const dbSalon = dbSalons[index];
+                return dbSalon ? { ...salon, name: dbSalon.title, imgSrc: dbSalon.imgSrc, hint: dbSalon.hint } : salon;
+            });
+            setSalons(mergedSalons);
+            setLoading(false);
+        }
+        fetchSalons();
+    }, []);
+
+    const filteredSalons = salons.filter(salon =>
         salon.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
         salon.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
         salon.services.toLowerCase().includes(searchTerm.toLowerCase())
@@ -70,7 +100,7 @@ export function SalonsSection() {
         }, 100);
     };
 
-    const renderSalonCard = (salon: typeof allSalons[0]) => (
+    const renderSalonCard = (salon: Salon) => (
         <div key={salon.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20 h-full">
             <Image src={salon.imgSrc} alt={salon.name} width={400} height={250} data-ai-hint={salon.hint} className="w-full h-56 object-cover" />
             <div className="p-6 flex flex-col flex-grow">
@@ -119,19 +149,27 @@ export function SalonsSection() {
                         </div>
                         {/* Desktop Grid */}
                         <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                            {filteredSalons.map((salon) => renderSalonCard(salon))}
+                            {loading ? (
+                                [...Array(3)].map((_, i) => <Skeleton key={i} className="h-[500px] w-full rounded-2xl" />)
+                            ) : (
+                                filteredSalons.map((salon) => renderSalonCard(salon))
+                            )}
                         </div>
                         {/* Mobile Carousel */}
                         <div className="md:hidden">
                             <Carousel opts={{ loop: true }} className="w-full max-w-xs mx-auto">
                                 <CarouselContent>
-                                    {filteredSalons.map((salon) => (
-                                        <CarouselItem key={salon.name} className="basis-full">
-                                            <div className="p-1 h-full">
-                                                {renderSalonCard(salon)}
-                                            </div>
-                                        </CarouselItem>
-                                    ))}
+                                    {loading ? (
+                                        <CarouselItem><Skeleton className="h-[500px] w-full rounded-2xl" /></CarouselItem>
+                                    ) : (
+                                        filteredSalons.map((salon) => (
+                                            <CarouselItem key={salon.name} className="basis-full">
+                                                <div className="p-1 h-full">
+                                                    {renderSalonCard(salon)}
+                                                </div>
+                                            </CarouselItem>
+                                        ))
+                                    )}
                                 </CarouselContent>
                                 <div className="flex justify-center items-center gap-4 mt-4">
                                     <CarouselPrevious />

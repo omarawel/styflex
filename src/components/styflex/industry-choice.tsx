@@ -5,10 +5,40 @@ import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
+import { useEffect, useState } from "react";
+import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import type { ImageType } from "@/app/admin/homepage-images/page";
+import { Skeleton } from "../ui/skeleton";
+
+interface Testimonial {
+    quote: string;
+    author: string;
+    imgSrc: string;
+    hint: string;
+}
 
 export function IndustryChoice() {
   const { t } = useLanguage();
-  const testimonials = t('testimonialsList');
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchTestimonials() {
+      const imagesData = await getHomepageImages();
+      const defaultTestimonials = t('testimonialsList');
+      const dbImage: ImageType = imagesData?.industryChoice?.images?.[0];
+
+      if (dbImage) {
+        // Replace the image in the first testimonial with the one from the DB
+        defaultTestimonials[0] = { ...defaultTestimonials[0], imgSrc: dbImage.imgSrc, hint: dbImage.hint };
+      }
+      
+      setTestimonials(defaultTestimonials);
+      setLoading(false);
+    }
+    fetchTestimonials();
+  }, [t]);
+
 
   return (
     <section className="py-16 bg-secondary/50">
@@ -28,42 +58,44 @@ export function IndustryChoice() {
             </p>
           </div>
           <div className="bg-card rounded-2xl p-6 shadow-md flex flex-col lg:w-1/2 border-2 border-primary/20">
-             <Carousel 
-                opts={{ loop: true }}
-                plugins={[
-                    Autoplay({
-                        delay: 5000,
-                    }),
-                ]}
-                className="w-full"
-            >
-                <CarouselContent>
-                    {testimonials.map((testimonial: { quote: string; author: string, imgSrc: string, hint: string }, index: number) => (
-                        <CarouselItem key={index}>
-                            <div className="flex flex-col h-full">
-                                <div className="relative w-full h-48 mb-4">
-                                    <Image 
-                                        src={testimonial.imgSrc}
-                                        alt={t('testimonialAlt')}
-                                        layout="fill"
-                                        objectFit="cover"
-                                        data-ai-hint={testimonial.hint}
-                                        className="rounded-lg"
-                                    />
+             {loading ? <Skeleton className="w-full h-64" /> : (
+                <Carousel 
+                    opts={{ loop: true }}
+                    plugins={[
+                        Autoplay({
+                            delay: 5000,
+                        }),
+                    ]}
+                    className="w-full"
+                >
+                    <CarouselContent>
+                        {testimonials.map((testimonial, index) => (
+                            <CarouselItem key={index}>
+                                <div className="flex flex-col h-full">
+                                    <div className="relative w-full h-48 mb-4">
+                                        <Image 
+                                            src={testimonial.imgSrc}
+                                            alt={t('testimonialAlt')}
+                                            layout="fill"
+                                            objectFit="cover"
+                                            data-ai-hint={testimonial.hint}
+                                            className="rounded-lg"
+                                        />
+                                    </div>
+                                    <blockquote className="text-muted-foreground italic flex-grow">
+                                    "{testimonial.quote}"
+                                    </blockquote>
+                                    <p className="text-foreground font-medium mt-2">{testimonial.author}</p>
                                 </div>
-                                <blockquote className="text-muted-foreground italic flex-grow">
-                                  "{testimonial.quote}"
-                                </blockquote>
-                                <p className="text-foreground font-medium mt-2">{testimonial.author}</p>
-                            </div>
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                <div className="flex justify-center items-center gap-4 mt-4">
-                    <CarouselPrevious />
-                    <CarouselNext />
-                </div>
-            </Carousel>
+                            </CarouselItem>
+                        ))}
+                    </CarouselContent>
+                    <div className="flex justify-center items-center gap-4 mt-4">
+                        <CarouselPrevious />
+                        <CarouselNext />
+                    </div>
+                </Carousel>
+             )}
           </div>
         </div>
       </div>
