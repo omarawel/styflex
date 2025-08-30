@@ -10,7 +10,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { addSalonService, updateSalonService, serviceSchema, type SalonService, type ServiceSchemaType } from "@/lib/firebase/salon-service";
+import { addSalonService, updateSalonService } from "@/lib/firebase/salon-service";
+import { serviceSchema, type SalonService, type ServiceSchemaType } from "@/lib/types/salon-service";
 
 interface ServiceFormProps {
     isOpen: boolean;
