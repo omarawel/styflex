@@ -1,29 +1,39 @@
-
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
   
-    // Allow public read access to homepage images uploaded by admin
-    match /homepage-images/{allPaths=**} {
-      allow read: if true;
+    // Helper function to get user role from Firestore
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
     
-    // Allow public read access to product images uploaded by admin
-    match /products/{allPaths=**} {
-      allow read: if true;
+    function isAdmin(userId) {
+      return getUserRole(userId) == 'admin';
+    }
+    
+    function isSalon(userId) {
+      return getUserRole(userId) == 'salon';
     }
 
-    // Allow a signed-in user to read and write to their own profile folder.
-    // The folder is named after their user ID (uid).
-    match /salon-profiles/{uid}/{allPaths=**} {
+    // Homepage Images: Publicly readable, only admins can write.
+    match /homepage-images/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow write: if request.auth != null && isAdmin(request.auth.uid);
     }
     
-    // Deny all other access
-    match /{allPaths=**} {
-      allow read, write: if false;
+    // Product Images: Publicly readable, only admins can write.
+    match /products/{productId}/{allPaths=**} {
+        allow read: if true;
+        allow write: if request.auth != null && isAdmin(request.auth.uid);
     }
+    
+    // Salon Profile Images: Publicly readable.
+    // Only the salon owner (or an admin) can upload/delete images in their own folder.
+    match /salon-profiles/{userId}/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null && (isAdmin(request.auth.uid) || (request.auth.uid == userId && isSalon(request.auth.uid)));
+    }
+    
   }
 }
