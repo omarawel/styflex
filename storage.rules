@@ -3,37 +3,47 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
   
-    // Helper function to get user role from Firestore
-    function getUserRole(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.role;
-    }
-    
-    function isAdmin(userId) {
-      return getUserRole(userId) == 'admin';
-    }
-    
-    function isSalon(userId) {
-      return getUserRole(userId) == 'salon';
+    // Helper function to check if a user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
-    // Homepage Images: Publicly readable, only admins can write.
-    match /homepage-images/{allPaths=**} {
+    // Helper function to get user's role
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Helper function to check if a user is an admin
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+    
+    // Helper function to check if a user is a salon
+    function isSalon() {
+      return isAuthenticated() && getUserRole() == 'salon';
+    }
+
+    // Public read access for all files
+    match /{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null && isAdmin(request.auth.uid);
     }
-    
-    // Product Images: Publicly readable, only admins can write.
-    match /products/{productId}/{allPaths=**} {
-        allow read: if true;
-        allow write: if request.auth != null && isAdmin(request.auth.uid);
-    }
-    
-    // Salon Profile Images: Publicly readable.
-    // Only the salon owner (or an admin) can upload/delete images in their own folder.
+
+    // Rules for salon profile pictures and galleries
     match /salon-profiles/{userId}/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null && (isAdmin(request.auth.uid) || (request.auth.uid == userId && isSalon(request.auth.uid)));
+      // Only the salon owner or an admin can write to their own profile folder
+      allow write: if (isSalon() && request.auth.uid == userId) || isAdmin();
     }
     
+    // Rules for homepage images
+    match /homepage-images/{allPaths=**} {
+        // Only admins can upload homepage images
+        allow write: if isAdmin();
+    }
+    
+    // Rules for product images
+    match /products/{productId}/{allPaths=**} {
+        // Only admins can upload product images
+        allow write: if isAdmin();
+    }
   }
 }
