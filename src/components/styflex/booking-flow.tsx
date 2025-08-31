@@ -160,8 +160,8 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                     salon: booking.salon,
                     salonId: booking.salonId,
                     services: booking.selectedServices.map(s => s.name),
-                    date: booking.selectedDate, // Corrected from dateTime to date
-                    time: booking.selectedTime, // Keep time for easy display
+                    date: booking.selectedDate,
+                    time: booking.selectedTime,
                     status: "confirmed",
                     createdAt: serverTimestamp(),
                     extraServices: booking.selectedServices.filter(s => s.type === 'extra'),
