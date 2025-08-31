@@ -33,13 +33,12 @@ export function CartSheet() {
             <ul className="divide-y divide-border">
               {cartItems.map((item, index) => (
                 <li key={`${item.name}-${index}`} className="flex py-4">
-                  <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border">
+                  <div className="relative h-24 w-24 flex-shrink-0 overflow-hidden rounded-md border">
                     <Image
                       src={item.imgSrc}
                       alt={item.name}
-                      width={100}
-                      height={100}
-                      className="h-full w-full object-cover object-center"
+                      fill
+                      className="object-contain object-center"
                     />
                   </div>
                   <div className="ml-4 flex flex-1 flex-col">

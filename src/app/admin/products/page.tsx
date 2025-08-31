@@ -142,7 +142,14 @@ export default function AdminProductsPage() {
                 <TableRow key={product.id}>
                   <TableCell className="font-medium">
                      <div className="flex items-center gap-3">
-                        <Image src={product.imgSrc || "https://placehold.co/100x100"} alt={product.name} width={40} height={40} className="rounded-md object-cover" />
+                        <div className="relative h-10 w-10 flex-shrink-0">
+                            <Image 
+                                src={product.imgSrc || "https://placehold.co/100x100"} 
+                                alt={product.name} 
+                                fill
+                                className="rounded-md object-contain" 
+                            />
+                        </div>
                         <div>
                             <div className="font-medium">{product.name}</div>
                             <div className="text-sm text-muted-foreground">{product.brand}</div>

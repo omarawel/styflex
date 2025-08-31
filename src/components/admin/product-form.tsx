@@ -177,13 +177,14 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
                         <div className="space-y-2">
                              <Label>Bild</Label>
                              <div className="flex items-center gap-4 p-2 border rounded-md">
-                                <Image 
-                                    src={imgSrcValue || 'https://placehold.co/100x100'} 
-                                    alt="Produktvorschau" 
-                                    width={80} 
-                                    height={80} 
-                                    className="rounded-md object-cover"
-                                />
+                                <div className="relative h-20 w-20 flex-shrink-0">
+                                    <Image 
+                                        src={imgSrcValue || 'https://placehold.co/100x100'} 
+                                        alt="Produktvorschau" 
+                                        fill
+                                        className="rounded-md object-contain"
+                                    />
+                                </div>
                                 <div className="flex-1 space-y-2">
                                     <FormField
                                         control={form.control}

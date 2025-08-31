@@ -114,12 +114,12 @@ export default function CheckoutPage() {
                             <div className="space-y-4">
                                 {cartItems.map((item, index) => (
                                     <div key={`${item.name}-${index}`} className="flex items-center gap-4">
-                                        <div className="relative h-16 w-16 rounded-md border overflow-hidden">
+                                        <div className="relative h-16 w-16 rounded-md border overflow-hidden flex-shrink-0">
                                              <Image
                                                 src={item.imgSrc}
                                                 alt={item.name}
                                                 fill
-                                                className="object-cover"
+                                                className="object-contain"
                                             />
                                             <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs">1</span>
                                         </div>
