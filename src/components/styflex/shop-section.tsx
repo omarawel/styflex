@@ -58,12 +58,12 @@ export function ShopSection() {
   const renderProductCard = (product: Product) => (
     <div key={product.id} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20 h-full">
         <Image 
-            src={product.imgSrc || "https://placehold.co/400x300"}
+            src={product.imgSrc || "https://placehold.co/400x500"}
             alt={product.name}
             width={400}
-            height={300}
+            height={500}
             data-ai-hint={product.name.toLowerCase()}
-            className="w-full h-56 object-cover" 
+            className="w-full h-80 object-cover" 
         />
         <div className="p-6 flex flex-col flex-grow">
             <h3 className="text-xl font-bold text-foreground mb-2">{product.name}</h3>
@@ -95,9 +95,9 @@ export function ShopSection() {
         </p>
 
         {/* Desktop Grid */}
-        <div className="hidden md:grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
           {loading ? (
-             [...Array(3)].map((_, i) => <Skeleton key={i} className="h-[500px] w-full rounded-2xl" />)
+             [...Array(4)].map((_, i) => <Skeleton key={i} className="h-[500px] w-full rounded-2xl" />)
           ) : (
             products.map((product) => renderProductCard(product))
           )}
