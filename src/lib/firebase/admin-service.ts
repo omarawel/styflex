@@ -10,6 +10,7 @@ export interface AdminUser {
     role: 'customer' | 'salon' | 'admin';
     onboardingCompleted: boolean;
     approved?: boolean;
+    profileStatus?: 'approved' | 'pending_changes' | 'rejected';
     name?: string;
     salonName?: string;
     createdAt?: string; // Changed from Timestamp to string

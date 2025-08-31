@@ -19,7 +19,7 @@ export function SalonStatsCards() {
 
   useEffect(() => {
     const fetchStats = async () => {
-      if (!user?.salonName) {
+      if (!user?.uid) {
         setLoading(false);
         return;
       }
@@ -31,7 +31,7 @@ export function SalonStatsCards() {
         const endOfToday = endOfDay(today);
         const bookingsQuery = query(
           collection(db, "bookings"),
-          where("salonId", "==", user.uid), // Assuming salonId is the user's UID for salons
+          where("salonId", "==", user.uid),
           where("date", ">=", startOfToday),
           where("date", "<=", endOfToday)
         );
