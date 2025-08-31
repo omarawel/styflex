@@ -113,10 +113,6 @@ export function UpcomingAppointment() {
                     <Clock className="w-4 h-4" />
                     <span>{nextBooking.time}</span>
                 </div>
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                    <Scissors className="w-4 h-4" />
-                    <span>{nextBooking.services.join(', ')}</span>
-                </div>
             </div>
             <div className="flex flex-col sm:items-end gap-2 w-full sm:w-auto">
                 <Button asChild>
