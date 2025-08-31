@@ -76,9 +76,9 @@ export function SalonDashboard() {
             const q = query(
                 collection(db, "bookings"),
                 where("salonId", "==", user.uid),
-                where("dateTime", ">=", startOfToday),
-                where("dateTime", "<=", endOfToday),
-                orderBy("dateTime", "asc")
+                where("date", ">=", startOfToday),
+                where("date", "<=", endOfToday),
+                orderBy("date", "asc")
             );
             
             const querySnapshot = await getDocs(q);
