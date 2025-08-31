@@ -72,28 +72,3 @@ export async function updateSalonProfile(uid: string, data: any, requiresApprova
 
     await updateDoc(userDocRef, processedData);
 }
-
-
-// Admin function to get salons with pending profile changes
-export async function getPendingProfileApprovals(): Promise<any[]> {
-    const usersRef = collection(db, "users");
-    const q = query(usersRef, where("role", "==", "salon"), where("profileStatus", "==", "pending_changes"));
-    const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-}
-
-
-// Admin function to approve or reject profile changes
-export async function setProfileStatus(uid: string, status: 'approved' | 'rejected'): Promise<void> {
-    const userDocRef = doc(db, "users", uid);
-    const updateData: { profileStatus: 'approved' | 'rejected'; lastAction?: any } = {
-        profileStatus: status
-    };
-
-    if (status === 'rejected') {
-        // Here you might want to revert changes or add a rejection reason field.
-        // For now, we just mark it as rejected.
-    }
-    
-    await updateDoc(userDocRef, updateData);
-}

@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { getPendingProfileApprovals, setProfileStatus } from "@/lib/firebase/salon-service";
+import { getPendingProfileApprovals, setProfileStatus } from "@/lib/firebase/admin-service";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
