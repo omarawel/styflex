@@ -149,7 +149,16 @@ export default function AdminProductsPage() {
                         </div>
                     </div>
                   </TableCell>
-                  <TableCell>€{product.price.toFixed(2)}</TableCell>
+                  <TableCell>
+                     {product.salePrice ? (
+                        <div className="flex items-center gap-2">
+                            <span className="text-destructive font-bold">€{product.salePrice.toFixed(2)}</span>
+                            <span className="text-muted-foreground line-through text-xs">€{product.price.toFixed(2)}</span>
+                        </div>
+                    ) : (
+                        `€${product.price.toFixed(2)}`
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={product.stock > 0 ? 'secondary' : 'destructive'}>{product.stock > 0 ? `${product.stock} im Lager` : 'Ausverkauft'}</Badge>
                   </TableCell>

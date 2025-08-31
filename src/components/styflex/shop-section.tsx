@@ -40,10 +40,10 @@ export function ShopSection() {
 
 
   const handleAddToCart = (product: Product) => {
-    // Adapt the product structure for the cart context
+    const priceToUse = product.salePrice ? product.salePrice : product.price;
     const cartProduct = {
       ...product,
-      price: `€${product.price.toFixed(2)}`,
+      price: `€${priceToUse.toFixed(2)}`,
       description: product.description || '',
       imgSrc: product.imgSrc || "https://placehold.co/400x300",
       hint: product.name.toLowerCase(),
@@ -68,7 +68,16 @@ export function ShopSection() {
         <div className="p-6 flex flex-col flex-grow">
             <h3 className="text-xl font-bold text-foreground mb-2">{product.name}</h3>
             <p className="text-sm text-muted-foreground mb-2">{product.brand}</p>
-            <p className="text-2xl font-bold text-primary mb-4">€{product.price.toFixed(2)}</p>
+            <div className="mb-4">
+              {product.salePrice ? (
+                <div className="flex items-baseline gap-2">
+                  <p className="text-2xl font-bold text-destructive">€{product.salePrice.toFixed(2)}</p>
+                  <p className="text-lg font-medium text-muted-foreground line-through">€{product.price.toFixed(2)}</p>
+                </div>
+              ) : (
+                <p className="text-2xl font-bold text-primary">€{product.price.toFixed(2)}</p>
+              )}
+            </div>
             <p className="text-muted-foreground mb-6 flex-grow">{product.description}</p>
             <Button className="w-full text-lg mt-auto" onClick={() => handleAddToCart(product)}>{t('addToCart')}</Button>
         </div>

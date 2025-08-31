@@ -33,6 +33,7 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
             name: '',
             brand: '',
             price: 0,
+            salePrice: undefined,
             stock: 0,
             rating: 4.5,
             description: '',
@@ -48,6 +49,7 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
                 name: product.name,
                 brand: product.brand,
                 price: product.price,
+                salePrice: product.salePrice,
                 stock: product.stock,
                 rating: product.rating,
                 description: product.description || '',
@@ -55,7 +57,7 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
             });
         } else {
             form.reset({
-                 name: '', brand: '', price: 0, stock: 0, rating: 4.5, description: '', imgSrc: ''
+                 name: '', brand: '', price: 0, salePrice: undefined, stock: 0, rating: 4.5, description: '', imgSrc: ''
             });
         }
     }, [product, form, isOpen]);
@@ -147,18 +149,31 @@ export function ProductForm({ isOpen, setIsOpen, product, onSuccess }: ProductFo
                             />
                             <FormField
                                 control={form.control}
-                                name="stock"
+                                name="salePrice"
                                 render={({ field }) => (
                                     <FormItem>
-                                        <FormLabel>Lagerbestand</FormLabel>
+                                        <FormLabel>Sonderpreis (€)</FormLabel>
                                         <FormControl>
-                                            <Input type="number" {...field} />
+                                            <Input type="number" step="0.01" placeholder="Optional" {...field} value={field.value ?? ''} />
                                         </FormControl>
                                         <FormMessage />
                                     </FormItem>
                                 )}
                             />
                         </div>
+                         <FormField
+                            control={form.control}
+                            name="stock"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Lagerbestand</FormLabel>
+                                    <FormControl>
+                                        <Input type="number" {...field} />
+                                    </FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                         <div className="space-y-2">
                              <Label>Bild</Label>
                              <div className="flex items-center gap-4 p-2 border rounded-md">

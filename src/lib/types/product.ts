@@ -8,6 +8,10 @@ export const productSchema = z.object({
         (val) => (typeof val === 'string' ? parseFloat(val.replace(',', '.')) : val),
         z.number().positive("Preis muss eine positive Zahl sein.")
     ),
+    salePrice: z.preprocess(
+        (val) => (val === '' || val === null || val === undefined ? undefined : (typeof val === 'string' ? parseFloat(val.replace(',', '.')) : val)),
+        z.number().positive("Sonderpreis muss eine positive Zahl sein.").optional()
+    ),
     stock: z.preprocess(
         (val) => (typeof val === 'string' ? parseInt(val, 10) : val),
         z.number().int().min(0, "Lagerbestand kann nicht negativ sein.")
@@ -24,5 +28,5 @@ export type ProductSchemaType = z.infer<typeof productSchema>;
 
 export interface Product extends ProductSchemaType {
     id: string;
-    createdAt?: string; // Changed from Timestamp
+    createdAt?: string; 
 }
