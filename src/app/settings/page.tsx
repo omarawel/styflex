@@ -142,7 +142,7 @@ export default function SettingsPage() {
 
         setIsSaving(true);
         try {
-            let dataToSave: Partial<ProfileData & { openingHours: OpeningHours; galleryImageUrls?: string[] }> = {};
+            let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
             let toastMessage = "Ihre Änderungen wurden erfolgreich gespeichert.";
 
             if (formType === 'master-data') {
@@ -157,7 +157,6 @@ export default function SettingsPage() {
                     description: profileData.description,
                     specialties: profileData.specialties,
                     profilePictureUrl: profileData.profilePictureUrl,
-                    galleryImageUrls: [], // Always clear gallery images
                 };
                 toastMessage = "Ihre Änderungen wurden erfolgreich zur Überprüfung eingereicht.";
             } else if (formType === 'hours') {

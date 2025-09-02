@@ -55,15 +55,6 @@ export async function updateSalonProfile(uid: string, data: any, requiresApprova
     if (requiresApproval && processedData.profilePictureUrl && processedData.profilePictureUrl.startsWith('data:')) {
         processedData.profilePictureUrl = await uploadImage(uid, 'profile', processedData.profilePictureUrl);
     }
-
-    // Handle gallery images upload if it's a public profile update
-    if (requiresApproval && processedData.galleryImageUrls && Array.isArray(processedData.galleryImageUrls)) {
-        processedData.galleryImageUrls = await Promise.all(
-            processedData.galleryImageUrls.map((url: string, index: number) => 
-                url.startsWith('data:') ? uploadImage(uid, 'gallery', url, index) : url
-            )
-        );
-    }
     
     // Set status to pending for admin review if specified
     if (requiresApproval) {
