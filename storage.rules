@@ -1,52 +1,13 @@
-
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-
-    // Helper function to check if a user is authenticated
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    // Helper function to get user's role from Firestore
-    function getUserRole() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
-    }
-
-    // Helper function to check if a user is an admin
-    function isAdmin() {
-      return isAuthenticated() && getUserRole() == 'admin';
-    }
-    
-    // Helper function to check if a user is a salon owner
-    function isSalonOwner(userId) {
-      return isAuthenticated() && getUserRole() == 'salon' && request.auth.uid == userId;
-    }
-
-    // --- RULES ---
-
-    // Public read access for all files
     match /{allPaths=**} {
+      // Allow public read access for all files so images can be displayed.
       allow read: if true;
-    }
-
-    // Rules for salon profile pictures and galleries
-    // Path matches the upload logic in salon-service.ts
-    match /salon-profiles/{userId}/{allPaths=**} {
-      allow write: if isSalonOwner(userId) || isAdmin();
-    }
-    
-    // Rules for homepage images, only admins can write
-    // Path matches the upload logic in homepage-service.ts
-    match /homepage-images/{allPaths=**} {
-      allow write: if isAdmin();
-    }
-    
-    // Rules for product images, only admins can write
-    // Path matches the upload logic in product-service.ts
-    match /products/{productId}/{allPaths=**} {
-      allow write: if isAdmin();
+      
+      // Allow write access only for authenticated users to prevent spam.
+      allow write: if request.auth != null;
     }
   }
 }
