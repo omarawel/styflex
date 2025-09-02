@@ -10,69 +10,9 @@ import { Star, Award } from "lucide-react";
 import { Badge } from "../ui/badge";
 import { BookingFlow, BookingState } from "./booking-flow";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
-import { getHomepageImages } from "@/lib/firebase/homepage-service";
 import { Skeleton } from "../ui/skeleton";
-import type { ImageType } from "@/app/admin/homepage-images/page";
-
-interface Salon {
-    id: string; // Using a unique ID, can be salon's user UID from Firebase
-    name: string;
-    badge: string;
-    location: string;
-    services: { name: string; type: 'base' | 'extra'; price: number; }[];
-    imgSrc: string;
-    hint: string;
-    rating: number;
-    reviews: number;
-}
-
-const defaultSalons: Salon[] = [
-  {
-    id: "salon-1",
-    name: "Glam Studio Altstadt",
-    badge: "Premium Badge",
-    location: "Altstadt, Düsseldorf",
-    services: [
-        { name: "Haarschnitt", type: "base", price: 0 },
-        { name: "Färben", type: "extra", price: 50 },
-        { name: "Maniküre", type: "extra", price: 30 },
-    ],
-    imgSrc: "https://placehold.co/300x200",
-    hint: "modern salon",
-    rating: 4.9,
-    reviews: 124,
-  },
-  {
-    id: "salon-2",
-    name: "Chic Salon Oberkassel",
-    badge: "Standard Badge",
-    location: "Oberkassel, Düsseldorf",
-    services: [
-        { name: "Haarschnitt", type: "base", price: 0 },
-        { name: "Bartpflege", type: "base", price: 0 },
-        { name: "Augenbrauenkorrektur", type: "extra", price: 15 },
-    ],
-    imgSrc: "https://placehold.co/300x201",
-    hint: "classy salon",
-    rating: 4.7,
-    reviews: 88,
-  },
-  {
-    id: "salon-3",
-    name: "Elegance Spa Flingern",
-    badge: "Premium Badge",
-    location: "Flingern, Düsseldorf",
-    services: [
-        { name: "Haarschnitt", type: "base", price: 0 },
-        { name: "Wellness-Behandlungen", type: "extra", price: 80 },
-        { name: "Styling", type: "extra", price: 40 },
-    ],
-    imgSrc: "https://placehold.co/300x202",
-    hint: "spa interior",
-    rating: 4.8,
-    reviews: 95,
-  },
-];
+import { getAllApprovedSalons } from "@/lib/firebase/salon-service";
+import type { Salon } from "@/lib/types/salon";
 
 export function SalonsSection() {
     const { t } = useLanguage();
@@ -83,30 +23,29 @@ export function SalonsSection() {
 
     useEffect(() => {
         async function fetchSalons() {
-            const imagesData = await getHomepageImages();
-            const dbSalons: ImageType[] = imagesData?.premierSalons?.images || [];
-            
-            const mergedSalons = defaultSalons.map((salon, index) => {
-                const dbSalon = dbSalons[index];
-                return dbSalon ? { ...salon, name: dbSalon.title, imgSrc: dbSalon.imgSrc, hint: dbSalon.hint } : salon;
-            });
-            setSalons(mergedSalons);
-            setLoading(false);
+            try {
+                const fetchedSalons = await getAllApprovedSalons(6); // Fetch up to 6 salons
+                setSalons(fetchedSalons);
+            } catch (error) {
+                console.error("Failed to fetch salons:", error);
+            } finally {
+                setLoading(false);
+            }
         }
         fetchSalons();
     }, []);
 
     const filteredSalons = salons.filter(salon =>
-        salon.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        salon.location.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        salon.services.some(s => s.name.toLowerCase().includes(searchTerm.toLowerCase()))
+        salon.salonName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (salon.address && salon.address.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (salon.services && salon.services.some(s => s.name.toLowerCase().includes(searchTerm.toLowerCase())))
     );
 
     const startBooking = (salon: Salon) => {
         setBooking({
-            salon: salon.name,
-            salonId: salon.id,
-            services: salon.services,
+            salon: salon.salonName,
+            salonId: salon.uid,
+            services: salon.services || [],
             step: 1,
             selectedServices: [],
             selectedDate: null,
@@ -117,11 +56,16 @@ export function SalonsSection() {
         }, 100);
     };
 
+    const isPremium = (salon: Salon) => {
+        // Placeholder logic for premium badge
+        return salon.featuredSections && salon.featuredSections.length > 0;
+    }
+
     const renderSalonCard = (salon: Salon) => (
-        <div key={salon.name} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20 h-full">
-            <Image src={salon.imgSrc} alt={salon.name} width={400} height={250} data-ai-hint={salon.hint} className="w-full h-56 object-cover" />
+        <div key={salon.uid} className="bg-card rounded-2xl shadow-md overflow-hidden flex flex-col border-2 border-primary/20 h-full">
+            <Image src={salon.profilePictureUrl || 'https://placehold.co/400x250'} alt={salon.salonName} width={400} height={250} data-ai-hint={salon.salonName.toLowerCase()} className="w-full h-56 object-cover" />
             <div className="p-6 flex flex-col flex-grow">
-                {salon.badge === 'Premium Badge' ? (
+                {isPremium(salon) ? (
                      <Badge className="bg-yellow-400 text-yellow-900 hover:bg-yellow-400/90 w-fit mb-2">
                         <Award className="w-4 h-4 mr-1"/>
                         {t('premiumBadge')}
@@ -129,13 +73,14 @@ export function SalonsSection() {
                 ) : (
                     <div className="h-7 mb-2"></div>
                 )}
-                <h4 className="text-xl font-bold text-foreground mb-2">{salon.name}</h4>
+                <h4 className="text-xl font-bold text-foreground mb-2">{salon.salonName}</h4>
                 <div className="flex items-center text-sm text-muted-foreground mb-2">
                     <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
-                    <span>{salon.rating} ({salon.reviews} {t('reviews')})</span>
+                    {/* Placeholder rating */}
+                    <span>4.8 ({Math.floor(Math.random() * 100) + 20} {t('reviews')})</span>
                 </div>
-                <p className="text-muted-foreground mb-1">{salon.location}</p>
-                <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {salon.services.map(s => s.name).join(', ')}</p>
+                <p className="text-muted-foreground mb-1">{salon.address || 'Keine Adresse angegeben'}</p>
+                <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {(salon.services || []).slice(0, 2).map(s => s.name).join(', ')}...</p>
                 <Button className="w-full mt-auto" onClick={() => startBooking(salon)}>{t('bookNow')}</Button>
             </div>
         </div>
@@ -180,7 +125,7 @@ export function SalonsSection() {
                                         <CarouselItem><Skeleton className="h-[500px] w-full rounded-2xl" /></CarouselItem>
                                     ) : (
                                         filteredSalons.map((salon) => (
-                                            <CarouselItem key={salon.name} className="basis-full">
+                                            <CarouselItem key={salon.uid} className="basis-full">
                                                 <div className="p-1 h-full">
                                                     {renderSalonCard(salon)}
                                                 </div>

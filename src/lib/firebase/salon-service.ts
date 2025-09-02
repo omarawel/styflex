@@ -92,3 +92,23 @@ export async function getFeaturedSalonsFromDB(section: string, count: number = 3
     
     return salonSnapshot.docs.map(processSalonDoc);
 }
+
+export async function getAllApprovedSalons(count: number = 6): Promise<Salon[]> {
+    const salonsRef = collection(db, "users");
+    const q = query(
+        salonsRef, 
+        where("role", "==", "salon"), 
+        where("approved", "==", true),
+        orderBy("createdAt", "desc"),
+        limit(count)
+    );
+    const querySnapshot = await getDocs(q);
+    const salons = querySnapshot.docs.map(processSalonDoc);
+
+    // Fetch services for each salon
+    for (const salon of salons) {
+        salon.services = await getSalonServices(salon.uid);
+    }
+
+    return salons;
+}

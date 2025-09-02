@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
 import { LanguageProvider } from '@/context/language-context';
 import { CartProvider } from '@/context/cart-context';
-import { AuthProvider } from '@/context/auth-context';
+import { AuthProvider } from '@/context/auth-provider';
 import { Header } from '@/components/styflex/header';
 import { Footer } from '@/components/styflex/footer';
 

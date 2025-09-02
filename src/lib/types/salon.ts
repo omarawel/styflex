@@ -1,3 +1,6 @@
+
+import type { SalonService } from "./salon-service";
+
 // Create a new type definition file for Salon
 export interface Salon {
     uid: string;
@@ -7,8 +10,13 @@ export interface Salon {
     address?: string;
     profilePictureUrl?: string;
     galleryImageUrls?: string[];
-    services?: { name: string; type: 'base' | 'extra'; price: number; }[];
+    services?: SalonService[];
     createdAt?: string;
     featuredSections?: string[];
     // Add any other relevant salon properties
+    approved?: boolean;
+    description?: string;
+    phone?: string;
+    website?: string;
+    specialties?: string;
 }
