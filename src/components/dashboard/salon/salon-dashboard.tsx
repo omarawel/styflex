@@ -73,12 +73,12 @@ export function SalonDashboard() {
             const startOfToday = startOfDay(today);
             const endOfToday = endOfDay(today);
 
+            // Simplified query to avoid complex index
             const q = query(
                 collection(db, "bookings"),
                 where("salonId", "==", user.uid),
                 where("date", ">=", startOfToday),
-                where("date", "<=", endOfToday),
-                orderBy("date", "asc")
+                where("date", "<=", endOfToday)
             );
             
             const querySnapshot = await getDocs(q);
@@ -88,7 +88,9 @@ export function SalonDashboard() {
                 const bookingData = { id: docSnapshot.id, ...docSnapshot.data() } as SalonBooking;
                 
                 // Fetch user data for each booking
-                const userDoc = await getDocs(query(collection(db, 'users'), where('uid', '==', bookingData.userId), limit(1)));
+                const userDocQuery = query(collection(db, 'users'), where('uid', '==', bookingData.userId), limit(1));
+                const userDoc = await getDocs(userDocQuery);
+                
                 if (!userDoc.empty) {
                     const userData = userDoc.docs[0].data();
                     bookingData.userName = userData.name || userData.email.split('@')[0];
@@ -96,7 +98,7 @@ export function SalonDashboard() {
                 }
                 bookings.push(bookingData);
             }
-            // Sort by time string (e.g., "10:00")
+            // Sort by time string client-side
             bookings.sort((a, b) => a.time.localeCompare(b.time));
             setTodaysBookings(bookings);
 
