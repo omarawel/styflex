@@ -9,10 +9,20 @@ import { ref, uploadString, getDownloadURL } from 'firebase/storage';
 // Helper to upload an image if it's a new data URI
 async function uploadImage(uid: string, imageType: 'profile' | 'gallery', dataUrl: string, index?: number): Promise<string> {
     if (dataUrl.startsWith('data:')) {
-        const path = imageType === 'gallery' ? `salon-profiles/${uid}/gallery_${index}_${Date.now()}` : `salon-profiles/${uid}/profile_${Date.now()}`;
-        const storageRef = ref(storage, path);
-        const snapshot = await uploadString(storageRef, dataUrl, 'data_url');
-        return getDownloadURL(snapshot.ref);
+        try {
+            const path = imageType === 'gallery' ? `salon-profiles/${uid}/gallery_${index}_${Date.now()}` : `salon-profiles/${uid}/profile_${Date.now()}`;
+            const storageRef = ref(storage, path);
+            const snapshot = await uploadString(storageRef, dataUrl, 'data_url');
+            return getDownloadURL(snapshot.ref);
+        } catch (error: any) {
+            console.error('Storage Error in salon-service:', {
+                code: error.code,
+                message: error.message,
+                customData: error.customData,
+                serverResponse: error.serverResponse
+            });
+            throw error;
+        }
     }
     return dataUrl; // It's already a URL
 }

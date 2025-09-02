@@ -11,9 +11,19 @@ const PRODUCTS_COLLECTION = "products";
 // Helper to upload image if it's a data URL
 async function uploadImage(dataUrl: string, productId: string): Promise<string> {
     if (dataUrl.startsWith('data:')) {
-        const storageRef = ref(storage, `products/${productId}/image`);
-        const snapshot = await uploadString(storageRef, dataUrl, 'data_url');
-        return getDownloadURL(snapshot.ref);
+        try {
+            const storageRef = ref(storage, `products/${productId}/image`);
+            const snapshot = await uploadString(storageRef, dataUrl, 'data_url');
+            return getDownloadURL(snapshot.ref);
+        } catch (error: any) {
+             console.error('Storage Error in product-service:', {
+                code: error.code,
+                message: error.message,
+                customData: error.customData,
+                serverResponse: error.serverResponse
+            });
+            throw error;
+        }
     }
     return dataUrl; // It's already a URL
 }

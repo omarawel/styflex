@@ -57,10 +57,20 @@ function convertToDirectUrl(url: string): string {
 async function uploadImageIfNeeded(image: ImageType): Promise<ImageType> {
     const processedUrl = convertToDirectUrl(image.imgSrc);
     if (processedUrl.startsWith('data:')) {
-        const storageRef = ref(storage, `homepage-images/${image.id}-${new Date().getTime()}`);
-        const snapshot = await uploadString(storageRef, processedUrl, 'data_url');
-        const downloadURL = await getDownloadURL(snapshot.ref);
-        return { ...image, imgSrc: downloadURL };
+        try {
+            const storageRef = ref(storage, `homepage-images/${image.id}-${new Date().getTime()}`);
+            const snapshot = await uploadString(storageRef, processedUrl, 'data_url');
+            const downloadURL = await getDownloadURL(snapshot.ref);
+            return { ...image, imgSrc: downloadURL };
+        } catch (error: any) {
+            console.error('Storage Error in homepage-service:', {
+                code: error.code,
+                message: error.message,
+                customData: error.customData,
+                serverResponse: error.serverResponse
+            });
+            throw error;
+        }
     }
     return { ...image, imgSrc: processedUrl };
 }
