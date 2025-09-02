@@ -2,100 +2,37 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-  
-    // Helper function to check if a user is an admin (kombiniert aus beiden Sets: priorisiert Custom Claims, fallback auf get())
+    
     function isAdmin() {
-      return request.auth != null && 
-             (request.auth.token.role == 'admin' ||  // Effizienter Check via Custom Claims
-              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+      // Check if the user has the 'admin' role in their user document
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
-    // Helper function for server-side admin access (z.B. Next.js Server Actions, Cloud Functions)
-    function isServerAdmin() {
-      return request.auth == null;  // Nur für vertrauenswürdige Server-Umgebungen (sichere deine Server!)
-    }
-
-    // Helper function to check if a user is signed in
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Helper function to check if the user is a salon owner
-    function isSalon() {
-      return isSignedIn() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'salon';
-    }
-
-    // Root-Level: Admins (client- oder server-side) haben vollen Zugriff auf alles (Read, Write, Create, Delete, List)
+    // Admins can read and write all data
     match /{document=**} {
-      allow read, write, list, get, create, update, delete: if isAdmin() || isServerAdmin();
+      allow read, write: if isAdmin();
     }
-
-    // Rules for the 'users' collection (Kunden, Salons, Admins – Lesen eigener Daten erlauben)
+    
+    // Users can read and update their own user document
     match /users/{userId} {
-      // Public read für Profiles (z.B. Salon-Suche; erlaubt Lesen von Daten wie Name, Location, aber sensible Felder schützen via App-Logik)
-      allow read, get, list: if true;  // Ergänzt: Erlaube Lesen von User-Daten (z.B. für Suche)
-      // Write: Nur eigener User oder Admin/Server
-      allow create: if isSignedIn() && request.auth.uid == userId || isAdmin() || isServerAdmin();
-      allow update, delete: if isSignedIn() && request.auth.uid == userId || isAdmin() || isServerAdmin();
-
-      // Subcollection 'services' (Dienste eines Salons – aus Set 2)
-      match /services/{serviceId} {
-        allow read, get, list: if true;  // Public read (z.B. für Kunden, um Dienste zu sehen)
-        allow create, update, delete: if isSignedIn() && request.auth.uid == userId || isAdmin() || isServerAdmin();  // Nur Salon-Owner oder Admin
-      }
-
-      // Subcollection 'subscriptions' (Abonnements – ergänzt basierend auf Businessplan)
-      match /subscriptions/{subId} {
-        allow read: if isSignedIn() && request.auth.uid == userId || isAdmin() || isServerAdmin();  // Nur eigener User oder Admin
-        allow create, update: if isSignedIn() && request.auth.uid == userId || isAdmin() || isServerAdmin();
-        allow delete: if isAdmin() || isServerAdmin();  // Löschung nur durch Admin
-      }
-    }
-
-    // Rules for the 'salons' collection (ergänzt: Separate Collection für Salon-Details, falls nicht in users integriert)
-    match /salons/{salonId} {
-      allow read, get, list: if true;  // Public read (z.B. für Suche nach Salons)
-      allow create: if isSalon() || isAdmin() || isServerAdmin();  // Nur Salons oder Admin erstellen
-      allow update, delete: if isSignedIn() && request.auth.uid == salonId || isAdmin() || isServerAdmin();  // Nur eigener Salon oder Admin
-    }
-
-    // Rules for the 'bookings' collection (kombiniert aus beiden Sets)
-    match /bookings/{bookingId} {
-      allow read, get, list: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId || isAdmin() || isServerAdmin());  // Ergänzt: Erlaube Lesen eigener Bookings
-      allow create: if isSignedIn();  // Jeder Signed-in kann buchen
-      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId || isAdmin() || isServerAdmin());
+      allow read, update: if request.auth != null && request.auth.uid == userId;
     }
     
-    // Rules for the 'products' collection (Marktplatz – kombiniert)
-    match /products/{productId} {
-      allow read, get, list: if true;  // Public read (z.B. für Shop)
-      allow create, update, delete: if isAdmin() || isServerAdmin();
+    // Logged-in users can create contact messages and feature requests
+    match /contactMessages/{docId} {
+      allow create: if request.auth != null;
     }
     
-    // Rules for the 'featureRequests' collection (aus Set 2)
-    match /featureRequests/{requestId} {
-      allow create: if isSalon();  // Nur Salons erstellen
-      allow read, get, list: if isAdmin() || isServerAdmin();  // Nur Admins lesen
-      allow update, delete: if isAdmin() || isServerAdmin();
+    match /featureRequests/{docId} {
+        allow create: if request.auth != null;
     }
     
-    // Rules for 'contactMessages' collection (kombiniert)
-    match /contactMessages/{messageId} {
-      allow create: if true;  // Jeder kann senden
-      allow read, get, list, update, delete: if isAdmin() || isServerAdmin();
+     // Allow public read for settings, products for the app to function
+    match /settings/{docId} {
+        allow get: if true;
     }
-
-    // Rules for the 'settings' collection (kombiniert, z.B. für Homepage-Images, Social Links)
-    match /settings/{settingId} {
-      allow read, get, list: if true;  // Public read (z.B. für App-Settings)
-      allow create, update, delete: if isAdmin() || isServerAdmin();
-    }
-
-    // Rules for 'vipRequests' collection (ergänzt basierend auf Businessplan für VIP-Services)
-    match /vipRequests/{requestId} {
-      allow create: if isSignedIn();  // Jeder Signed-in kann VIP anfragen
-      allow read, get, list: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId || isAdmin() || isServerAdmin());
-      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId || isAdmin() || isServerAdmin());
+    match /products/{docId} {
+        allow get: if true;
     }
   }
 }

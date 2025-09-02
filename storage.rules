@@ -3,17 +3,14 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
-    // Helper function to check for authentication
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Helper function to get user role from Firestore.
-    // NOTE: This requires Firestore rules to allow the read.
     function getUserRole() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
-    
+
     function isAdmin() {
       return isAuthenticated() && getUserRole() == 'admin';
     }
@@ -21,28 +18,43 @@ service firebase.storage {
     function isSalon() {
       return isAuthenticated() && getUserRole() == 'salon';
     }
+    
+    function isCustomer() {
+      return isAuthenticated() && getUserRole() == 'customer';
+    }
 
-    // --- RULES ---
-
-    // 1. Public Read Access: Allow anyone to read any file.
-    // This is required to display images on your public website.
+    // Allow public read access for all files by default.
     match /{allPaths=**} {
       allow read: if true;
     }
 
-    // 2. Salon Uploads: Allow a salon to write to their own profile directory.
+    // --- WRITE RULES ---
+    
+    // Salons can write to their own profile directory. Admins can also write here.
     match /salon-profiles/{salonId}/{allPaths=**} {
-      allow write: if isSalon() && request.auth.uid == salonId;
+      allow write: if (isSalon() && request.auth.uid == salonId || isAdmin())
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+    }
+
+    // Customers can write to their own profile directory.
+    match /customer-profiles/{userId}/{allPaths=**} {
+      allow write: if (isCustomer() && request.auth.uid == userId)
+                    && request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
     }
     
-    // 3. Product Images: Allow admins to upload product images.
-    match /products/{productId}/{allPaths=**} {
-        allow write: if isAdmin();
-    }
-    
-    // 4. Homepage Images: Allow admins to upload homepage images.
+    // Admins can write to specific admin-only directories.
     match /homepage-images/{allPaths=**} {
-      allow write: if isAdmin();
+      allow write: if isAdmin()
+                    && request.resource.size < 10 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
+    }
+    
+    match /products/{productId}/{allPaths=**} {
+      allow write: if isAdmin()
+                    && request.resource.size < 5 * 1024 * 1024
+                    && request.resource.contentType.matches('image/.*');
     }
   }
 }
