@@ -2,43 +2,47 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    
-    // Helper function to check if the user is authenticated
-    function isLoggedIn() {
-      return request.auth != null;
-    }
 
-    // Helper function to get user's role from Firestore
+    // Helper function to check user role from Firestore
     function getUserRole(userId) {
       return firestore.get(/databases/(default)/documents/users/$(userId)).data.role;
     }
-
-    // Admins can read and write anywhere
-    match /{allPaths=**} {
-      allow read, write: if isLoggedIn() && getUserRole(request.auth.uid) == 'admin';
+    
+    function isRole(role) {
+        return request.auth != null && getUserRole(request.auth.uid) == role;
     }
 
-    // Public read access for images needed by the website
+    // --- PUBLIC READ RULES ---
+    // Anyone can read images from these public folders.
     match /homepage-images/{allPaths=**} {
       allow read: if true;
     }
-
     match /products/{allPaths=**} {
-      allow read: if true;
+        allow read: if true;
+    }
+    match /salon-profiles/{allPaths=**} {
+        allow read: if true;
     }
     
-    match /salon-profiles/{salonId}/{allPaths=**} {
-      allow read: if true;
+    // --- ADMIN WRITE RULES ---
+    // Admins can write to any of the public image folders.
+    match /homepage-images/{allPaths=**} {
+      allow write: if isRole('admin');
+    }
+    match /products/{productId}/{allPaths=**} {
+        allow write: if isRole('admin');
     }
 
-    // Salons can write to their own profile folder
+    // --- SALON WRITE RULES ---
+    // A salon owner can only write to their own profile folder.
     match /salon-profiles/{salonId}/{allPaths=**} {
-      allow write: if isLoggedIn() && request.auth.uid == salonId && getUserRole(request.auth.uid) == 'salon';
+      allow write: if request.auth.uid == salonId && isRole('salon');
     }
 
-    // Authenticated users (customers) can write to their own private folder
+    // --- CUSTOMER WRITE RULES (Example for user profile pictures) ---
+    // A logged-in user can only write to their own private data folder.
     match /user-data/{userId}/{allPaths=**} {
-      allow write: if isLoggedIn() && request.auth.uid == userId;
+      allow read, write: if request.auth.uid == userId;
     }
   }
 }
