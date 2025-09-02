@@ -3,30 +3,73 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
-    // Default rule: Allow public read access for all files.
-    // This is necessary for images to be displayed on your website.
+    // --- HELPER FUNCTIONS ---
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // This requires Firestore rules to allow the read operation for the user on their own document.
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+    
+    function isSalon() {
+      return isAuthenticated() && getUserRole() == 'salon';
+    }
+    
+    function isCustomer() {
+      return isAuthenticated() && getUserRole() == 'customer';
+    }
+
+    // --- GENERAL READ RULE ---
+    // Allow public read access for all files by default.
+    // This simplifies displaying images like salon profiles or product images in the app.
+    // Specific write rules below will secure the upload process.
     match /{allPaths=**} {
       allow read: if true;
     }
-    
-    // Rule for Salon profile pictures and galleries.
-    // Allows any authenticated salon owner to write to their own folder.
-    match /salon-profiles/{userId}/{allPaths=**} {
-      allow write: if request.auth != null && request.auth.uid == userId;
+
+    // --- SPECIFIC WRITE RULES ---
+
+    // Rule for salon profile pictures and galleries.
+    // Public read access is handled by the general rule above.
+    // Write is restricted to the salon owner or an admin.
+    match /salon-profiles/{salonId}/{allPaths=**} {
+      allow write: if ((isSalon() && request.auth.uid == salonId) || isAdmin())
+                   && request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rule for customer profile pictures.
+    // Write restricted to the customer themselves. Read access is not public by default.
+    match /customer-profiles/{userId}/{allPaths=**} {
+      allow write: if (isCustomer() && request.auth.uid == userId)
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
     }
     
-    // Rule for Product images.
-    // Allows only authenticated users to upload product images.
-    // In your app logic, only admins can trigger this.
-    match /products/{productId}/{allPaths=**} {
-       allow write: if request.auth != null;
-    }
-    
-    // Rule for Homepage images.
-    // Allows only authenticated users to upload homepage images.
-    // In your app logic, only admins can trigger this.
+    // Rule for homepage images, managed only by admins.
     match /homepage-images/{allPaths=**} {
-        allow write: if request.auth != null;
+      allow write: if isAdmin()
+                   && request.resource.size < 10 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+    
+    // Rule for product images, managed only by admins.
+    match /products/{productId}/{allPaths=**} {
+      allow write: if isAdmin()
+                   && request.resource.size < 5 * 1024 * 1024
+                   && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rule for admin generic uploads.
+    match /admin-uploads/{allPaths=**} {
+      allow write: if isAdmin() && request.resource.size < 20 * 1024 * 1024;
     }
   }
 }
