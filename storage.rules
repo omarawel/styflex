@@ -3,54 +3,64 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
+    // Helper function to check if a user is authenticated
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    function getUserRole() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    // Helper function to get user's role from Firestore
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
 
+    // Helper function to check if a user is an admin
     function isAdmin() {
-      return isAuthenticated() && getUserRole() == 'admin';
+      return isAuthenticated() && getUserRole(request.auth.uid) == 'admin';
     }
     
+    // Helper function to check if a user is a salon
     function isSalon() {
-      return isAuthenticated() && getUserRole() == 'salon';
+      return isAuthenticated() && getUserRole(request.auth.uid) == 'salon';
     }
     
+    // Helper function to check if a user is a regular customer
     function isCustomer() {
-      return isAuthenticated() && getUserRole() == 'customer';
+      return isAuthenticated() && getUserRole(request.auth.uid) == 'customer';
     }
 
-    // Allow public read access for all files by default.
-    match /{allPaths=**} {
-      allow read: if true;
+    // --- GENERAL PUBLIC READ RULE ---
+    // Allow public read access for specific public folders.
+    match /{folder}/{allPaths=**} {
+      allow read: if folder in ['salon-profiles', 'homepage-images', 'products'];
     }
 
-    // --- WRITE RULES ---
-    
-    // Salons can write to their own profile directory. Admins can also write here.
+    // --- SPECIFIC WRITE RULES ---
+
+    // Rule for salon profile pictures.
+    // Public read is handled above. Write is restricted to the salon owner or an admin.
     match /salon-profiles/{salonId}/{allPaths=**} {
       allow write: if (isSalon() && request.auth.uid == salonId || isAdmin())
                     && request.resource.size < 10 * 1024 * 1024
                     && request.resource.contentType.matches('image/.*');
     }
 
-    // Customers can write to their own profile directory.
+    // Rule for customer profile pictures.
+    // Customers can write to their own directory. No public read access.
     match /customer-profiles/{userId}/{allPaths=**} {
+      allow read: if request.auth.uid == userId || isAdmin();
       allow write: if (isCustomer() && request.auth.uid == userId)
                     && request.resource.size < 5 * 1024 * 1024
                     && request.resource.contentType.matches('image/.*');
     }
     
-    // Admins can write to specific admin-only directories.
+    // Rule for homepage images, managed only by admins.
     match /homepage-images/{allPaths=**} {
       allow write: if isAdmin()
                     && request.resource.size < 10 * 1024 * 1024
                     && request.resource.contentType.matches('image/.*');
     }
     
+    // Rule for product images, managed only by admins.
     match /products/{productId}/{allPaths=**} {
       allow write: if isAdmin()
                     && request.resource.size < 5 * 1024 * 1024
