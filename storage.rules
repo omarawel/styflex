@@ -2,53 +2,62 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-
-    // --- Helper Functions ---
+    
+    // Helper function to check if a user is authenticated
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    function isUser(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
-    }
-
+    // Helper function to get user's role from Firestore
+    // This requires Firestore rules to allow the read operation
     function getUserRole() {
-      // Allow storage rules to read the user's role from their Firestore document
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
 
+    // Helper function to check if a user is an admin
     function isAdmin() {
       return isAuthenticated() && getUserRole() == 'admin';
     }
+    
+    // Helper function to check if a user is a salon
+    function isSalon() {
+      return isAuthenticated() && getUserRole() == 'salon';
+    }
+    
+    // Helper function to check if a user is a regular customer
+    function isCustomer() {
+      return isAuthenticated() && getUserRole() == 'customer';
+    }
 
-    // --- General Read Rule ---
-    // Allow public read access for all files so images can be displayed on the website.
+    // --- GENERAL RULES ---
+    
+    // By default, allow public read access for all files.
+    // This makes it easy to display images in the app.
     match /{allPaths=**} {
       allow read: if true;
     }
 
-    // --- Write Rules for Specific Paths ---
+    // --- SPECIFIC WRITE RULES ---
 
-    // SALONS: Allow salons to upload to their own profile and gallery folder.
-    // This path is used in `salon-service.ts`.
-    match /salon-profiles/{userId}/{allPaths=**} {
-      allow write: if isUser(userId) || isAdmin();
+    // Rule for salon profile pictures and galleries.
+    // Salons can write to their own directory. Admins can also write here.
+    match /salon-profiles/{salonId}/{allPaths=**} {
+      allow write: if (isSalon() && request.auth.uid == salonId) || isAdmin();
     }
 
-    // CUSTOMERS: (Future-proofing) Allow customers to upload to their own profile folder.
+    // Rule for customer profile pictures (future-proofing)
+    // Customers can write to their own directory.
     match /customer-profiles/{userId}/{allPaths=**} {
-      allow write: if isUser(userId) || isAdmin();
+      allow write: if isCustomer() && request.auth.uid == userId;
     }
     
-    // ADMINS: Allow admins to upload product images.
-    // This path is used in `product-service.ts`.
-    match /products/{productId}/{allPaths=**} {
+    // Rule for homepage images, managed only by admins.
+    match /homepage-images/{allPaths=**} {
       allow write: if isAdmin();
     }
-
-    // ADMINS: Allow admins to upload homepage images.
-    // This path is used in `homepage-service.ts`.
-    match /homepage-images/{allPaths=**} {
+    
+    // Rule for product images, managed only by admins.
+    match /products/{productId}/{allPaths=**} {
       allow write: if isAdmin();
     }
   }

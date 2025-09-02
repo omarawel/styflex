@@ -1,71 +1,70 @@
-
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // Helper functions
-    function isAuthenticated() {
-      return request.auth != null;
-    }
 
-    function isRole(role) {
-      return isAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
-    }
-    
+    // Helper functions to check user roles from the token claim (set by a Cloud Function)
     function isAdmin() {
-      return isRole('admin');
+      return request.auth != null && request.auth.token.role == 'admin';
     }
 
+    function isSalon() {
+      return request.auth != null && request.auth.token.role == 'salon';
+    }
+    
+    function isCustomer() {
+       return request.auth != null && request.auth.token.role == 'customer';
+    }
+    
+    // Check if the user is the owner of the document
     function isOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId;
+      return request.auth != null && request.auth.uid == userId;
     }
-    
-    function isSalonOwner(salonId) {
-        return isRole('salon') && isOwner(salonId);
-    }
-    
+
+    // Rules for the 'users' collection
     match /users/{userId} {
-      // Admins can read/write any user document.
-      // Users can only read/write their own document.
-      allow read, write: if isAdmin() || isOwner(userId);
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if request.auth.uid == userId;
+      allow update: if isOwner(userId) || isAdmin();
+      allow delete: if isAdmin();
+
+      // Salons can manage their own services
+      match /services/{serviceId} {
+        allow read: if true; // Publicly readable
+        allow write: if isOwner(userId) || isAdmin();
+      }
     }
 
-    match /users/{salonId}/services/{serviceId} {
-        allow read: if true;
-        allow write: if isSalonOwner(salonId) || isAdmin();
+    // Rules for bookings
+    match /bookings/{bookingId} {
+      allow read: if isAdmin() || isOwner(request.resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId);
+      allow update, delete: if isAdmin() || isOwner(request.resource.data.userId);
     }
     
-    // Bookings can be read by admins, the salon owner, or the user who made it.
-    // Bookings can only be created by authenticated users.
-    match /bookings/{bookingId} {
-        allow read: if isAdmin() || isSalonOwner(resource.data.salonId) || isOwner(resource.data.userId);
-        allow create: if isAuthenticated();
-        allow update, delete: if isAdmin() || isOwner(resource.data.userId);
+    // Rules for feature requests (Salons only)
+    match /featureRequests/{requestId} {
+      allow read: if isAdmin();
+      allow create: if isSalon() && isOwner(request.resource.data.salonId);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
-
-    // Contact messages can be created by anyone, but only read by admins.
+    
+    // Rules for contact messages
     match /contactMessages/{messageId} {
-        allow create: if true;
-        allow read, write, delete: if isAdmin();
+        allow create: if true; // Anyone can send a message
+        allow read, update, delete: if isAdmin();
     }
-
-    // Settings can only be managed by admins
-    match /settings/{docId} {
-      allow read: if true;
+    
+    // Rules for settings (e.g., homepage images, social links)
+    match /settings/{settingId} {
+      allow read: if true; // Publicly readable
       allow write: if isAdmin();
     }
-
-    // Products can be read by anyone, but only managed by admins
-    match /products/{productId} {
-        allow read: if true;
-        allow create, update, delete: if isAdmin();
-    }
     
-    // Feature requests can be created by salons, but managed by admins
-    match /featureRequests/{requestId} {
-        allow create: if isRole('salon');
-        allow read, update, delete: if isAdmin();
+    // Rules for products (Shop)
+    match /products/{productId} {
+      allow read: if true; // Publicly readable
+      allow write: if isAdmin();
     }
   }
 }
