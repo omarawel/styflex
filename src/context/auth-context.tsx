@@ -30,6 +30,7 @@ interface AuthUser extends User {
   approved?: boolean;
   profileStatus?: 'approved' | 'pending_changes' | 'rejected';
   subscription?: Subscription;
+  galleryImageUrls?: string[];
   [key: string]: any; // Allow for other properties from Firestore
 }
 

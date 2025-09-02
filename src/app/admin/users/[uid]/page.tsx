@@ -140,6 +140,23 @@ export default function UserDetailPage() {
                                 <DetailItem label="Spezialgebiete" value={user.specialties} />
                              </div>
                               <DetailItem label="Beschreibung" value={user.description} />
+                               {user.galleryImageUrls && user.galleryImageUrls.length > 0 && (
+                                    <div>
+                                        <h4 className="font-semibold text-sm mb-2">Galerie</h4>
+                                        <div className="flex flex-wrap gap-2">
+                                            {user.galleryImageUrls.map((url, index) => (
+                                                 <Image
+                                                    key={index}
+                                                    src={url}
+                                                    alt={`Galeriebild ${index + 1}`}
+                                                    width={100}
+                                                    height={75}
+                                                    className="rounded-lg object-cover aspect-[4/3]"
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+                                )}
                          </div>
                     )}
                 </CardContent>

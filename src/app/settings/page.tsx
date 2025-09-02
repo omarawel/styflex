@@ -40,11 +40,12 @@ type ProfileData = {
     description: string;
     specialties: string;
     profilePictureUrl: string;
+    galleryImageUrls: (string | null)[];
 };
 
 type OpeningHours = typeof initialOpeningHours;
 
-function ImageUploader({ label, imageUrl, onImageChange }: { label: string, imageUrl: string, onImageChange: (dataUrl: string) => void }) {
+function ImageUploader({ label, imageUrl, onImageChange, onImageRemove }: { label: string, imageUrl: string | null, onImageChange: (dataUrl: string) => void, onImageRemove: () => void }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -77,6 +78,12 @@ function ImageUploader({ label, imageUrl, onImageChange }: { label: string, imag
                         <Upload className="mr-2 h-4 w-4" />
                         Bild ändern
                     </Button>
+                     {imageUrl && (
+                        <Button type="button" variant="destructive" size="sm" className="w-full" onClick={onImageRemove}>
+                            <X className="mr-2 h-4 w-4" />
+                            Bild entfernen
+                        </Button>
+                    )}
                 </div>
             </div>
         </div>
@@ -95,10 +102,11 @@ export default function SettingsPage() {
         description: '',
         specialties: '',
         profilePictureUrl: '',
+        galleryImageUrls: [null, null, null],
     });
     const [openingHours, setOpeningHours] = useState<OpeningHours>(initialOpeningHours);
     const [isSaving, setIsSaving] = useState(false);
-    const [activeTab, setActiveTab] = useState("master-data");
+    const [activeTab, setActiveTab] = useState("public-profile");
 
     useEffect(() => {
         if (user) {
@@ -110,6 +118,9 @@ export default function SettingsPage() {
                 description: user.description || '',
                 specialties: user.specialties || '',
                 profilePictureUrl: user.profilePictureUrl || '',
+                galleryImageUrls: Array.isArray(user.galleryImageUrls) 
+                    ? [...user.galleryImageUrls, ...Array(3 - user.galleryImageUrls.length).fill(null)].slice(0, 3) 
+                    : [null, null, null],
             });
             setOpeningHours(user.openingHours || initialOpeningHours);
         }
@@ -122,6 +133,22 @@ export default function SettingsPage() {
     
     const handleProfilePictureChange = (dataUrl: string) => {
         setProfileData(prev => ({ ...prev, profilePictureUrl: dataUrl }));
+    };
+    
+    const handleGalleryImageChange = (index: number, dataUrl: string) => {
+        setProfileData(prev => {
+            const newGallery = [...prev.galleryImageUrls];
+            newGallery[index] = dataUrl;
+            return { ...prev, galleryImageUrls: newGallery };
+        });
+    };
+
+    const handleGalleryImageRemove = (index: number) => {
+        setProfileData(prev => {
+            const newGallery = [...prev.galleryImageUrls];
+            newGallery[index] = null;
+            return { ...prev, galleryImageUrls: newGallery };
+        });
     };
 
     const handleOpeningHoursChange = (day: keyof OpeningHours, value: string) => {
@@ -157,6 +184,7 @@ export default function SettingsPage() {
                     description: profileData.description,
                     specialties: profileData.specialties,
                     profilePictureUrl: profileData.profilePictureUrl,
+                    galleryImageUrls: profileData.galleryImageUrls.filter(url => url !== null), // Filter out empty slots
                 };
                 toastMessage = "Ihre Änderungen wurden erfolgreich zur Überprüfung eingereicht.";
             } else if (formType === 'hours') {
@@ -283,7 +311,22 @@ export default function SettingsPage() {
                             <Input id="specialties" value={profileData.specialties} onChange={handleProfileChange} placeholder="z.B. Balayage, Herrenhaarschnitt" />
                         </div>
                         
-                        <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} />
+                        <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} onImageRemove={() => setProfileData(prev => ({ ...prev, profilePictureUrl: '' }))}/>
+
+                        <div className="space-y-2 pt-4">
+                            <Label>Galeriebilder (bis zu 3)</Label>
+                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                {profileData.galleryImageUrls.map((url, index) => (
+                                    <ImageUploader 
+                                        key={index}
+                                        label={`Galeriebild ${index + 1}`}
+                                        imageUrl={url}
+                                        onImageChange={(dataUrl) => handleGalleryImageChange(index, dataUrl)}
+                                        onImageRemove={() => handleGalleryImageRemove(index)}
+                                    />
+                                ))}
+                            </div>
+                        </div>
                         
                     </CardContent>
                      <CardFooter className="flex justify-end">
