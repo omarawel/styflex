@@ -10,7 +10,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { MoreVertical } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { getAllUsers, type AdminUser } from "@/lib/firebase/admin-service";
+import { getAllUsers, type AdminUser, toggleUserDisabledStatus } from "@/lib/firebase/admin-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -52,21 +52,32 @@ export default function AdminUsersPage() {
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const allUsers = await getAllUsers();
+            setUsers(allUsers);
+        } catch (error) {
+            console.error("Failed to fetch users:", error);
+            toast({ title: "Fehler", description: "Benutzer konnten nicht geladen werden.", variant: "destructive" });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                setLoading(true);
-                const allUsers = await getAllUsers();
-                setUsers(allUsers);
-            } catch (error) {
-                console.error("Failed to fetch users:", error);
-                toast({ title: "Fehler", description: "Benutzer konnten nicht geladen werden.", variant: "destructive" });
-            } finally {
-                setLoading(false);
-            }
-        };
         fetchData();
-    }, [toast]);
+    }, []);
+
+    const handleToggleUserStatus = async (user: AdminUser) => {
+        try {
+            await toggleUserDisabledStatus(user.uid, !!user.disabled);
+            toast({ title: "Erfolg", description: `Benutzerstatus wurde aktualisiert.` });
+            fetchData();
+        } catch (error) {
+            toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
+        }
+    }
     
     if (loading) {
         return <AdminUsersPageLoader />;
@@ -106,9 +117,13 @@ export default function AdminUsersPage() {
                                         <Badge variant={user.role === 'salon' ? 'secondary' : user.role === 'admin' ? 'default' : 'outline'}>{user.role}</Badge>
                                     </TableCell>
                                     <TableCell>
-                                        {user.role === 'salon' && (
+                                        {user.role === 'salon' ? (
                                             <Badge variant={user.approved ? 'default' : 'destructive'} className={user.approved ? 'bg-green-600' : ''}>
                                                 {user.approved ? 'Genehmigt' : 'Ausstehend'}
+                                            </Badge>
+                                        ) : (
+                                            <Badge variant={user.disabled ? 'destructive' : 'default'} className={!user.disabled ? 'bg-green-600' : ''}>
+                                                {user.disabled ? 'Gesperrt' : 'Aktiv'}
                                             </Badge>
                                         )}
                                     </TableCell>
@@ -121,8 +136,10 @@ export default function AdminUsersPage() {
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                <DropdownMenuItem>Profil ansehen</DropdownMenuItem>
-                                                <DropdownMenuItem>Benutzer sperren</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => toast({ title: "Info", description: "Profil ansehen ist noch nicht implementiert."})}>Profil ansehen</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => handleToggleUserStatus(user)} className={user.disabled ? '' : 'text-destructive'}>
+                                                    {user.disabled ? 'Benutzer entsperren' : 'Benutzer sperren'}
+                                                </DropdownMenuItem>
                                             </DropdownMenuContent>
                                         </DropdownMenu>
                                     </TableCell>

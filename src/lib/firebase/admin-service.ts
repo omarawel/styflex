@@ -10,10 +10,11 @@ export interface AdminUser {
     role: 'customer' | 'salon' | 'admin';
     onboardingCompleted: boolean;
     approved?: boolean;
+    disabled?: boolean;
     profileStatus?: 'approved' | 'pending_changes' | 'rejected';
     name?: string;
     salonName?: string;
-    createdAt?: string; // Changed from Timestamp to string
+    createdAt?: string; 
 }
 
 export interface PublicStats {
@@ -75,6 +76,13 @@ export async function rejectSalon(uid: string): Promise<void> {
     const userDocRef = await getUserDocRefByUid(uid);
     await updateDoc(userDocRef, {
         approved: false, 
+    });
+}
+
+export async function toggleUserDisabledStatus(uid: string, currentState: boolean): Promise<void> {
+    const userDocRef = doc(db, "users", uid);
+    await updateDoc(userDocRef, {
+        disabled: !currentState
     });
 }
 

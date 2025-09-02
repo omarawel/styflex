@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { AdminHeader } from "@/components/admin/admin-header";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUsers, getActiveSalons, type AdminUser, getPendingProfileApprovals } from "@/lib/firebase/admin-service";
+import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUsers, getActiveSalons, type AdminUser, getPendingProfileApprovals, toggleUserDisabledStatus } from "@/lib/firebase/admin-service";
 import { getRecentContactMessages, type ContactMessage } from "@/lib/firebase/contact-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -130,6 +130,16 @@ export default function AdminDashboardPage() {
             fetchData(); // Refresh data
         } catch (error) {
              toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
+        }
+    }
+
+    const handleToggleUserStatus = async (user: AdminUser) => {
+        try {
+            await toggleUserDisabledStatus(user.uid, !!user.disabled);
+            toast({ title: "Erfolg", description: `Benutzerstatus wurde aktualisiert.` });
+            fetchData();
+        } catch (error) {
+            toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
         }
     }
 
@@ -398,6 +408,7 @@ export default function AdminDashboardPage() {
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>Rolle</TableHead>
+                             <TableHead>Status</TableHead>
                             <TableHead>Registriert am</TableHead>
                              <TableHead className="text-right">Aktionen</TableHead>
                         </TableRow>
@@ -412,6 +423,11 @@ export default function AdminDashboardPage() {
                                 <TableCell>
                                     <Badge variant={user.role === 'salon' ? 'secondary' : 'outline'}>{user.role}</Badge>
                                 </TableCell>
+                                <TableCell>
+                                     <Badge variant={user.disabled ? 'destructive' : 'default'} className={!user.disabled ? 'bg-green-600' : ''}>
+                                        {user.disabled ? 'Gesperrt' : 'Aktiv'}
+                                     </Badge>
+                                </TableCell>
                                 <TableCell>{user.createdAt ? new Date(user.createdAt).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
@@ -421,8 +437,10 @@ export default function AdminDashboardPage() {
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent>
-                                            <DropdownMenuItem>Profil ansehen</DropdownMenuItem>
-                                            <DropdownMenuItem>Benutzer sperren</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => toast({ title: "Info", description: "Profil ansehen ist noch nicht implementiert."})}>Profil ansehen</DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => handleToggleUserStatus(user)} className={user.disabled ? '' : 'text-destructive'}>
+                                                {user.disabled ? 'Benutzer entsperren' : 'Benutzer sperren'}
+                                            </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
                                 </TableCell>
@@ -430,7 +448,7 @@ export default function AdminDashboardPage() {
                         ))}
                          {recentUsers.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={4} className="text-center text-muted-foreground">
+                                <TableCell colSpan={5} className="text-center text-muted-foreground">
                                     Noch keine Benutzer registriert.
                                 </TableCell>
                             </TableRow>
