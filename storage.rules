@@ -2,12 +2,83 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+  
+    // Helper function to check if a user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Helper function to get user's role from Firestore
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    // Helper function to check if a user is an admin
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+    
+    // Helper function to check if a user is a salon
+    function isSalon() {
+      return isAuthenticated() && getUserRole() == 'salon';
+    }
+
+    // Helper function to check if a user is a regular subscriber
+    function isUser() {
+      return isAuthenticated() && getUserRole() == 'user';
+    }
+
+    // Public read access for all files
     match /{allPaths=**} {
-      // Allow public read access to all files
       allow read: if true;
-      
-      // Allow write access only for authenticated users
-      allow write: if request.auth != null;
+    }
+
+    // Rules for user profile pictures (Abonnenten)
+    match /user-profiles/{userId}/{allPaths=**} {
+      allow write: if (isUser() && request.auth.uid == userId) || isAdmin();
+      allow write: if request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rules for salon profile pictures and galleries
+    match /salon-profiles/{userId}/{allPaths=**} {
+      allow write: if (isSalon() && request.auth.uid == userId) || isAdmin();
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+    
+    // Rules for salon galleries
+    match /salon-galleries/{userId}/{allPaths=**} {
+      allow write: if (isSalon() && request.auth.uid == userId) || isAdmin();
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rules for VIP-related images
+    match /vip-images/{userId}/{allPaths=**} {
+      allow write: if (isSalon() && request.auth.uid == userId) || isAdmin();
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rules for homepage images
+    match /homepage-images/{allPaths=**} {
+      allow write: if isAdmin();
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+    
+    // Rules for product images (überarbeitet mit zusätzlichem /admin/products Match)
+    match /products/{productId}/{allFiles=**} {
+      allow write: if isAdmin();
+      allow write: if request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Additional match for /admin/products (if used by server action)
+    match /admin-products/{productId}/{allFiles=**} {
+      allow write: if isAdmin();
+      allow write: if request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rules for admin generic uploads
+    match /admin-uploads/{allPaths=**} {
+      allow write: if isAdmin();
+      allow write: if request.resource.size < 20 * 1024 * 1024;
     }
   }
 }
