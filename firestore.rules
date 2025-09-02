@@ -2,68 +2,68 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper functions to check user roles from the token claim (set by a Cloud Function)
+    // Helper functions to check user roles
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
     function isAdmin() {
-      return request.auth != null && request.auth.token.role == 'admin';
+      return isAuthenticated() && getUserData().role == 'admin';
     }
 
     function isSalon() {
-      return request.auth != null && request.auth.token.role == 'salon';
+      return isAuthenticated() && getUserData().role == 'salon';
     }
-    
-    function isCustomer() {
-       return request.auth != null && request.auth.token.role == 'customer';
-    }
-    
-    // Check if the user is the owner of the document
+
     function isOwner(userId) {
-      return request.auth != null && request.auth.uid == userId;
+      return isAuthenticated() && request.auth.uid == userId;
     }
 
     // Rules for the 'users' collection
     match /users/{userId} {
-      allow read: if isOwner(userId) || isAdmin();
-      allow create: if request.auth.uid == userId;
-      allow update: if isOwner(userId) || isAdmin();
-      allow delete: if isAdmin();
-
-      // Salons can manage their own services
-      match /services/{serviceId} {
-        allow read: if true; // Publicly readable
-        allow write: if isOwner(userId) || isAdmin();
-      }
+      allow read: if isAuthenticated(); // Allow any authenticated user to read user profiles
+      allow write: if isOwner(userId) || isAdmin(); // Allow only owner or admin to write
     }
 
-    // Rules for bookings
+    // Rules for salon services subcollection
+    match /users/{salonId}/services/{serviceId} {
+      allow read: if true;
+      allow write: if (isSalon() && isOwner(salonId)) || isAdmin();
+    }
+    
+    // Rules for 'bookings' collection
     match /bookings/{bookingId} {
-      allow read: if isAdmin() || isOwner(request.resource.data.userId);
-      allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if isAdmin() || isOwner(request.resource.data.userId);
+      allow read: if isAdmin() || (isSalon() && resource.data.salonId == request.auth.uid) || isOwner(resource.data.userId);
+      allow create: if isAuthenticated();
+      allow update, delete: if isAdmin() || isOwner(resource.data.userId);
     }
     
-    // Rules for feature requests (Salons only)
-    match /featureRequests/{requestId} {
-      allow read: if isAdmin();
-      allow create: if isSalon() && isOwner(request.resource.data.salonId);
-      allow update: if isAdmin();
-      allow delete: if isAdmin();
-    }
-    
-    // Rules for contact messages
-    match /contactMessages/{messageId} {
-        allow create: if true; // Anyone can send a message
-        allow read, update, delete: if isAdmin();
-    }
-    
-    // Rules for settings (e.g., homepage images, social links)
-    match /settings/{settingId} {
-      allow read: if true; // Publicly readable
+    // Rules for 'products' collection
+    match /products/{productId} {
+      allow read: if true;
       allow write: if isAdmin();
     }
     
-    // Rules for products (Shop)
-    match /products/{productId} {
-      allow read: if true; // Publicly readable
+    // Rules for 'featureRequests' collection
+    match /featureRequests/{requestId} {
+        allow read: if isSalon() || isAdmin();
+        allow create: if isSalon();
+        allow update: if isAdmin();
+    }
+    
+    // Rules for 'contactMessages' collection
+    match /contactMessages/{messageId} {
+        allow read: if isAdmin();
+        allow create: if true;
+    }
+
+    // Rules for 'settings' collection
+    match /settings/{settingId} {
+      allow read: if true;
       allow write: if isAdmin();
     }
   }

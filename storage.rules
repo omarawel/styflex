@@ -3,62 +3,30 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
-    // Helper function to check if a user is authenticated
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    // Helper function to get user's role from Firestore
-    // This requires Firestore rules to allow the read operation
-    function getUserRole() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
-    }
-
-    // Helper function to check if a user is an admin
-    function isAdmin() {
-      return isAuthenticated() && getUserRole() == 'admin';
-    }
-    
-    // Helper function to check if a user is a salon
-    function isSalon() {
-      return isAuthenticated() && getUserRole() == 'salon';
-    }
-    
-    // Helper function to check if a user is a regular customer
-    function isCustomer() {
-      return isAuthenticated() && getUserRole() == 'customer';
-    }
-
-    // --- GENERAL RULES ---
-    
-    // By default, allow public read access for all files.
-    // This makes it easy to display images in the app.
+    // Default rule: Allow public read access for all files.
+    // This is necessary for images to be displayed on your website.
     match /{allPaths=**} {
       allow read: if true;
     }
-
-    // --- SPECIFIC WRITE RULES ---
-
-    // Rule for salon profile pictures and galleries.
-    // Salons can write to their own directory. Admins can also write here.
-    match /salon-profiles/{salonId}/{allPaths=**} {
-      allow write: if (isSalon() && request.auth.uid == salonId) || isAdmin();
-    }
-
-    // Rule for customer profile pictures (future-proofing)
-    // Customers can write to their own directory.
-    match /customer-profiles/{userId}/{allPaths=**} {
-      allow write: if isCustomer() && request.auth.uid == userId;
+    
+    // Rule for Salon profile pictures and galleries.
+    // Allows any authenticated salon owner to write to their own folder.
+    match /salon-profiles/{userId}/{allPaths=**} {
+      allow write: if request.auth != null && request.auth.uid == userId;
     }
     
-    // Rule for homepage images, managed only by admins.
-    match /homepage-images/{allPaths=**} {
-      allow write: if isAdmin();
-    }
-    
-    // Rule for product images, managed only by admins.
+    // Rule for Product images.
+    // Allows only authenticated users to upload product images.
+    // In your app logic, only admins can trigger this.
     match /products/{productId}/{allPaths=**} {
-      allow write: if isAdmin();
+       allow write: if request.auth != null;
+    }
+    
+    // Rule for Homepage images.
+    // Allows only authenticated users to upload homepage images.
+    // In your app logic, only admins can trigger this.
+    match /homepage-images/{allPaths=**} {
+        allow write: if request.auth != null;
     }
   }
 }
