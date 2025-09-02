@@ -82,7 +82,16 @@ export default function UserDetailPage() {
     }
 
     const displayName = user.salonName || user.name || 'N/A';
-    const profilePicture = user.profilePictureUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=random`;
+    
+    let profilePicture: string;
+    if (user.profilePictureUrl) {
+        profilePicture = user.profilePictureUrl;
+    } else if (user.role === 'salon') {
+        profilePicture = "https://placehold.co/80x80";
+    } else {
+        profilePicture = `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=random`;
+    }
+
 
     return (
         <div className="p-4 md:p-8">
