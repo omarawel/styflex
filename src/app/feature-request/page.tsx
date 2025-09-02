@@ -91,6 +91,7 @@ export default function FeatureRequestPage() {
                                     <SelectItem value="featured_salons">Unsere Top Salons</SelectItem>
                                     <SelectItem value="new_on_styflex">Neu bei Styflex</SelectItem>
                                     <SelectItem value="trending">Trending</SelectItem>
+                                    <SelectItem value="premier_salons">Premier Salons</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -115,4 +116,5 @@ export default function FeatureRequestPage() {
     );
 }
 
+    
     

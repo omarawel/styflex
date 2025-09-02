@@ -19,6 +19,7 @@ const featureSections = [
     { id: 'featured_salons', label: 'Unsere Top Salons' },
     { id: 'new_on_styflex', label: 'Neu bei Styflex' },
     { id: 'trending', label: 'Trending' },
+    { id: 'premier_salons', label: 'Premier Salons' },
 ]
 
 function UserDetailPageLoader() {
@@ -291,3 +292,5 @@ export default function UserDetailPage() {
         </div>
     )
 }
+
+    

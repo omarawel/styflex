@@ -11,7 +11,7 @@ import { Badge } from "../ui/badge";
 import { BookingFlow, BookingState } from "./booking-flow";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Skeleton } from "../ui/skeleton";
-import { getAllApprovedSalons } from "@/lib/firebase/salon-service";
+import { getFeaturedSalonsFromDB } from "@/lib/firebase/salon-service";
 import type { Salon } from "@/lib/types/salon";
 
 export function SalonsSection() {
@@ -24,10 +24,11 @@ export function SalonsSection() {
     useEffect(() => {
         async function fetchSalons() {
             try {
-                const fetchedSalons = await getAllApprovedSalons(6); // Fetch up to 6 salons
+                // Fetch salons specifically designated as "premier"
+                const fetchedSalons = await getFeaturedSalonsFromDB('premier_salons', 6);
                 setSalons(fetchedSalons);
             } catch (error) {
-                console.error("Failed to fetch salons:", error);
+                console.error("Failed to fetch premier salons:", error);
             } finally {
                 setLoading(false);
             }
@@ -57,6 +58,7 @@ export function SalonsSection() {
     };
 
     const isPremium = (salon: Salon) => {
+        // A salon in this section is always "premier" but let's check for the badge anyway
         return salon.featuredSections && salon.featuredSections.length > 0;
     }
 
@@ -166,3 +168,5 @@ export function SalonsSection() {
         </section>
     );
 }
+
+    
