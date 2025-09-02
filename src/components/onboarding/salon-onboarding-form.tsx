@@ -11,6 +11,9 @@ import { Progress } from '@/components/ui/progress';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { addSalonService } from '@/lib/firebase/salon-service';
+import { writeBatch, doc } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 
 const totalSteps = 4;
 
@@ -58,16 +61,42 @@ export function SalonOnboardingForm() {
   const [isLoading, setIsLoading] = useState(false);
 
   const handleNextStep = async () => {
+    if (!user) return;
     if (step < totalSteps) {
       setStep(step + 1);
     } else {
       setIsLoading(true);
       try {
-        await updateUserOnboarding(formData);
+        const { services, ...profileData } = formData;
+        
+        const batch = writeBatch(db);
+        const userDocRef = doc(db, "users", user.uid);
+
+        // Update main user doc
+        batch.update(userDocRef, { ...profileData, onboardingCompleted: true });
+
+        // Add services to subcollection
+        if (services) {
+            const serviceNames = services.split(',').map(s => s.trim()).filter(Boolean);
+            for (const name of serviceNames) {
+                const serviceDocRef = doc(collection(db, "users", user.uid, "services"));
+                batch.set(serviceDocRef, {
+                    name: name,
+                    description: 'Standard-Service',
+                    price: 30, // Default price
+                    duration: 30, // Default duration
+                });
+            }
+        }
+        
+        await batch.commit();
+        await useAuth.getState().refreshUser(); // Refresh user data to get the new onboarding status
+
         toast({
           title: "Salon-Profil abgeschlossen!",
           description: "Willkommen an Bord. Ihr Dashboard ist jetzt bereit."
         });
+
       } catch (error: any) {
          toast({
             title: "Fehler",

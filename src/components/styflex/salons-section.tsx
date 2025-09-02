@@ -11,7 +11,7 @@ import { Badge } from "../ui/badge";
 import { BookingFlow, BookingState } from "./booking-flow";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Skeleton } from "../ui/skeleton";
-import { getFeaturedSalonsFromDB } from "@/lib/firebase/salon-service";
+import { getAllApprovedSalons } from "@/lib/firebase/salon-service";
 import type { Salon } from "@/lib/types/salon";
 
 export function SalonsSection() {
@@ -24,11 +24,10 @@ export function SalonsSection() {
     useEffect(() => {
         async function fetchSalons() {
             try {
-                // Fetch salons specifically designated as "premier"
-                const fetchedSalons = await getFeaturedSalonsFromDB('premier_salons', 6);
+                const fetchedSalons = await getAllApprovedSalons(6);
                 setSalons(fetchedSalons);
             } catch (error) {
-                console.error("Failed to fetch premier salons:", error);
+                console.error("Failed to fetch approved salons:", error);
             } finally {
                 setLoading(false);
             }
@@ -39,7 +38,7 @@ export function SalonsSection() {
     const filteredSalons = salons.filter(salon =>
         salon.salonName.toLowerCase().includes(searchTerm.toLowerCase()) ||
         (salon.address && salon.address.toLowerCase().includes(searchTerm.toLowerCase())) ||
-        (salon.services && salon.services.some(s => s.name.toLowerCase().includes(searchTerm.toLowerCase())))
+        (Array.isArray(salon.services) && salon.services.some(s => s.name.toLowerCase().includes(searchTerm.toLowerCase())))
     );
 
     const startBooking = (salon: Salon) => {
@@ -58,8 +57,7 @@ export function SalonsSection() {
     };
 
     const isPremium = (salon: Salon) => {
-        // A salon in this section is always "premier" but let's check for the badge anyway
-        return salon.featuredSections && salon.featuredSections.length > 0;
+        return salon.featuredSections && salon.featuredSections.includes('premier_salons');
     }
 
     const renderSalonCard = (salon: Salon) => (
@@ -80,7 +78,7 @@ export function SalonsSection() {
                     <span>{(salon.averageRating || 0).toFixed(1)} ({salon.reviewCount || 0} {t('reviews')})</span>
                 </div>
                 <p className="text-muted-foreground mb-1">{salon.address || 'Keine Adresse angegeben'}</p>
-                <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {(salon.services || []).slice(0, 2).map(s => s.name).join(', ')}...</p>
+                <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {(Array.isArray(salon.services) ? salon.services : []).slice(0, 2).map(s => s.name).join(', ')}...</p>
                 <Button className="w-full mt-auto" onClick={() => startBooking(salon)}>{t('bookNow')}</Button>
             </div>
         </div>
@@ -168,5 +166,3 @@ export function SalonsSection() {
         </section>
     );
 }
-
-    
