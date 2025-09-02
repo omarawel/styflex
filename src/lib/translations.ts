@@ -28,8 +28,8 @@ export const translations = {
     seeMore: 'Mehr sehen',
 
     // Hero Section
-    heroTitle: 'Deine Beauty-Flatrate für Düsseldorf',
-    heroSubtitle: 'Entdecke flexible Beauty-Abos bei den besten Salons der Stadt. Planbar, fair und perfekt für deinen Lifestyle.',
+    heroTitle: 'Die innovative Software für Salons und Spas',
+    heroSubtitle: 'Mehr als nur Buchen: Die erste Plattform mit flexiblen Beauty-Abos für Kunden, die Salons stabile Umsätze sichern.',
     getStarted: 'Jetzt loslegen',
     watchIntro: 'Einführung ansehen',
     heroAlt: 'Salon Buchungssoftware',
@@ -484,8 +484,8 @@ export const translations = {
     seeMore: 'See More',
 
     // Hero Section
-    heroTitle: 'Your Beauty Flat Rate for Düsseldorf',
-    heroSubtitle: 'Discover flexible beauty subscriptions at the best salons in the city. Plannable, fair, and perfect for your lifestyle.',
+    heroTitle: 'The Innovative Software for Salons and Spas',
+    heroSubtitle: 'More than just booking: The first platform with flexible beauty subscriptions for customers, ensuring stable revenues for salons.',
     getStarted: 'Get Started',
     watchIntro: 'Watch Intro',
     heroAlt: 'Salon Booking Software',
@@ -915,4 +915,5 @@ export const translations = {
 
 export type TranslationKey = keyof typeof translations.de;
 
+    
     
