@@ -65,11 +65,12 @@ export async function updateSalonProfile(uid: string, data: any, requiresApprova
 }
 
 
-export async function getFeaturedSalonsFromDB(count: number = 3): Promise<Salon[]> {
+export async function getFeaturedSalonsFromDB(section: string, count: number = 3): Promise<Salon[]> {
     const requestsRef = collection(db, "featureRequests");
     const approvedRequestsQuery = query(
         requestsRef, 
-        where("status", "==", "approved"), 
+        where("status", "==", "approved"),
+        where("sections", "array-contains", section),
         orderBy("createdAt", "desc"),
         limit(count)
     );
@@ -80,6 +81,9 @@ export async function getFeaturedSalonsFromDB(count: number = 3): Promise<Salon[
     }
 
     const salonIds = requestSnapshot.docs.map(doc => doc.data().salonId);
+     if (salonIds.length === 0) {
+        return [];
+    }
 
     const salonsRef = collection(db, "users");
     const salonsQuery = query(salonsRef, where("uid", "in", salonIds));

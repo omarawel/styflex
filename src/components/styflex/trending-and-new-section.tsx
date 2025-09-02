@@ -10,6 +10,8 @@ import { useEffect, useState } from "react";
 import { getHomepageImages } from "@/lib/firebase/homepage-service";
 import type { ImageType } from "@/app/admin/homepage-images/page";
 import { Skeleton } from "../ui/skeleton";
+import type { Salon } from "@/lib/types/salon";
+import { getFeaturedSalonsFromDB } from "@/lib/firebase/salon-service";
 
 type SalonCardProps = {
     name: string;
@@ -47,18 +49,26 @@ function SalonCard({ salon }: { salon: SalonCardProps }) {
     )
 }
 
-function SalonSection({ title, defaultSalons, dbSalons }: { title: string, defaultSalons: SalonCardProps[], dbSalons: ImageType[] }) {
-    const mergedSalons = defaultSalons.map((salon, index) => {
-        const dbSalon = dbSalons?.[index];
-        return dbSalon ? { ...salon, name: dbSalon.title, imgSrc: dbSalon.imgSrc, hint: dbSalon.hint } : salon;
-    });
+function SalonSection({ title, dbSalons }: { title: string, dbSalons: Salon[] }) {
+    
+    // Convert Salon type to SalonCardProps type
+    const salonsForDisplay: SalonCardProps[] = dbSalons.map(s => ({
+        name: s.salonName,
+        location: s.address || 'N/A',
+        imgSrc: s.profilePictureUrl || "https://placehold.co/400x250",
+        hint: s.salonName.toLowerCase(),
+        rating: 4.8, // Placeholder
+        reviews: 50, // Placeholder
+        category: s.specialties?.split(',')[0] || 'Salon', // Placeholder
+    }));
+    
 
     return (
          <div>
             <h2 className="text-3xl font-bold mb-8 text-foreground">{title}</h2>
             {/* Desktop Grid */}
             <div className="hidden md:grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {mergedSalons.map((salon: SalonCardProps) => (
+            {salonsForDisplay.map((salon: SalonCardProps) => (
                 <SalonCard key={salon.name} salon={salon} />
             ))}
             </div>
@@ -66,7 +76,7 @@ function SalonSection({ title, defaultSalons, dbSalons }: { title: string, defau
             <div className="md:hidden">
                 <Carousel opts={{ align: "start", loop: true }} className="w-full max-w-xs mx-auto">
                     <CarouselContent className="-ml-4">
-                        {mergedSalons.map((salon: SalonCardProps) => (
+                        {salonsForDisplay.map((salon: SalonCardProps) => (
                             <CarouselItem key={salon.name} className="pl-4 basis-full">
                                 <SalonCard salon={salon} />
                             </CarouselItem>
@@ -104,16 +114,26 @@ function TrendingAndNewLoader() {
 
 export function TrendingAndNewSection() {
   const { t } = useLanguage();
-  const [imagesData, setImagesData] = useState<any>(null);
+  const [newSalons, setNewSalons] = useState<Salon[]>([]);
+  const [trendingSalons, setTrendingSalons] = useState<Salon[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchImages() {
-        const data = await getHomepageImages();
-        setImagesData(data);
-        setLoading(false);
+    async function fetchAllSalons() {
+        try {
+            const [newSalonsData, trendingSalonsData] = await Promise.all([
+                getFeaturedSalonsFromDB('new_on_styflex', 4),
+                getFeaturedSalonsFromDB('trending', 4),
+            ]);
+            setNewSalons(newSalonsData);
+            setTrendingSalons(trendingSalonsData);
+        } catch (error) {
+            console.error("Failed to fetch salons for Trending/New section:", error);
+        } finally {
+            setLoading(false);
+        }
     }
-    fetchImages();
+    fetchAllSalons();
   }, []);
 
   if (loading) {
@@ -126,17 +146,12 @@ export function TrendingAndNewSection() {
     );
   }
   
-  const defaultNewSalons = t('newSalonsList');
-  const dbNewSalons = imagesData?.trendingAndNew?.groups?.[0]?.images || [];
-  
-  const defaultTrendingSalons = t('trendingSalonsList');
-  const dbTrendingSalons = imagesData?.trendingAndNew?.groups?.[1]?.images || [];
 
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4 space-y-16">
-        <SalonSection title={t('newOnStyflex')} defaultSalons={defaultNewSalons} dbSalons={dbNewSalons} />
-        <SalonSection title={t('trending')} defaultSalons={defaultTrendingSalons} dbSalons={dbTrendingSalons} />
+        <SalonSection title={t('newOnStyflex')} dbSalons={newSalons} />
+        <SalonSection title={t('trending')} dbSalons={trendingSalons} />
       </div>
     </section>
   );

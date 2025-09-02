@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useLanguage } from "@/context/language-context";
@@ -23,7 +24,7 @@ export function FeaturedSalonsSection() {
   useEffect(() => {
     async function fetchSalons() {
         try {
-            const fetchedSalons = await getFeaturedSalonsFromDB();
+            const fetchedSalons = await getFeaturedSalonsFromDB('featured_salons');
             setSalons(fetchedSalons);
         } catch (error) {
             console.error("Failed to fetch featured salons:", error);

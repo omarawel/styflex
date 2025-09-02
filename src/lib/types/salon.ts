@@ -9,5 +9,6 @@ export interface Salon {
     galleryImageUrls?: string[];
     services?: { name: string; type: 'base' | 'extra'; price: number; }[];
     createdAt?: string;
+    featuredSections?: string[];
     // Add any other relevant salon properties
 }

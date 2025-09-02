@@ -11,9 +11,15 @@ import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
 import { ArrowLeft, Star } from "lucide-react";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { assignSalonToFeatureSection, getFeatureRequestForSalon, removeSalonFromFeatured, type FeatureRequest } from "@/lib/firebase/feature-request-service";
 import { useToast } from "@/hooks/use-toast";
+import { Checkbox } from "@/components/ui/checkbox";
+
+const featureSections = [
+    { id: 'featured_salons', label: 'Unsere Top Salons' },
+    { id: 'new_on_styflex', label: 'Neu bei Styflex' },
+    { id: 'trending', label: 'Trending' },
+]
 
 function UserDetailPageLoader() {
     return (
@@ -58,7 +64,7 @@ function DetailItem({ label, value }: { label: string, value: React.ReactNode })
 
 function FeatureManager({ user }: { user: AdminUser }) {
     const [featureRequest, setFeatureRequest] = useState<FeatureRequest | null>(null);
-    const [selectedSection, setSelectedSection] = useState("");
+    const [selectedSections, setSelectedSections] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const { toast } = useToast();
@@ -67,8 +73,10 @@ function FeatureManager({ user }: { user: AdminUser }) {
         setLoading(true);
         const request = await getFeatureRequestForSalon(user.uid);
         setFeatureRequest(request);
-        if (request) {
-            setSelectedSection(request.section);
+        if (request && Array.isArray(request.sections)) {
+            setSelectedSections(request.sections);
+        } else {
+            setSelectedSections([]);
         }
         setLoading(false);
     };
@@ -78,14 +86,14 @@ function FeatureManager({ user }: { user: AdminUser }) {
     }, [user.uid]);
 
     const handleSave = async () => {
-        if (!selectedSection) {
-            toast({ title: "Fehler", description: "Bitte eine Sektion auswählen.", variant: "destructive" });
+        if (selectedSections.length === 0) {
+            toast({ title: "Hinweis", description: "Keine Sektionen ausgewählt. Um den Salon zu entfernen, nutzen Sie den 'Entfernen' Button.", variant: "default" });
             return;
         }
         setIsSaving(true);
         try {
-            await assignSalonToFeatureSection(user.uid, user.salonName || user.email, selectedSection);
-            toast({ title: "Erfolg", description: "Salon wurde der Sektion zugewiesen." });
+            await assignSalonToFeatureSection(user.uid, user.salonName || user.email, selectedSections);
+            toast({ title: "Erfolg", description: "Salon wurde den Sektionen zugewiesen." });
             fetchFeatureStatus();
         } catch (error) {
             toast({ title: "Fehler", description: "Zuweisung fehlgeschlagen.", variant: "destructive" });
@@ -99,9 +107,10 @@ function FeatureManager({ user }: { user: AdminUser }) {
         setIsSaving(true);
         try {
             await removeSalonFromFeatured(featureRequest.id);
-            toast({ title: "Erfolg", description: "Salon wurde aus der Sektion entfernt." });
+            toast({ title: "Erfolg", description: "Salon wurde aus allen Sektionen entfernt." });
             setFeatureRequest(null);
-            setSelectedSection("");
+            setSelectedSections([]);
+            fetchFeatureStatus();
         } catch (error) {
             toast({ title: "Fehler", description: "Entfernen fehlgeschlagen.", variant: "destructive" });
         } finally {
@@ -117,37 +126,50 @@ function FeatureManager({ user }: { user: AdminUser }) {
         <Card>
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><Star className="w-5 h-5" /> Auf Startseite platzieren</CardTitle>
-                <CardDescription>Weisen Sie diesen Salon einer prominenten Sektion auf der Startseite zu.</CardDescription>
+                <CardDescription>Weisen Sie diesen Salon prominenten Sektionen auf der Startseite zu.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">Aktueller Status</p>
-                    {featureRequest ? (
-                        <Badge variant="secondary">Gefeatured in: {featureRequest.section}</Badge>
+                    <p className="text-sm font-medium text-muted-foreground mb-2">Aktueller Status</p>
+                    {featureRequest && selectedSections.length > 0 ? (
+                        <div className="flex flex-wrap gap-2">
+                           {selectedSections.map(sectionId => {
+                                const section = featureSections.find(s => s.id === sectionId);
+                                return <Badge key={sectionId} variant="secondary">{section ? section.label : sectionId}</Badge>
+                           })}
+                        </div>
                     ) : (
                         <Badge variant="outline">Nicht gefeatured</Badge>
                     )}
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="section">Sektion auswählen</Label>
-                    <Select value={selectedSection} onValueChange={setSelectedSection}>
-                        <SelectTrigger id="section">
-                            <SelectValue placeholder="Wählen Sie eine Sektion..." />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="featured_salons">Unsere Top Salons</SelectItem>
-                            <SelectItem value="new_on_styflex">Neu bei Styflex</SelectItem>
-                            <SelectItem value="trending">Trending</SelectItem>
-                        </SelectContent>
-                    </Select>
+                    <Label>Sektionen auswählen</Label>
+                    <div className="space-y-2 pt-2">
+                        {featureSections.map((section) => (
+                             <div key={section.id} className="flex items-center space-x-2">
+                                <Checkbox
+                                    id={section.id}
+                                    checked={selectedSections.includes(section.id)}
+                                    onCheckedChange={(checked) => {
+                                        setSelectedSections(prev => 
+                                            checked 
+                                                ? [...prev, section.id] 
+                                                : prev.filter(s => s !== section.id)
+                                        );
+                                    }}
+                                />
+                                <Label htmlFor={section.id} className="font-normal">{section.label}</Label>
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </CardContent>
             <CardFooter className="flex justify-end gap-2">
                 {featureRequest && (
-                    <Button variant="destructive" onClick={handleRemove} disabled={isSaving}>Entfernen</Button>
+                    <Button variant="destructive" onClick={handleRemove} disabled={isSaving}>Komplett entfernen</Button>
                 )}
                 <Button onClick={handleSave} disabled={isSaving}>
-                    {isSaving ? "Wird gespeichert..." : "Speichern"}
+                    {isSaving ? "Wird gespeichert..." : "Zuweisung speichern"}
                 </Button>
             </CardFooter>
         </Card>

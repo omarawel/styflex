@@ -7,7 +7,7 @@ import { db } from "./config";
 interface FeatureRequestData {
     salonId: string;
     salonName: string;
-    section: string;
+    sections: string[];
     message: string;
 }
 
@@ -17,10 +17,13 @@ export interface FeatureRequest extends FeatureRequestData {
     createdAt: string;
 }
 
-export async function submitFeatureRequest(data: FeatureRequestData): Promise<void> {
+export async function submitFeatureRequest(data: { salonId: string; salonName: string; section: string; message: string; }): Promise<void> {
     try {
         await addDoc(collection(db, "featureRequests"), {
-            ...data,
+            salonId: data.salonId,
+            salonName: data.salonName,
+            sections: [data.section], // Store as an array
+            message: data.message,
             status: 'pending',
             createdAt: serverTimestamp(),
         });
@@ -77,14 +80,14 @@ export async function getFeatureRequestForSalon(salonId: string): Promise<Featur
 }
 
 // Admin action to assign a salon to a feature section
-export async function assignSalonToFeatureSection(salonId: string, salonName: string, section: string): Promise<void> {
+export async function assignSalonToFeatureSection(salonId: string, salonName: string, sections: string[]): Promise<void> {
     // Check if a request already exists
     const existingRequest = await getFeatureRequestForSalon(salonId);
 
     const requestData = {
         salonId,
         salonName,
-        section,
+        sections,
         message: 'Assigned by admin',
         status: 'approved',
         createdAt: serverTimestamp(),
@@ -94,7 +97,7 @@ export async function assignSalonToFeatureSection(salonId: string, salonName: st
         // Update the existing document
         const requestDocRef = doc(db, "featureRequests", existingRequest.id);
         await updateDoc(requestDocRef, {
-            section: section,
+            sections: sections,
             status: 'approved',
             message: 'Updated by admin',
         });
