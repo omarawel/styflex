@@ -3,36 +3,38 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // Helper function to get user role from Firestore
-    function getUserRole() {
-      return get(/databases/(default)/documents/users/$(request.auth.uid)).data.role;
-    }
-    
-    // Helper function to check if the user is authenticated
-    function isSignedIn() {
-      return request.auth != null;
+    // Helper function to check user role from Firestore
+    function getUserRole(userId) {
+      return firestore.get(/databases/(default)/documents/users/$(userId)).data.role;
     }
 
-    // PUBLIC IMAGES (Homepage, Products): Everyone can read, only admins can write.
+    // --- PUBLIC-READ RULES ---
+    // Anyone can read images from these public folders.
     match /homepage-images/{allPaths=**} {
       allow read: if true;
-      allow write: if isSignedIn() && getUserRole() == 'admin';
+      allow write: if getUserRole(request.auth.uid) == 'admin';
     }
 
     match /products/{allPaths=**} {
       allow read: if true;
-      allow write: if isSignedIn() && getUserRole() == 'admin';
+      allow write: if getUserRole(request.auth.uid) == 'admin';
     }
 
-    // SALON PROFILES: Publicly readable. Only the salon owner or an admin can upload/delete.
     match /salon-profiles/{salonId}/{allPaths=**} {
       allow read: if true;
-      allow write: if isSignedIn() && (request.auth.uid == salonId || getUserRole() == 'admin');
     }
 
-    // CUSTOMER DATA (e.g., private profile pictures): Only the authenticated user can access their own folder.
-    match /user-data/{userId}/{allPaths=**} {
-      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    // --- WRITE RULES ---
+    // Salons can only write to their own designated folder.
+    match /salon-profiles/{salonId}/{fileName} {
+      allow write: if request.auth != null 
+                    && request.auth.uid == salonId
+                    && getUserRole(request.auth.uid) == 'salon';
+    }
+
+    // Fallback rule: Deny all other reads and writes by default
+    match /{allPaths=**} {
+      allow read, write: if false;
     }
   }
 }
