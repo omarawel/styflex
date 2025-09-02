@@ -24,6 +24,7 @@ type SalonCardProps = {
 };
 
 function SalonCard({ salon }: { salon: SalonCardProps }) {
+    const { t } = useLanguage();
     return (
         <div className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col h-full border-2 border-primary/20">
             <div className="relative">
@@ -40,7 +41,7 @@ function SalonCard({ salon }: { salon: SalonCardProps }) {
                 <h4 className="text-lg font-bold text-foreground mb-1 truncate">{salon.name}</h4>
                 <div className="flex items-center text-sm text-muted-foreground mb-2">
                     <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
-                    <span>{salon.rating.toFixed(1)} ({salon.reviews})</span>
+                    <span>{salon.rating.toFixed(1)} ({salon.reviews} {t('reviews')})</span>
                 </div>
                 <p className="text-muted-foreground text-sm mb-3 flex-grow truncate">{salon.location}</p>
                  <Badge variant="outline" className="w-fit">{salon.category}</Badge>
@@ -57,9 +58,9 @@ function SalonSection({ title, dbSalons }: { title: string, dbSalons: Salon[] })
         location: s.address || 'N/A',
         imgSrc: s.profilePictureUrl || "https://placehold.co/400x250",
         hint: s.salonName.toLowerCase(),
-        rating: 4.8, // Placeholder
-        reviews: 50, // Placeholder
-        category: s.specialties?.split(',')[0] || 'Salon', // Placeholder
+        rating: s.averageRating || 0,
+        reviews: s.reviewCount || 0,
+        category: s.specialties?.split(',')[0] || 'Salon',
     }));
     
 

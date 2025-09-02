@@ -57,7 +57,6 @@ export function SalonsSection() {
     };
 
     const isPremium = (salon: Salon) => {
-        // Placeholder logic for premium badge
         return salon.featuredSections && salon.featuredSections.length > 0;
     }
 
@@ -76,8 +75,7 @@ export function SalonsSection() {
                 <h4 className="text-xl font-bold text-foreground mb-2">{salon.salonName}</h4>
                 <div className="flex items-center text-sm text-muted-foreground mb-2">
                     <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
-                    {/* Placeholder rating */}
-                    <span>4.8 ({Math.floor(Math.random() * 100) + 20} {t('reviews')})</span>
+                    <span>{(salon.averageRating || 0).toFixed(1)} ({salon.reviewCount || 0} {t('reviews')})</span>
                 </div>
                 <p className="text-muted-foreground mb-1">{salon.address || 'Keine Adresse angegeben'}</p>
                 <p className="text-muted-foreground text-sm mb-4 flex-grow">Services: {(salon.services || []).slice(0, 2).map(s => s.name).join(', ')}...</p>

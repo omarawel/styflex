@@ -3,7 +3,7 @@
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, Tag } from "lucide-react";
+import { Calendar, Clock, Tag, Star } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,44 +12,60 @@ import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import type { Timestamp } from "firebase/firestore";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { ReviewForm } from "@/components/styflex/review-form";
 
 interface Booking {
   id: string;
   salon: string;
+  salonId: string;
   services: string[];
   date: Timestamp;
   time: string;
+  isReviewed?: boolean;
 }
 
 export default function BookingsPage() {
   const { user, loading } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoadingBookings, setIsLoadingBookings] = useState(true);
+  const [isReviewFormOpen, setIsReviewFormOpen] = useState(false);
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
 
-  useEffect(() => {
-    const fetchBookings = async () => {
-      if (user) {
-        try {
-          const q = query(
-            collection(db, "bookings"), 
-            where("userId", "==", user.uid),
-            orderBy("date", "desc")
-          );
-          const querySnapshot = await getDocs(q);
-          const userBookings = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
-          setBookings(userBookings);
-        } catch (error) {
-          console.error("Error fetching bookings: ", error);
-        } finally {
-          setIsLoadingBookings(false);
-        }
-      } else if (!loading) {
+  const fetchBookings = async () => {
+    if (user) {
+      try {
+        setIsLoadingBookings(true);
+        const q = query(
+          collection(db, "bookings"), 
+          where("userId", "==", user.uid),
+          orderBy("date", "desc")
+        );
+        const querySnapshot = await getDocs(q);
+        const userBookings = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
+        setBookings(userBookings);
+      } catch (error) {
+        console.error("Error fetching bookings: ", error);
+      } finally {
         setIsLoadingBookings(false);
       }
-    };
+    } else if (!loading) {
+      setIsLoadingBookings(false);
+    }
+  };
 
+  useEffect(() => {
     fetchBookings();
   }, [user, loading]);
+
+  const handleReviewClick = (booking: Booking) => {
+    setSelectedBooking(booking);
+    setIsReviewFormOpen(true);
+  }
+
+  const handleReviewSuccess = () => {
+    setIsReviewFormOpen(false);
+    fetchBookings(); // Refresh bookings to update the button state
+  }
 
   if (loading || isLoadingBookings) {
      return (
@@ -112,33 +128,57 @@ export default function BookingsPage() {
                 </Alert>
             ) : (
               <div className="space-y-6">
-                {bookings.map(booking => (
-                  <Card key={booking.id}>
-                    <CardHeader>
-                       <h2 className="text-xl font-bold">{booking.salon}</h2>
-                       <p className="text-muted-foreground">
-                          {new Date(booking.date.seconds * 1000).toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-                       </p>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                        <div className="flex items-center gap-3 text-sm">
-                            <Tag className="w-4 h-4 text-primary" />
-                            <span className="font-medium">{booking.services.join(', ')}</span>
-                        </div>
-                         <div className="flex items-center gap-3 text-sm text-muted-foreground">
-                            <Clock className="w-4 h-4" />
-                            <span>{booking.time}</span>
-                        </div>
-                         <div className="flex justify-end gap-2 mt-4">
-                            <Button variant="outline">Termin ändern</Button>
-                            <Button variant="destructive">Stornieren</Button>
-                        </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                {bookings.map(booking => {
+                  const bookingDate = new Date(booking.date.seconds * 1000);
+                  const isPast = bookingDate < new Date();
+                  
+                  return (
+                    <Card key={booking.id}>
+                      <CardHeader>
+                        <h2 className="text-xl font-bold">{booking.salon}</h2>
+                        <p className="text-muted-foreground">
+                            {bookingDate.toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+                        </p>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                          <div className="flex items-center gap-3 text-sm">
+                              <Tag className="w-4 h-4 text-primary" />
+                              <span className="font-medium">{booking.services.join(', ')}</span>
+                          </div>
+                          <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                              <Clock className="w-4 h-4" />
+                              <span>{booking.time}</span>
+                          </div>
+                          <div className="flex justify-end gap-2 mt-4">
+                              {isPast && (
+                                booking.isReviewed ? (
+                                    <Button variant="outline" disabled>Bewertet</Button>
+                                ) : (
+                                    <Button variant="outline" onClick={() => handleReviewClick(booking)}>
+                                        <Star className="mr-2 h-4 w-4" />
+                                        Bewerten
+                                    </Button>
+                                )
+                              )}
+                              <Button variant="destructive">Stornieren</Button>
+                          </div>
+                      </CardContent>
+                    </Card>
+                  )
+                })}
               </div>
             )}
         </div>
+        
+        {selectedBooking && user && (
+            <ReviewForm
+                isOpen={isReviewFormOpen}
+                setIsOpen={setIsReviewFormOpen}
+                booking={selectedBooking}
+                user={user}
+                onSuccess={handleReviewSuccess}
+            />
+        )}
     </div>
   );
 }

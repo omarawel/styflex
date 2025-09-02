@@ -19,4 +19,6 @@ export interface Salon {
     phone?: string;
     website?: string;
     specialties?: string;
+    averageRating?: number;
+    reviewCount?: number;
 }

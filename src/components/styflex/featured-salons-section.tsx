@@ -28,9 +28,6 @@ export function FeaturedSalonsSection() {
             setSalons(fetchedSalons);
         } catch (error) {
             console.error("Failed to fetch featured salons:", error);
-            // Fallback to default data if Firebase fetch fails
-            const defaultSalons: Salon[] = t('featuredSalonsList').map((s: any, i: number) => ({...s, id: `featured-${i+1}`}));
-            setSalons(defaultSalons);
         } finally {
             setLoading(false);
         }
@@ -42,7 +39,6 @@ export function FeaturedSalonsSection() {
     setBooking({
         salon: salon.salonName,
         salonId: salon.uid,
-        // @ts-ignore
         services: salon.services || [],
         step: 1,
         selectedServices: [],
@@ -74,8 +70,7 @@ export function FeaturedSalonsSection() {
             <p className="text-muted-foreground text-sm mb-2">{salon.address}</p>
             <div className="flex items-center text-sm text-muted-foreground mb-4">
                 <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
-                {/* Placeholder for rating and reviews */}
-                <span>4.9 (150 {t('reviews')})</span>
+                <span>{(salon.averageRating || 0).toFixed(1)} ({salon.reviewCount || 0} {t('reviews')})</span>
             </div>
             <Button className="w-full mt-auto" onClick={() => startBooking(salon)}>{t('bookNow')}</Button>
         </div>

@@ -14,7 +14,7 @@ function processSalonDoc(doc: DocumentData): Salon {
     return {
         ...data,
         uid: doc.id, // or data.uid if you store it in the document
-        createdAt: createdAt instanceof serverTimestamp ? new Date().toISOString() : (createdAt?.toDate ? createdAt.toDate().toISOString() : createdAt),
+        createdAt: createdAt?.toDate ? createdAt.toDate().toISOString() : createdAt,
     } as Salon;
 }
 
