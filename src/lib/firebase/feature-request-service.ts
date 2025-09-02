@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, addDoc, serverTimestamp, getDocs, query, where, doc, updateDoc, orderBy, DocumentData, limit, deleteDoc, setDoc } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, getDocs, query, where, doc, updateDoc, orderBy, DocumentData, limit, deleteDoc, setDoc, Timestamp } from "firebase/firestore";
 import { db } from "./config";
 
 interface FeatureRequestData {
@@ -32,10 +32,11 @@ export async function submitFeatureRequest(data: FeatureRequestData): Promise<vo
 
 function processFeatureRequestDoc(doc: DocumentData): FeatureRequest {
     const data = doc.data();
+    const createdAt = data.createdAt;
     return {
         id: doc.id,
         ...data,
-        createdAt: data.createdAt?.toDate().toISOString(),
+        createdAt: createdAt instanceof Timestamp ? createdAt.toDate().toISOString() : createdAt,
     } as FeatureRequest;
 }
 

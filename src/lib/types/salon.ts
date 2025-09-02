@@ -7,5 +7,7 @@ export interface Salon {
     address?: string;
     profilePictureUrl?: string;
     galleryImageUrls?: string[];
+    services?: { name: string; type: 'base' | 'extra'; price: number; }[];
+    createdAt?: string;
     // Add any other relevant salon properties
 }

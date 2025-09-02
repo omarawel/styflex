@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, DocumentData } from "firebase/firestore";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, DocumentData, Timestamp } from "firebase/firestore";
 import { db } from "./config";
 import type { Product, ProductSchemaType } from "@/lib/types/product";
 
@@ -10,10 +10,11 @@ const PRODUCTS_COLLECTION = "products";
 // Helper function to process documents and convert Timestamps
 function processProductDoc(doc: DocumentData): Product {
     const data = doc.data();
+    const createdAt = data.createdAt;
     return {
         id: doc.id,
         ...data,
-        createdAt: data.createdAt?.toDate().toISOString(),
+        createdAt: createdAt instanceof Timestamp ? createdAt.toDate().toISOString() : createdAt,
     } as Product;
 }
 

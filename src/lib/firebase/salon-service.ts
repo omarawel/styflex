@@ -1,9 +1,22 @@
+
 'use server';
 
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, limit } from "firebase/firestore";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, limit, DocumentData } from "firebase/firestore";
 import { db } from "./config";
 import type { SalonService, ServiceSchemaType } from "@/lib/types/salon-service";
 import type { Salon } from "@/lib/types/salon";
+
+
+// Helper function to process documents and convert Timestamps
+function processSalonDoc(doc: DocumentData): Salon {
+    const data = doc.data();
+    const createdAt = data.createdAt;
+    return {
+        ...data,
+        uid: doc.id, // or data.uid if you store it in the document
+        createdAt: createdAt instanceof serverTimestamp ? new Date().toISOString() : (createdAt?.toDate ? createdAt.toDate().toISOString() : createdAt),
+    } as Salon;
+}
 
 
 // Get all services for a salon
@@ -73,5 +86,5 @@ export async function getFeaturedSalonsFromDB(count: number = 3): Promise<Salon[
 
     const salonSnapshot = await getDocs(salonsQuery);
     
-    return salonSnapshot.docs.map(doc => doc.data() as Salon);
+    return salonSnapshot.docs.map(processSalonDoc);
 }

@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, limit, DocumentData } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, limit, DocumentData, Timestamp } from "firebase/firestore";
 import { db } from "./config";
 
 interface ContactData {
@@ -30,10 +30,11 @@ export async function saveContactMessage(data: ContactData): Promise<void> {
 
 function processContactMessageDoc(doc: DocumentData): ContactMessage {
     const data = doc.data();
+    const createdAt = data.createdAt;
     return {
         id: doc.id,
         ...data,
-        createdAt: data.createdAt?.toDate().toISOString(),
+        createdAt: createdAt instanceof Timestamp ? createdAt.toDate().toISOString() : createdAt,
     } as ContactMessage
 }
 

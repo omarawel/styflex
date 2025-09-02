@@ -1,3 +1,4 @@
+
 'use server';
 
 import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch } from "firebase/firestore";
@@ -21,6 +22,7 @@ export interface AdminUser {
     profilePictureUrl?: string;
     createdAt?: string; 
     pendingProfileData?: any; // To store temporary changes
+    galleryImageUrls?: string[];
 }
 
 export interface PublicStats {
@@ -32,9 +34,11 @@ export interface PublicStats {
 // Helper function to process documents and convert Timestamps
 function processUserDoc(doc: DocumentData): AdminUser {
     const data = doc.data();
+    const createdAt = data.createdAt;
     return {
         ...data,
-        createdAt: data.createdAt?.toDate().toISOString(),
+        id: doc.id,
+        createdAt: createdAt instanceof Timestamp ? createdAt.toDate().toISOString() : createdAt,
     } as AdminUser;
 }
 
@@ -43,14 +47,14 @@ export async function getRecentUsers(count: number = 5): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"), limit(count));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...processUserDoc(doc) }));
+    return querySnapshot.docs.map(processUserDoc);
 }
 
 export async function getAllUsers(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...processUserDoc(doc) }));
+    return querySnapshot.docs.map(processUserDoc);
 }
 
 export async function getUserByUid(uid: string): Promise<AdminUser | null> {
@@ -66,7 +70,7 @@ export async function getPendingSalons(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("role", "==", "salon"), where("approved", "==", false));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...processUserDoc(doc) }));
+    return querySnapshot.docs.map(processUserDoc);
 }
 
 async function getUserDocRefByUid(uid: string): Promise<DocumentData> {
