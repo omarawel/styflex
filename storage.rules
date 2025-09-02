@@ -2,9 +2,9 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-
-    // Helper function to check if a user is authenticated
-    function isAuthenticated() {
+    
+    // Helper function to check if the user is authenticated
+    function isLoggedIn() {
       return request.auth != null;
     }
 
@@ -13,41 +13,32 @@ service firebase.storage {
       return firestore.get(/databases/(default)/documents/users/$(userId)).data.role;
     }
 
-    // Helper function to check if a user is an admin
-    function isAdmin() {
-      return isAuthenticated() && getUserRole(request.auth.uid) == 'admin';
+    // Admins can read and write anywhere
+    match /{allPaths=**} {
+      allow read, write: if isLoggedIn() && getUserRole(request.auth.uid) == 'admin';
+    }
+
+    // Public read access for images needed by the website
+    match /homepage-images/{allPaths=**} {
+      allow read: if true;
+    }
+
+    match /products/{allPaths=**} {
+      allow read: if true;
     }
     
-    // Helper function to check if a user is a salon owner
-    function isSalonOwner(userId) {
-      return isAuthenticated() && request.auth.uid == userId && getUserRole(userId) == 'salon';
+    match /salon-profiles/{salonId}/{allPaths=**} {
+      allow read: if true;
     }
 
-    // --- GENERAL READ RULE ---
-    // Allow public read access for all files in designated public folders
-    match /{folder}/{allPaths=**} {
-      allow read: if folder in ['homepage-images', 'products', 'salon-profiles'];
+    // Salons can write to their own profile folder
+    match /salon-profiles/{salonId}/{allPaths=**} {
+      allow write: if isLoggedIn() && request.auth.uid == salonId && getUserRole(request.auth.uid) == 'salon';
     }
 
-    // --- SPECIFIC WRITE RULES ---
-
-    // Rule for salon profile pictures
-    // Salons can only write to their own directory
-    match /salon-profiles/{salonId}/{fileName} {
-      allow write: if isSalonOwner(salonId) && request.resource.size < 5 * 1024 * 1024 
-                   && request.resource.contentType.matches('image/.*');
-    }
-
-    // Rule for homepage images, manageable only by admins
-    match /homepage-images/{fileName} {
-      allow write: if isAdmin() && request.resource.size < 5 * 1024 * 1024 
-                   && request.resource.contentType.matches('image/.*');
-    }
-    
-    // Rule for product images, manageable only by admins
-    match /products/{productId}/{fileName} {
-      allow write: if isAdmin() && request.resource.size < 5 * 1024 * 1024 
-                   && request.resource.contentType.matches('image/.*');
+    // Authenticated users (customers) can write to their own private folder
+    match /user-data/{userId}/{allPaths=**} {
+      allow write: if isLoggedIn() && request.auth.uid == userId;
     }
   }
 }
