@@ -1,31 +1,9 @@
 
 'use server';
 
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, getCountFromServer, DocumentData } from "firebase/firestore";
-import { db, storage } from "./config";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { db } from "./config";
 import type { SalonService, ServiceSchemaType } from "@/lib/types/salon-service";
-import { ref, uploadString, getDownloadURL } from 'firebase/storage';
-
-// Helper to upload an image if it's a new data URI
-async function uploadImage(uid: string, imageType: 'profile' | 'gallery', dataUrl: string, index?: number): Promise<string> {
-    if (dataUrl.startsWith('data:')) {
-        try {
-            const path = imageType === 'gallery' ? `salon-profiles/${uid}/gallery_${index}_${Date.now()}` : `salon-profiles/${uid}/profile_${Date.now()}`;
-            const storageRef = ref(storage, path);
-            const snapshot = await uploadString(storageRef, dataUrl, 'data_url');
-            return getDownloadURL(snapshot.ref);
-        } catch (error: any) {
-            console.error('Storage Error in salon-service:', {
-                code: error.code,
-                message: error.message,
-                customData: error.customData,
-                serverResponse: error.serverResponse
-            });
-            throw error;
-        }
-    }
-    return dataUrl; // It's already a URL
-}
 
 // Get all services for a salon
 export async function getSalonServices(salonId: string): Promise<SalonService[]> {
@@ -60,11 +38,6 @@ export async function deleteSalonService(salonId: string, serviceId: string): Pr
 export async function updateSalonProfile(uid: string, data: any, requiresApproval: boolean = false): Promise<void> {
     const userDocRef = doc(db, "users", uid);
     const processedData = { ...data };
-
-    // Handle profile picture upload if it's a public profile update
-    if (requiresApproval && processedData.profilePictureUrl && processedData.profilePictureUrl.startsWith('data:')) {
-        processedData.profilePictureUrl = await uploadImage(uid, 'profile', processedData.profilePictureUrl);
-    }
     
     // Set status to pending for admin review if specified
     if (requiresApproval) {

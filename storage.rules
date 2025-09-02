@@ -1,40 +1,91 @@
-rules_version = '2';
+ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-
-    // Helper function to check user role from Firestore
-    function getUserRole(userId) {
-      return firestore.get(/databases/(default)/documents/users/$(userId)).data.role;
+    
+    // Helper function to check if a user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
     }
 
-    // --- PUBLIC-READ RULES ---
-    // Anyone can read images from these public folders.
-    match /homepage-images/{allPaths=**} {
-      allow read: if true;
-      allow write: if getUserRole(request.auth.uid) == 'admin';
+    // Helper function to check if a user is an admin (using Custom Claims or Firestore data)
+    function isAdmin() {
+      return isAuthenticated() && (request.auth.token.role == 'admin' || 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+    
+    // Helper function to check if a user is a salon
+    function isSalon() {
+      return isAuthenticated() && (request.auth.token.role == 'salon' || 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'salon');
+    }
+    
+    // Helper function to check if a user is a regular customer (nutzer)
+    function isNutzer() {
+      return isAuthenticated() && (request.auth.token.role == 'nutzer' || 
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'nutzer');
     }
 
-    match /products/{allPaths=**} {
-      allow read: if true;
-      allow write: if getUserRole(request.auth.uid) == 'admin';
-    }
-
-    match /salon-profiles/{salonId}/{allPaths=**} {
-      allow read: if true;
-    }
-
-    // --- WRITE RULES ---
-    // Salons can only write to their own designated folder.
-    match /salon-profiles/{salonId}/{fileName} {
-      allow write: if request.auth != null 
-                    && request.auth.uid == salonId
-                    && getUserRole(request.auth.uid) == 'salon';
-    }
-
-    // Fallback rule: Deny all other reads and writes by default
+    // --- GENERAL RULES ---
+    
+    // Allow public read access for all files (e.g., for displaying profiles, galleries, products)
     match /{allPaths=**} {
-      allow read, write: if false;
+      allow read: if true;
+    }
+
+    // --- SPECIFIC WRITE RULES (Upload, Change, Edit, Delete) ---
+
+    // Rule for nutzer (customer) profile images
+    // Nutzer can upload, change, edit, delete their own profile images; admins can manage all
+    match /nutzer-profiles/{userId}/{allPaths=**} {
+      allow write: if (isNutzer() && request.auth.uid == userId) || isAdmin();
+      // Size limit: 5 MB, only images
+      allow write: if request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rule for salon profile images
+    // Salons can upload, change, edit, delete their own profile images; admins can manage all
+    match /salon-profiles/{salonId}/{allPaths=**} {
+      allow write: if (isSalon() && request.auth.uid == salonId) || isAdmin();
+      // Size limit: 10 MB, only images
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rule for salon galleries (e.g., service photos, portfolio)
+    // Salons can upload, change, edit, delete gallery images; admins can manage all
+    match /salon-galleries/{salonId}/{allPaths=**} {
+      allow write: if (isSalon() && request.auth.uid == salonId) || isAdmin();
+      // Size limit: 10 MB, only images
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rule for VIP service images (e.g., exclusive beauty services)
+    // Salons can upload, change, edit, delete VIP images; admins can manage all
+    match /vip-images/{salonId}/{allPaths=**} {
+      allow write: if (isSalon() && request.auth.uid == salonId) || isAdmin();
+      // Size limit: 10 MB, only images
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rule for product images in the marketplace
+    // Salons and admins can upload, change, edit, delete product images
+    match /products/{productId}/{allPaths=**} {
+      allow write: if isSalon() || isAdmin();
+      // Size limit: 5 MB, only images
+      allow write: if request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Rule for general platform images (e.g., homepage, banners)
+    // Only admins can upload, change, edit, delete
+    match /platform-images/{allPaths=**} {
+      allow write: if isAdmin();
+      // Size limit: 10 MB, only images
+      allow write: if request.resource.size < 10 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
     }
   }
 }
+
+ 

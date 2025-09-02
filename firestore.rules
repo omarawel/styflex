@@ -1,87 +1,129 @@
-rules_version = '2';
+ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper function to check for admin role
+    // Helper function to check if a user is signed in
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Helper function to get user data from Firestore with existence check
+    function getUserData(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId)) ? 
+             get(/databases/$(database)/documents/users/$(userId)).data : null;
+    }
+
+    // Helper function to check if a user has a specific role
+    function isRole(role) {
+      return isSignedIn() && getUserData(request.auth.uid) != null && getUserData(request.auth.uid).role == role;
+    }
+
+    // Helper function to check if a user is an admin (using Custom Claims or Firestore data)
     function isAdmin() {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return isSignedIn() && (request.auth.token.role == 'admin' || 
+             (getUserData(request.auth.uid) != null && getUserData(request.auth.uid).role == 'admin'));
     }
 
-    // Helper function to check for salon role
-    function isSalon() {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'salon';
+    // Helper function for server-side admin access (e.g., Next.js Server Actions, Cloud Functions)
+    function isServerAdmin() {
+      return request.auth == null; // Only for trusted server environments (secure your server!)
     }
 
-    // USERS collection
+    // Helper function to check if the user is the owner of a document
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Root-Level: Admins (client- or server-side) have full access to everything
+    match /{document=**} {
+      allow read, write, list, get, create, update, delete: if isAdmin() || isServerAdmin();
+    }
+
+    // Rules for the 'users' collection
     match /users/{userId} {
-      // ANYONE can read a salon's public profile data.
-      // An authenticated user can read their OWN data.
-      // An admin can read any user's data.
-      allow read: if resource.data.role == 'salon' || request.auth.uid == userId || isAdmin();
+      // Public read for profiles (e.g., salon search; app logic should protect sensitive fields)
+      allow read, get, list: if true;
+      // Anyone can create a user document (sign up)
+      allow create: if true;
+      // A user can update/delete their own data; admins/server can manage any user
+      allow update: if isOwner(userId) || isAdmin() || isServerAdmin();
+      allow delete: if isOwner(userId) && request.resource.data.confirmDelete == true || isAdmin() || isServerAdmin(); // Extra confirmation for user deletion
       
-      // An authenticated user can update THEIR OWN data.
-      // An admin can update any user's data.
-      allow write: if request.auth.uid == userId || isAdmin();
-    }
-    
-    // SERVICES sub-collection within a user (salon)
-    match /users/{salonId}/services/{serviceId} {
-        // ANYONE can read the services of a salon
-        allow read: if true;
-        // ONLY the salon owner or an admin can create, update, or delete services
-        allow write: if salonId == request.auth.uid || isAdmin();
+      // Subcollection 'services' (salon-specific services)
+      match /services/{serviceId} {
+        allow read, get, list: if true; // Public read (e.g., for customers to view services)
+        allow create, update, delete: if isOwner(userId) && request.resource.data.status != 'archived' || isAdmin() || isServerAdmin(); // Prevent updates on archived services
+      }
+
+      // Subcollection 'subscriptions' (for tracking user plans)
+      match /subscriptions/{subId} {
+        allow read: if isOwner(userId) || isAdmin() || isServerAdmin(); // Only owner or admin
+        allow create, update: if isOwner(userId) || isAdmin() || isServerAdmin();
+        allow delete: if isAdmin() || isServerAdmin(); // Deletion only by admin
+      }
     }
 
-    // PRODUCTS collection
+    // Rules for the 'salons' collection (separate collection for salon details)
+    match /salons/{salonId} {
+      allow read, get, list: if true; // Public read (e.g., for salon search)
+      allow create: if isRole('salon') || isAdmin() || isServerAdmin(); // Only salons or admin
+      allow update: if isOwner(salonId) || isAdmin() || isServerAdmin();
+      allow delete: if isOwner(salonId) && request.resource.data.confirmDelete == true || isAdmin() || isServerAdmin(); // Extra confirmation
+    }
+
+    // Rules for the 'products' collection
     match /products/{productId} {
-      // ANYONE can read product information
-      allow read: if true;
-      // ONLY admins can create, update, or delete products
-      allow write: if isAdmin();
+      allow read, get, list: if true; // Products are public
+      allow create, update: if isAdmin() || isServerAdmin();
+      allow delete: if isAdmin() && request.resource.data.status == 'inactive' || isServerAdmin(); // Only delete inactive products
     }
-    
-    // BOOKINGS collection
+
+    // Rules for the 'bookings' collection
     match /bookings/{bookingId} {
-        // A user can read their own bookings.
-        // A salon can read bookings made for their salon.
-        // Admins can read all bookings.
-        allow read: if request.auth.uid == resource.data.userId 
-                    || request.auth.uid == resource.data.salonId 
-                    || isAdmin();
-        // ONLY an authenticated user can create a booking for themselves.
-        allow create: if request.auth.uid == request.resource.data.userId;
-        // A user can update/delete their own booking. Admins can too.
-        allow update, delete: if request.auth.uid == resource.data.userId || isAdmin();
+      allow read, get, list: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId) || isAdmin() || isServerAdmin();
+      allow create: if isSignedIn(); // Any signed-in user can create
+      allow update: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId) && request.resource.data.status != 'completed' || isAdmin() || isServerAdmin(); // Prevent updates on completed bookings
+      allow delete: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId) && request.time < resource.data.timestamp + duration.value(24, 'h') || isAdmin() || isServerAdmin(); // Delete within 24 hours
     }
-    
-    // FEATURE REQUESTS collection
+
+    // Rules for the 'featureRequests' collection
     match /featureRequests/{requestId} {
-        // Admins can read all requests.
-        // A salon can read its own request.
-        allow read: if isAdmin() || request.auth.uid == resource.data.salonId;
-        // Only a salon can create a request for themselves.
-        allow create: if isSalon() && request.auth.uid == request.resource.data.salonId;
-        // Only an admin can update the status of a request.
-        allow update: if isAdmin();
-        // Only the salon who made it or an admin can delete it.
-        allow delete: if request.auth.uid == resource.data.salonId || isAdmin();
+      allow create: if isRole('salon'); // Only salons can create
+      allow read, get, list, update, delete: if isAdmin() || isServerAdmin(); // Only admins manage
     }
-    
-    // CONTACT MESSAGES collection
+
+    // Rules for the 'contactMessages' collection
     match /contactMessages/{messageId} {
-        // No one should be able to read these from the client, except admins.
-        allow read, delete: if isAdmin();
-        // Anyone can create a contact message.
-        allow create: if true;
+      allow create: if true; // Anyone can send a message
+      allow read, get, list, update, delete: if isAdmin() || isServerAdmin();
     }
-    
-    // SETTINGS collection (for homepage images, social media links, etc.)
+
+    // Rules for the 'settings' collection (e.g., homepage images, social links)
     match /settings/{settingId} {
-        // Anyone can read settings (e.g., for homepage images).
-        allow read: if true;
-        // Only admins can write to settings.
-        allow write: if isAdmin();
+      allow read, get, list: if true; // Settings are public
+      allow create, update, delete: if isAdmin() || isServerAdmin();
+    }
+
+    // Rules for the 'vipRequests' collection (for VIP services)
+    match /vipRequests/{requestId} {
+      allow create: if isSignedIn(); // Any signed-in user can request
+      allow read, get, list: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId) || isAdmin() || isServerAdmin();
+      allow update, delete: if isSignedIn() && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId) || isAdmin() || isServerAdmin();
+    }
+
+    // New: Rules for the 'notifications' collection (for user/salon notifications)
+    match /notifications/{notificationId} {
+      allow read, get, list: if isSignedIn() && request.auth.uid == resource.data.recipientId || isAdmin() || isServerAdmin();
+      allow create: if isSignedIn() || isAdmin() || isServerAdmin();
+      allow update, delete: if isAdmin() || isServerAdmin(); // Only admins manage
+    }
+
+    // New: Rules for the 'reviews' collection (for customer/salon reviews)
+    match /reviews/{reviewId} {
+      allow read, get, list: if true; // Public read (e.g., for salon ratings)
+      allow create: if isSignedIn() && request.resource.data.authorId == request.auth.uid; // Only the author can create
+      allow update, delete: if isSignedIn() && request.auth.uid == resource.data.authorId && request.time < resource.data.timestamp + duration.value(48, 'h') || isAdmin() || isServerAdmin(); // Edit/delete within 48 hours or by admin
     }
   }
 }

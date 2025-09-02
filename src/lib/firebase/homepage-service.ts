@@ -2,8 +2,7 @@
 'use server';
 
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { db, storage } from "./config";
-import { ref, uploadString, getDownloadURL } from "firebase/storage";
+import { db } from "./config";
 import type { ImageType } from "@/app/admin/homepage-images/page";
 
 const HOMEPAGE_IMAGES_DOC_ID = "homepageImages";
@@ -53,44 +52,32 @@ function convertToDirectUrl(url: string): string {
 }
 
 
-// Helper function to upload an image if it's a new data URI
-async function uploadImageIfNeeded(image: ImageType): Promise<ImageType> {
-    const processedUrl = convertToDirectUrl(image.imgSrc);
-    if (processedUrl.startsWith('data:')) {
-        try {
-            const storageRef = ref(storage, `homepage-images/${image.id}-${new Date().getTime()}`);
-            const snapshot = await uploadString(storageRef, processedUrl, 'data_url');
-            const downloadURL = await getDownloadURL(snapshot.ref);
-            return { ...image, imgSrc: downloadURL };
-        } catch (error: any) {
-            console.error('Storage Error in homepage-service:', {
-                code: error.code,
-                message: error.message,
-                customData: error.customData,
-                serverResponse: error.serverResponse
-            });
-            throw error;
-        }
+// Helper function to process an image. If it's a data URI, it's kept as is. If it's a known shareable URL, it's converted.
+function processImage(image: ImageType): ImageType {
+    if (image.imgSrc.startsWith('data:')) {
+        return image; // Keep data URI as is
     }
+    const processedUrl = convertToDirectUrl(image.imgSrc);
     return { ...image, imgSrc: processedUrl };
 }
 
 
 export async function updateHomepageImages(data: object) {
     try {
+        // Deep copy to avoid modifying the original object
         const processedData = JSON.parse(JSON.stringify(data));
 
         for (const sectionKey in processedData) {
             const section = processedData[sectionKey];
             
             if (section.images && Array.isArray(section.images)) {
-                section.images = await Promise.all(section.images.map(uploadImageIfNeeded));
+                section.images = section.images.map(processImage);
             }
 
             if (section.groups && Array.isArray(section.groups)) {
                 for (const group of section.groups) {
                      if (group.images && Array.isArray(group.images)) {
-                        group.images = await Promise.all(group.images.map(uploadImageIfNeeded));
+                        group.images = group.images.map(processImage);
                     }
                 }
             }
