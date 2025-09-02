@@ -1,7 +1,6 @@
-
 'use server';
 
-import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch } from "firebase/firestore";
 import { db } from "./config";
 
 export interface AdminUser {
@@ -21,6 +20,7 @@ export interface AdminUser {
     specialties?: string;
     profilePictureUrl?: string;
     createdAt?: string; 
+    pendingProfileData?: any; // To store temporary changes
 }
 
 export interface PublicStats {
@@ -151,21 +151,43 @@ export async function getPendingProfileApprovals(): Promise<any[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("role", "==", "salon"), where("profileStatus", "==", "pending_changes"));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    
+    return querySnapshot.docs.map(doc => {
+        const data = doc.data();
+        // Return the main salon data but merge the pending data for the admin to review
+        return { 
+            id: doc.id,
+            salonName: data.salonName,
+            email: data.email,
+            ...data.pendingProfileData // Spread the pending data here
+        };
+    });
 }
 
 
 // Admin function to approve or reject profile changes
 export async function setProfileStatus(uid: string, status: 'approved' | 'rejected'): Promise<void> {
     const userDocRef = doc(db, "users", uid);
-    const updateData: { profileStatus: 'approved' | 'rejected'; lastAction?: any } = {
-        profileStatus: status
-    };
+    const docSnap = await getDoc(userDocRef);
 
-    if (status === 'rejected') {
-        // Here you might want to revert changes or add a rejection reason field.
-        // For now, we just mark it as rejected.
+    if (!docSnap.exists()) {
+        throw new Error("User document not found.");
+    }
+
+    const userData = docSnap.data();
+    const batch = writeBatch(db);
+
+    if (status === 'approved' && userData.pendingProfileData) {
+        // Merge pending data into the main document
+        const approvedData = { ...userData.pendingProfileData };
+        batch.update(userDocRef, approvedData);
     }
     
-    await updateDoc(userDocRef, updateData);
+    // Clear pending data and set the new status
+    batch.update(userDocRef, {
+        profileStatus: status,
+        pendingProfileData: null, // Clear the pending data field
+    });
+    
+    await batch.commit();
 }

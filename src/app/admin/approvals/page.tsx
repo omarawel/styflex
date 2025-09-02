@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from "react";
@@ -16,6 +15,7 @@ interface SalonProfile {
     id: string;
     salonName: string;
     email: string;
+    // These fields come from the pendingProfileData object
     profilePictureUrl?: string;
     galleryImageUrls?: string[];
     specialties?: string;

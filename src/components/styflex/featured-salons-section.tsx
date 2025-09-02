@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useLanguage } from "@/context/language-context";
@@ -10,20 +9,10 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { BookingFlow, BookingState } from "./booking-flow";
-import { getHomepageImages } from "@/lib/firebase/homepage-service";
-import type { ImageType } from "@/app/admin/homepage-images/page";
+import { getFeaturedSalonsFromDB } from "@/lib/firebase/salon-service";
 import { Skeleton } from "../ui/skeleton";
+import type { Salon } from "@/lib/types/salon";
 
-interface Salon {
-    id: string;
-    name: string,
-    location: string,
-    imgSrc: string,
-    hint: string,
-    rating: number,
-    reviews: number,
-    services: string[]
-}
 
 export function FeaturedSalonsSection() {
   const { t } = useLanguage();
@@ -33,26 +22,27 @@ export function FeaturedSalonsSection() {
 
   useEffect(() => {
     async function fetchSalons() {
-        const imagesData = await getHomepageImages();
-        const defaultSalons: Salon[] = t('featuredSalonsList').map((s: any, i: number) => ({...s, id: `featured-${i+1}`}));
-        const fetchedSalons = imagesData?.featuredSalons?.images || [];
-
-        const mergedSalons = defaultSalons.map((salon: Salon, index: number) => {
-            const dbSalon: ImageType = fetchedSalons[index];
-            return dbSalon ? { ...salon, name: dbSalon.title, imgSrc: dbSalon.imgSrc, hint: dbSalon.hint } : salon;
-        });
-
-        setSalons(mergedSalons);
-        setLoading(false);
+        try {
+            const fetchedSalons = await getFeaturedSalonsFromDB();
+            setSalons(fetchedSalons);
+        } catch (error) {
+            console.error("Failed to fetch featured salons:", error);
+            // Fallback to default data if Firebase fetch fails
+            const defaultSalons: Salon[] = t('featuredSalonsList').map((s: any, i: number) => ({...s, id: `featured-${i+1}`}));
+            setSalons(defaultSalons);
+        } finally {
+            setLoading(false);
+        }
     }
     fetchSalons();
   }, [t]);
 
   const startBooking = (salon: Salon) => {
     setBooking({
-        salon: salon.name,
-        salonId: salon.id,
-        services: salon.services,
+        salon: salon.salonName,
+        salonId: salon.uid,
+        // @ts-ignore
+        services: salon.services || [],
         step: 1,
         selectedServices: [],
         selectedDate: null,
@@ -64,14 +54,13 @@ export function FeaturedSalonsSection() {
   };
 
   const renderSalonCard = (salon: Salon) => (
-    <div key={salon.name} className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col border-2 border-primary/20 h-full">
+    <div key={salon.uid} className="bg-card rounded-2xl shadow-lg overflow-hidden flex flex-col border-2 border-primary/20 h-full">
         <div className="relative">
             <Image 
-                src={salon.imgSrc} 
-                alt={salon.name} 
+                src={salon.profilePictureUrl || "https://placehold.co/400x250"} 
+                alt={salon.salonName || 'Salon'} 
                 width={400} 
                 height={250} 
-                data-ai-hint={salon.hint} 
                 className="w-full h-56 object-cover" 
             />
             <Badge className="absolute top-4 left-4 bg-primary text-primary-foreground">
@@ -80,11 +69,12 @@ export function FeaturedSalonsSection() {
             </Badge>
         </div>
         <div className="p-6 flex flex-col flex-grow">
-            <h4 className="text-xl font-bold text-foreground mb-2">{salon.name}</h4>
-            <p className="text-muted-foreground text-sm mb-2">{salon.location}</p>
+            <h4 className="text-xl font-bold text-foreground mb-2">{salon.salonName}</h4>
+            <p className="text-muted-foreground text-sm mb-2">{salon.address}</p>
             <div className="flex items-center text-sm text-muted-foreground mb-4">
                 <Star className="w-4 h-4 mr-1 text-yellow-500 fill-yellow-500" />
-                <span>{salon.rating} ({salon.reviews} {t('reviews')})</span>
+                {/* Placeholder for rating and reviews */}
+                <span>4.9 (150 {t('reviews')})</span>
             </div>
             <Button className="w-full mt-auto" onClick={() => startBooking(salon)}>{t('bookNow')}</Button>
         </div>
@@ -126,7 +116,7 @@ export function FeaturedSalonsSection() {
                              </CarouselItem>
                         ) : (
                            salons.map((salon) => (
-                                <CarouselItem key={salon.name} className="basis-full">
+                                <CarouselItem key={salon.uid} className="basis-full">
                                     <div className="p-1 h-full">
                                         {renderSalonCard(salon)}
                                     </div>

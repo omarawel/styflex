@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
@@ -158,18 +157,10 @@ export default function SettingsPage() {
     const handleSave = async (formType: 'master-data' | 'public-profile' | 'hours') => {
         if (!user) return;
 
-        if (formType === 'public-profile' && profileData.description.length > 50) {
-            toast({
-                title: "Fehler",
-                description: "Die Beschreibung darf maximal 50 Zeichen lang sein.",
-                variant: "destructive",
-            });
-            return;
-        }
-
         setIsSaving(true);
         try {
-            let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
+            let dataToSave: any = {};
+            let requiresApproval = false;
             let toastMessage = "Ihre Änderungen wurden erfolgreich gespeichert.";
 
             if (formType === 'master-data') {
@@ -184,14 +175,15 @@ export default function SettingsPage() {
                     description: profileData.description,
                     specialties: profileData.specialties,
                     profilePictureUrl: profileData.profilePictureUrl,
-                    galleryImageUrls: profileData.galleryImageUrls.filter(url => url !== null), // Filter out empty slots
+                    galleryImageUrls: profileData.galleryImageUrls.filter(url => url !== null),
                 };
+                requiresApproval = true;
                 toastMessage = "Ihre Änderungen wurden erfolgreich zur Überprüfung eingereicht.";
             } else if (formType === 'hours') {
                 dataToSave = { openingHours };
             }
 
-            await updateSalonProfile(user.uid, dataToSave, formType === 'public-profile');
+            await updateSalonProfile(user.uid, dataToSave, requiresApproval);
             await refreshUser(); // Refresh user data in context
 
             toast({
@@ -292,18 +284,12 @@ export default function SettingsPage() {
                     </CardHeader>
                     <CardContent className="space-y-6">
                         <div className="space-y-2">
-                            <div className="flex justify-between items-center">
-                                <Label htmlFor="description">Beschreibung</Label>
-                                <span className={`text-xs ${profileData.description.length > 50 ? 'text-destructive' : 'text-muted-foreground'}`}>
-                                    {profileData.description.length} / 50
-                                </span>
-                            </div>
+                            <Label htmlFor="description">Beschreibung</Label>
                             <Textarea 
                                 id="description" 
                                 value={profileData.description} 
                                 onChange={handleProfileChange} 
                                 rows={4}
-                                maxLength={50}
                              />
                         </div>
                          <div className="space-y-2">

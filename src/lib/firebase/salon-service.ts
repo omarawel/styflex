@@ -1,9 +1,10 @@
-
 'use server';
 
-import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy } from "firebase/firestore";
+import { collection, addDoc, getDocs, doc, updateDoc, deleteDoc, serverTimestamp, query, orderBy, where, limit } from "firebase/firestore";
 import { db } from "./config";
 import type { SalonService, ServiceSchemaType } from "@/lib/types/salon-service";
+import type { Salon } from "@/lib/types/salon";
+
 
 // Get all services for a salon
 export async function getSalonServices(salonId: string): Promise<SalonService[]> {
@@ -37,12 +38,40 @@ export async function deleteSalonService(salonId: string, serviceId: string): Pr
 // Update salon profile data
 export async function updateSalonProfile(uid: string, data: any, requiresApproval: boolean = false): Promise<void> {
     const userDocRef = doc(db, "users", uid);
-    const processedData = { ...data };
     
-    // Set status to pending for admin review if specified
     if (requiresApproval) {
-       processedData.profileStatus = 'pending_changes';
+       // Store changes in a temporary field for admin review
+       await updateDoc(userDocRef, {
+           profileStatus: 'pending_changes',
+           pendingProfileData: data,
+       });
+    } else {
+        // Directly update the profile for non-public data
+        await updateDoc(userDocRef, data);
+    }
+}
+
+
+export async function getFeaturedSalonsFromDB(count: number = 3): Promise<Salon[]> {
+    const requestsRef = collection(db, "featureRequests");
+    const approvedRequestsQuery = query(
+        requestsRef, 
+        where("status", "==", "approved"), 
+        orderBy("createdAt", "desc"),
+        limit(count)
+    );
+    
+    const requestSnapshot = await getDocs(approvedRequestsQuery);
+    if (requestSnapshot.empty) {
+        return [];
     }
 
-    await updateDoc(userDocRef, processedData);
+    const salonIds = requestSnapshot.docs.map(doc => doc.data().salonId);
+
+    const salonsRef = collection(db, "users");
+    const salonsQuery = query(salonsRef, where("uid", "in", salonIds));
+
+    const salonSnapshot = await getDocs(salonsQuery);
+    
+    return salonSnapshot.docs.map(doc => doc.data() as Salon);
 }
