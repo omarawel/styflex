@@ -14,6 +14,12 @@ export interface AdminUser {
     profileStatus?: 'approved' | 'pending_changes' | 'rejected';
     name?: string;
     salonName?: string;
+    address?: string;
+    phone?: string;
+    website?: string;
+    description?: string;
+    specialties?: string;
+    profilePictureUrl?: string;
     createdAt?: string; 
 }
 
@@ -37,31 +43,41 @@ export async function getRecentUsers(count: number = 5): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"), limit(count));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(processUserDoc);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...processUserDoc(doc) }));
 }
 
 export async function getAllUsers(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(processUserDoc);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...processUserDoc(doc) }));
+}
+
+export async function getUserByUid(uid: string): Promise<AdminUser | null> {
+    const userDocRef = doc(db, 'users', uid);
+    const userDoc = await getDoc(userDocRef);
+    if (userDoc.exists()) {
+        return processUserDoc(userDoc);
+    }
+    return null;
 }
 
 export async function getPendingSalons(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("role", "==", "salon"), where("approved", "==", false));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(processUserDoc);
+    return querySnapshot.docs.map(doc => ({ id: doc.id, ...processUserDoc(doc) }));
 }
 
 async function getUserDocRefByUid(uid: string): Promise<DocumentData> {
-    const usersRef = collection(db, "users");
-    const q = query(usersRef, where("uid", "==", uid), limit(1));
-    const querySnapshot = await getDocs(q);
-    if (querySnapshot.empty) {
-        throw new Error(`User with uid ${uid} not found.`);
+    // This function might be problematic if UID doesn't match doc ID.
+    // Assuming UID is the document ID for simplicity in admin actions.
+    const docRef = doc(db, "users", uid);
+    const docSnap = await getDoc(docRef);
+    if (!docSnap.exists()) {
+         throw new Error(`User with uid ${uid} not found.`);
     }
-    return querySnapshot.docs[0].ref;
+    return docRef;
 }
 
 

@@ -136,7 +136,9 @@ export default function AdminUsersPage() {
                                                 </Button>
                                             </DropdownMenuTrigger>
                                             <DropdownMenuContent>
-                                                <DropdownMenuItem onClick={() => toast({ title: "Info", description: "Profil ansehen ist noch nicht implementiert."})}>Profil ansehen</DropdownMenuItem>
+                                                <DropdownMenuItem asChild>
+                                                    <Link href={`/admin/users/${user.uid}`}>Profil ansehen</Link>
+                                                </DropdownMenuItem>
                                                 <DropdownMenuItem onClick={() => handleToggleUserStatus(user)} className={user.disabled ? '' : 'text-destructive'}>
                                                     {user.disabled ? 'Benutzer entsperren' : 'Benutzer sperren'}
                                                 </DropdownMenuItem>
