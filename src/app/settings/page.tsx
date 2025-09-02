@@ -40,12 +40,11 @@ type ProfileData = {
     description: string;
     specialties: string;
     profilePictureUrl: string;
-    galleryImageUrls: string[];
 };
 
 type OpeningHours = typeof initialOpeningHours;
 
-function ImageUploader({ label, imageUrl, onImageChange, onImageRemove }: { label: string, imageUrl: string, onImageChange: (dataUrl: string) => void, onImageRemove?: () => void }) {
+function ImageUploader({ label, imageUrl, onImageChange }: { label: string, imageUrl: string, onImageChange: (dataUrl: string) => void }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,12 +77,6 @@ function ImageUploader({ label, imageUrl, onImageChange, onImageRemove }: { labe
                         <Upload className="mr-2 h-4 w-4" />
                         Bild ändern
                     </Button>
-                    {onImageRemove && (
-                        <Button type="button" variant="ghost" size="sm" className="w-full text-destructive" onClick={onImageRemove}>
-                             <X className="mr-2 h-4 w-4" />
-                            Entfernen
-                        </Button>
-                    )}
                 </div>
             </div>
         </div>
@@ -102,7 +95,6 @@ export default function SettingsPage() {
         description: '',
         specialties: '',
         profilePictureUrl: '',
-        galleryImageUrls: [],
     });
     const [openingHours, setOpeningHours] = useState<OpeningHours>(initialOpeningHours);
     const [isSaving, setIsSaving] = useState(false);
@@ -118,7 +110,6 @@ export default function SettingsPage() {
                 description: user.description || '',
                 specialties: user.specialties || '',
                 profilePictureUrl: user.profilePictureUrl || '',
-                galleryImageUrls: user.galleryImageUrls || [],
             });
             setOpeningHours(user.openingHours || initialOpeningHours);
         }
@@ -132,28 +123,6 @@ export default function SettingsPage() {
     const handleProfilePictureChange = (dataUrl: string) => {
         setProfileData(prev => ({ ...prev, profilePictureUrl: dataUrl }));
     };
-
-    const handleGalleryImageChange = (dataUrl: string, index: number) => {
-        setProfileData(prev => {
-            const newGallery = [...prev.galleryImageUrls];
-            newGallery[index] = dataUrl;
-            return { ...prev, galleryImageUrls: newGallery };
-        });
-    };
-    
-    const addGallerySlot = () => {
-         if (profileData.galleryImageUrls.length < 2) {
-            setProfileData(prev => ({ ...prev, galleryImageUrls: [...prev.galleryImageUrls, ''] }));
-        }
-    };
-
-    const removeGalleryImage = (index: number) => {
-        setProfileData(prev => ({
-            ...prev,
-            galleryImageUrls: prev.galleryImageUrls.filter((_, i) => i !== index),
-        }));
-    };
-
 
     const handleOpeningHoursChange = (day: keyof OpeningHours, value: string) => {
         setOpeningHours(prev => ({ ...prev, [day]: value }));
@@ -173,7 +142,7 @@ export default function SettingsPage() {
 
         setIsSaving(true);
         try {
-            let dataToSave: Partial<ProfileData & { openingHours: OpeningHours }> = {};
+            let dataToSave: Partial<ProfileData & { openingHours: OpeningHours; galleryImageUrls?: string[] }> = {};
             let toastMessage = "Ihre Änderungen wurden erfolgreich gespeichert.";
 
             if (formType === 'master-data') {
@@ -188,7 +157,7 @@ export default function SettingsPage() {
                     description: profileData.description,
                     specialties: profileData.specialties,
                     profilePictureUrl: profileData.profilePictureUrl,
-                    galleryImageUrls: profileData.galleryImageUrls.filter(Boolean),
+                    galleryImageUrls: [], // Always clear gallery images
                 };
                 toastMessage = "Ihre Änderungen wurden erfolgreich zur Überprüfung eingereicht.";
             } else if (formType === 'hours') {
@@ -317,25 +286,6 @@ export default function SettingsPage() {
                         
                         <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} />
                         
-                        <div>
-                            <Label>Bildergalerie (bis zu 2 Bilder)</Label>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-2">
-                                {profileData.galleryImageUrls.map((url, index) => (
-                                    <ImageUploader 
-                                        key={index} 
-                                        label={`Galeriebild ${index + 1}`} 
-                                        imageUrl={url} 
-                                        onImageChange={(dataUrl) => handleGalleryImageChange(dataUrl, index)}
-                                        onImageRemove={() => removeGalleryImage(index)}
-                                    />
-                                ))}
-                            </div>
-                            {profileData.galleryImageUrls.length < 2 && (
-                                <Button type="button" variant="outline" className="mt-4" onClick={addGallerySlot}>
-                                    Weiteres Bild hinzufügen
-                                </Button>
-                            )}
-                        </div>
                     </CardContent>
                      <CardFooter className="flex justify-end">
                         <Button onClick={() => handleSave('public-profile')} disabled={isSaving}>
