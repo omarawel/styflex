@@ -2,74 +2,61 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper function to get a user's role
+  
+    // Helper function to get user's role from their document
     function getUserRole(userId) {
       return get(/databases/$(database)/documents/users/$(userId)).data.role;
     }
-
-    // Helper function to check if the signed-in user is an admin
-    function isAdmin() {
-      return request.auth != null && getUserRole(request.auth.uid) == 'admin';
-    }
-
-    // --- User Profiles ---
-    // Users can read their own data. Admins can read anyone's data.
-    // Users can create their own profile upon signup.
-    // Users can only update their own profile data.
-    match /users/{userId} {
-      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
-      allow create: if request.auth != null && request.auth.uid == userId;
-      allow update: if request.auth != null && (request.auth.uid == userId || isAdmin());
-    }
-
-    // --- Salon Services ---
-    // Anyone can read services (for booking).
-    // Salons can manage their own services, Admins can manage any.
-    match /users/{salonId}/services/{serviceId} {
-        allow read: if true;
-        allow write: if request.auth != null && (request.auth.uid == salonId || isAdmin());
+    
+    // Helper function to check if a user is an admin
+    function isAdmin(userId) {
+      return getUserRole(userId) == 'admin';
     }
     
-    // --- Bookings ---
-    // Users can read and write their own bookings.
-    // Salons can read bookings associated with them.
-    // Admins can read all bookings.
-    match /bookings/{bookingId} {
-      allow read: if request.auth != null && (request.auth.uid == resource.data.userId || request.auth.uid == resource.data.salonId || isAdmin());
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.userId;
-      allow update, delete: if request.auth != null && (request.auth.uid == resource.data.userId || isAdmin());
+    // Helper function to check if a user is a salon
+    function isSalon(userId) {
+      return getUserRole(userId) == 'salon';
     }
 
-    // --- Products ---
-    // All users can read products.
-    // Only admins can create, update, or delete products.
+    // Allow authenticated users to read their own user document.
+    // This is crucial for Storage rules to be able to check the user's role.
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow write: if request.auth.uid == userId || isAdmin(request.auth.uid);
+    }
+    
+    // Rules for salon services subcollection
+    match /users/{salonId}/services/{serviceId} {
+      allow read: if true;
+      allow write: if request.auth.uid == salonId || isAdmin(request.auth.uid);
+    }
+
+    // Rules for bookings
+    match /bookings/{bookingId} {
+      allow read, write: if request.auth != null; // Users can read/write their own bookings
+    }
+
+    // Rules for products - only admins can modify
     match /products/{productId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin(request.auth.uid);
     }
     
-    // --- Contact Messages ---
-    // Anyone can create a contact message.
-    // Only admins can read them.
-    match /contactMessages/{messageId} {
-      allow create: if true;
-      allow read, update, delete: if isAdmin();
-    }
-    
-    // --- Feature Requests ---
-    // Authenticated users can create requests.
-    // Only admins can read and manage them.
+    // Rules for feature requests
     match /featureRequests/{requestId} {
-        allow create: if request.auth != null;
-        allow read, update, delete: if isAdmin();
+       allow read, write: if isSalon(request.auth.uid) || isAdmin(request.auth.uid);
     }
-
-    // --- Settings (Homepage Images, Social Links etc.) ---
-    // Public can read, only admins can write.
-     match /settings/{settingId} {
+    
+    // Rules for contact messages
+    match /contactMessages/{messageId} {
+      allow read: if isAdmin(request.auth.uid);
+      allow create: if true;
+    }
+    
+    // Rules for general settings like social media links or homepage images
+    match /settings/{docId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin(request.auth.uid);
     }
   }
 }

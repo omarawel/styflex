@@ -2,7 +2,7 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
-    
+
     // Helper function to check if a user is authenticated
     function isAuthenticated() {
       return request.auth != null;
@@ -10,7 +10,7 @@ service firebase.storage {
 
     // Helper function to get user's role from Firestore
     function getUserRole(userId) {
-      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+      return firestore.get(/databases/(default)/documents/users/$(userId)).data.role;
     }
 
     // Helper function to check if a user is an admin
@@ -18,53 +18,36 @@ service firebase.storage {
       return isAuthenticated() && getUserRole(request.auth.uid) == 'admin';
     }
     
-    // Helper function to check if a user is a salon
-    function isSalon() {
-      return isAuthenticated() && getUserRole(request.auth.uid) == 'salon';
-    }
-    
-    // Helper function to check if a user is a regular customer
-    function isCustomer() {
-      return isAuthenticated() && getUserRole(request.auth.uid) == 'customer';
+    // Helper function to check if a user is a salon owner
+    function isSalonOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId && getUserRole(userId) == 'salon';
     }
 
-    // --- GENERAL PUBLIC READ RULE ---
-    // Allow public read access for specific public folders.
+    // --- GENERAL READ RULE ---
+    // Allow public read access for all files in designated public folders
     match /{folder}/{allPaths=**} {
-      allow read: if folder in ['salon-profiles', 'homepage-images', 'products'];
+      allow read: if folder in ['homepage-images', 'products', 'salon-profiles'];
     }
 
     // --- SPECIFIC WRITE RULES ---
 
-    // Rule for salon profile pictures.
-    // Public read is handled above. Write is restricted to the salon owner or an admin.
-    match /salon-profiles/{salonId}/{allPaths=**} {
-      allow write: if (isSalon() && request.auth.uid == salonId || isAdmin())
-                    && request.resource.size < 10 * 1024 * 1024
-                    && request.resource.contentType.matches('image/.*');
+    // Rule for salon profile pictures
+    // Salons can only write to their own directory
+    match /salon-profiles/{salonId}/{fileName} {
+      allow write: if isSalonOwner(salonId) && request.resource.size < 5 * 1024 * 1024 
+                   && request.resource.contentType.matches('image/.*');
     }
 
-    // Rule for customer profile pictures.
-    // Customers can write to their own directory. No public read access.
-    match /customer-profiles/{userId}/{allPaths=**} {
-      allow read: if request.auth.uid == userId || isAdmin();
-      allow write: if (isCustomer() && request.auth.uid == userId)
-                    && request.resource.size < 5 * 1024 * 1024
-                    && request.resource.contentType.matches('image/.*');
+    // Rule for homepage images, manageable only by admins
+    match /homepage-images/{fileName} {
+      allow write: if isAdmin() && request.resource.size < 5 * 1024 * 1024 
+                   && request.resource.contentType.matches('image/.*');
     }
     
-    // Rule for homepage images, managed only by admins.
-    match /homepage-images/{allPaths=**} {
-      allow write: if isAdmin()
-                    && request.resource.size < 10 * 1024 * 1024
-                    && request.resource.contentType.matches('image/.*');
-    }
-    
-    // Rule for product images, managed only by admins.
-    match /products/{productId}/{allPaths=**} {
-      allow write: if isAdmin()
-                    && request.resource.size < 5 * 1024 * 1024
-                    && request.resource.contentType.matches('image/.*');
+    // Rule for product images, manageable only by admins
+    match /products/{productId}/{fileName} {
+      allow write: if isAdmin() && request.resource.size < 5 * 1024 * 1024 
+                   && request.resource.contentType.matches('image/.*');
     }
   }
 }
