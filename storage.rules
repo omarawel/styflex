@@ -1,81 +1,52 @@
+
 rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // ========== HELPER FUNCTIONS ==========
-
-    // Checks if a user is authenticated.
+    // Helper function to check if a user is authenticated
     function isAuthenticated() {
       return request.auth != null;
     }
 
-    // Gets the user's role from their Firestore document.
+    // Helper function to get user's role from Firestore
     function getUserRole() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
     }
 
-    // Checks if the user is an admin.
+    // Helper function to check if a user is an admin
     function isAdmin() {
       return isAuthenticated() && getUserRole() == 'admin';
     }
-
-    // Checks if the user is a salon owner.
-    function isSalon() {
-      return isAuthenticated() && getUserRole() == 'salon';
+    
+    // Helper function to check if a user is a salon owner
+    function isSalonOwner(userId) {
+      return isAuthenticated() && getUserRole() == 'salon' && request.auth.uid == userId;
     }
 
-    // Checks if the user is a customer.
-    function isCustomer() {
-      return isAuthenticated() && getUserRole() == 'customer';
-    }
+    // --- RULES ---
 
-
-    // ========== GENERAL RULES ==========
-
-    // All files are publicly readable so they can be displayed on the website.
+    // Public read access for all files
     match /{allPaths=**} {
       allow read: if true;
     }
 
-    // ========== UPLOAD RULES BY PATH ==========
-
-    // Rules for customer profile pictures.
-    // Only the customer themselves or an admin can write to this path.
-    match /user-profiles/{userId}/{allPaths=**} {
-      allow write: if (isCustomer() && request.auth.uid == userId) || isAdmin()
-                   && request.resource.size < 5 * 1024 * 1024
-                   && request.resource.contentType.matches('image/.*');
-    }
-
-    // Rules for salon profile pictures and galleries.
-    // Only the salon owner or an admin can write.
+    // Rules for salon profile pictures and galleries
+    // Path matches the upload logic in salon-service.ts
     match /salon-profiles/{userId}/{allPaths=**} {
-      allow write: if (isSalon() && request.auth.uid == userId) || isAdmin()
-                   && request.resource.size < 10 * 1024 * 1024
-                   && request.resource.contentType.matches('image/.*');
-    }
-
-    // Rules for homepage images.
-    // Only admins can upload/edit these images.
-    match /homepage-images/{allPaths=**} {
-      allow write: if isAdmin()
-                   && request.resource.size < 10 * 1024 * 1024
-                   && request.resource.contentType.matches('image/.*');
+      allow write: if isSalonOwner(userId) || isAdmin();
     }
     
-    // Rules for product images.
-    // Only admins can manage product images.
-    match /products/{productId}/{allPaths=**} {
-      allow write: if isAdmin()
-                   && request.resource.size < 5 * 1024 * 1024
-                   && request.resource.contentType.matches('image/.*');
+    // Rules for homepage images, only admins can write
+    // Path matches the upload logic in homepage-service.ts
+    match /homepage-images/{allPaths=**} {
+      allow write: if isAdmin();
     }
-
-    // Rules for generic admin uploads.
-    match /admin-uploads/{allPaths=**} {
-      allow write: if isAdmin()
-                   && request.resource.size < 20 * 1024 * 1024;
+    
+    // Rules for product images, only admins can write
+    // Path matches the upload logic in product-service.ts
+    match /products/{productId}/{allPaths=**} {
+      allow write: if isAdmin();
     }
   }
 }
