@@ -2,12 +2,54 @@ rules_version = '2';
 
 service firebase.storage {
   match /b/{bucket}/o {
+
+    // --- Helper Functions ---
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isUser(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function getUserRole() {
+      // Allow storage rules to read the user's role from their Firestore document
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'admin';
+    }
+
+    // --- General Read Rule ---
+    // Allow public read access for all files so images can be displayed on the website.
     match /{allPaths=**} {
-      // Allow public read access for all files so images can be displayed.
       allow read: if true;
-      
-      // Allow write access only for authenticated users to prevent spam.
-      allow write: if request.auth != null;
+    }
+
+    // --- Write Rules for Specific Paths ---
+
+    // SALONS: Allow salons to upload to their own profile and gallery folder.
+    // This path is used in `salon-service.ts`.
+    match /salon-profiles/{userId}/{allPaths=**} {
+      allow write: if isUser(userId) || isAdmin();
+    }
+
+    // CUSTOMERS: (Future-proofing) Allow customers to upload to their own profile folder.
+    match /customer-profiles/{userId}/{allPaths=**} {
+      allow write: if isUser(userId) || isAdmin();
+    }
+    
+    // ADMINS: Allow admins to upload product images.
+    // This path is used in `product-service.ts`.
+    match /products/{productId}/{allPaths=**} {
+      allow write: if isAdmin();
+    }
+
+    // ADMINS: Allow admins to upload homepage images.
+    // This path is used in `homepage-service.ts`.
+    match /homepage-images/{allPaths=**} {
+      allow write: if isAdmin();
     }
   }
 }
