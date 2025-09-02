@@ -4,12 +4,16 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getUserByUid, type AdminUser } from "@/lib/firebase/admin-service";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import Image from "next/image";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Star } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { assignSalonToFeatureSection, getFeatureRequestForSalon, removeSalonFromFeatured, type FeatureRequest } from "@/lib/firebase/feature-request-service";
+import { useToast } from "@/hooks/use-toast";
 
 function UserDetailPageLoader() {
     return (
@@ -51,6 +55,105 @@ function DetailItem({ label, value }: { label: string, value: React.ReactNode })
         </div>
     )
 }
+
+function FeatureManager({ user }: { user: AdminUser }) {
+    const [featureRequest, setFeatureRequest] = useState<FeatureRequest | null>(null);
+    const [selectedSection, setSelectedSection] = useState("");
+    const [loading, setLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
+    const { toast } = useToast();
+
+    const fetchFeatureStatus = async () => {
+        setLoading(true);
+        const request = await getFeatureRequestForSalon(user.uid);
+        setFeatureRequest(request);
+        if (request) {
+            setSelectedSection(request.section);
+        }
+        setLoading(false);
+    };
+
+    useEffect(() => {
+        fetchFeatureStatus();
+    }, [user.uid]);
+
+    const handleSave = async () => {
+        if (!selectedSection) {
+            toast({ title: "Fehler", description: "Bitte eine Sektion auswählen.", variant: "destructive" });
+            return;
+        }
+        setIsSaving(true);
+        try {
+            await assignSalonToFeatureSection(user.uid, user.salonName || user.email, selectedSection);
+            toast({ title: "Erfolg", description: "Salon wurde der Sektion zugewiesen." });
+            fetchFeatureStatus();
+        } catch (error) {
+            toast({ title: "Fehler", description: "Zuweisung fehlgeschlagen.", variant: "destructive" });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleRemove = async () => {
+        if (!featureRequest) return;
+        setIsSaving(true);
+        try {
+            await removeSalonFromFeatured(featureRequest.id);
+            toast({ title: "Erfolg", description: "Salon wurde aus der Sektion entfernt." });
+            setFeatureRequest(null);
+            setSelectedSection("");
+        } catch (error) {
+            toast({ title: "Fehler", description: "Entfernen fehlgeschlagen.", variant: "destructive" });
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    if (loading) {
+        return <Skeleton className="h-48 w-full" />
+    }
+
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2"><Star className="w-5 h-5" /> Auf Startseite platzieren</CardTitle>
+                <CardDescription>Weisen Sie diesen Salon einer prominenten Sektion auf der Startseite zu.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                 <div>
+                    <p className="text-sm font-medium text-muted-foreground">Aktueller Status</p>
+                    {featureRequest ? (
+                        <Badge variant="secondary">Gefeatured in: {featureRequest.section}</Badge>
+                    ) : (
+                        <Badge variant="outline">Nicht gefeatured</Badge>
+                    )}
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="section">Sektion auswählen</Label>
+                    <Select value={selectedSection} onValueChange={setSelectedSection}>
+                        <SelectTrigger id="section">
+                            <SelectValue placeholder="Wählen Sie eine Sektion..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="featured_salons">Unsere Top Salons</SelectItem>
+                            <SelectItem value="new_on_styflex">Neu bei Styflex</SelectItem>
+                            <SelectItem value="trending">Trending</SelectItem>
+                        </SelectContent>
+                    </Select>
+                </div>
+            </CardContent>
+            <CardFooter className="flex justify-end gap-2">
+                {featureRequest && (
+                    <Button variant="destructive" onClick={handleRemove} disabled={isSaving}>Entfernen</Button>
+                )}
+                <Button onClick={handleSave} disabled={isSaving}>
+                    {isSaving ? "Wird gespeichert..." : "Speichern"}
+                </Button>
+            </CardFooter>
+        </Card>
+    );
+}
+
 
 export default function UserDetailPage() {
     const params = useParams();
@@ -94,7 +197,7 @@ export default function UserDetailPage() {
 
 
     return (
-        <div className="p-4 md:p-8">
+        <div className="p-4 md:p-8 space-y-8">
             <Button variant="outline" onClick={() => router.back()} className="mb-8">
                 <ArrowLeft className="mr-2 h-4 w-4" />
                 Zurück zur Übersicht
@@ -161,6 +264,8 @@ export default function UserDetailPage() {
                     )}
                 </CardContent>
             </Card>
+
+            {user.role === 'salon' && <FeatureManager user={user} />}
         </div>
     )
 }
