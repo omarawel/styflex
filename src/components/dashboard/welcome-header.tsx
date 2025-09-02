@@ -40,7 +40,9 @@ export function WelcomeHeader() {
         </div>
       </div>
       <div className="flex items-center gap-2 flex-wrap">
-        <Button>Neuen Termin buchen</Button>
+        <Button asChild>
+          <Link href="/#salons">Neuen Termin buchen</Link>
+        </Button>
         <Button asChild variant="outline">
             <Link href="/">
                 <Home className="mr-2 h-4 w-4" />
