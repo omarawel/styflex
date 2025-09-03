@@ -231,13 +231,13 @@ export default function AdminDashboardPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <CreditCard className="w-5 h-5" />
-                        NFC-Karten verwalten
+                        NFC-Bestellungen
                     </CardTitle>
-                    <CardDescription>Erstellen Sie NFC-Karten für Salons.</CardDescription>
+                    <CardDescription>Sehen Sie sich die NFC-Karten-Bestellungen an.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Button asChild className="w-full">
-                        <Link href="/admin/nfc-cards">Zu den NFC-Karten</Link>
+                        <Link href="/admin/nfc-orders">Zu den Bestellungen</Link>
                     </Button>
                 </CardContent>
             </Card>

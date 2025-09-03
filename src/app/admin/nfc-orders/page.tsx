@@ -1,0 +1,137 @@
+
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { CreditCard, MoreVertical } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getNfcOrders, type NfcOrder } from '@/lib/firebase/nfc-order-service';
+import Link from 'next/link';
+
+function AdminNfcOrdersPageLoader() {
+    return (
+        <div className="p-4 md:p-8 space-y-8">
+            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <Skeleton className="h-8 w-64 mb-2" />
+                    <Skeleton className="h-4 w-96" />
+                </div>
+            </div>
+            <Card>
+                <CardContent className="pt-6">
+                    <div className="space-y-4">
+                        {[...Array(5)].map((_, i) => (
+                            <div key={i} className="flex items-center justify-between p-2">
+                                <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-4 w-1/4" />
+                                <Skeleton className="h-4 w-1/4" />
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
+export default function AdminNfcOrdersPage() {
+    const [orders, setOrders] = useState<NfcOrder[]>([]);
+    const [loading, setLoading] = useState(true);
+    const { toast } = useToast();
+
+    useEffect(() => {
+        const fetchOrders = async () => {
+            try {
+                setLoading(true);
+                const fetchedOrders = await getNfcOrders();
+                setOrders(fetchedOrders);
+            } catch (error) {
+                toast({ title: "Fehler", description: "Bestellungen konnten nicht geladen werden.", variant: "destructive" });
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchOrders();
+    }, [toast]);
+
+    if (loading) {
+        return <AdminNfcOrdersPageLoader />;
+    }
+
+  return (
+    <div className="p-4 md:p-8">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+          <div>
+              <h1 className="text-3xl font-bold">NFC-Karten-Bestellungen</h1>
+              <p className="text-muted-foreground">Eine Liste aller NFC-Karten-Bestellungen von Kunden.</p>
+          </div>
+          <Button asChild variant="outline">
+              <Link href="/admin/dashboard">Zurück zum Dashboard</Link>
+          </Button>
+      </div>
+      <Card>
+        <CardContent className="pt-6">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Bestelldatum</TableHead>
+                <TableHead>Kunde</TableHead>
+                <TableHead>Kartentyp</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Aktionen</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {orders.map((order) => (
+                <TableRow key={order.id}>
+                  <TableCell>{new Date(order.createdAt).toLocaleString('de-DE')}</TableCell>
+                  <TableCell className="font-medium">
+                    <div>{order.userName || 'N/A'}</div>
+                    <div className="text-sm text-muted-foreground">{order.userEmail}</div>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={order.cardType === 'Premium' ? 'default' : 'secondary'}>{order.cardType}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={order.status === 'completed' ? 'default' : 'outline'} className={order.status === 'completed' ? 'bg-green-600' : ''}>
+                        {order.status === 'pending' ? 'Ausstehend' : 'Abgeschlossen'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button size="icon" variant="ghost">
+                          <MoreVertical className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent>
+                        <DropdownMenuItem>Als abgeschlossen markieren</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                            <Link href={`/admin/users/${order.userId}`}>Kundenprofil ansehen</Link>
+                        </DropdownMenuItem>
+                         <DropdownMenuItem className="text-destructive">Bestellung löschen</DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </TableCell>
+                </TableRow>
+              ))}
+               {orders.length === 0 && (
+                <TableRow>
+                    <TableCell colSpan={5} className="text-center text-muted-foreground h-24">
+                        Keine Bestellungen gefunden.
+                    </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
