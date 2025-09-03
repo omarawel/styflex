@@ -68,8 +68,8 @@ export default function AdminNfcOrdersPage() {
     <div className="p-4 md:p-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
-              <h1 className="text-3xl font-bold">NFC-Karten-Bestellungen</h1>
-              <p className="text-muted-foreground">Eine Liste aller NFC-Karten-Bestellungen von Kunden.</p>
+              <h1 className="text-3xl font-bold">Bestellungen</h1>
+              <p className="text-muted-foreground">Eine Liste aller Produkt- und NFC-Karten-Bestellungen.</p>
           </div>
           <Button asChild variant="outline">
               <Link href="/admin/dashboard">Zurück zum Dashboard</Link>
@@ -83,7 +83,7 @@ export default function AdminNfcOrdersPage() {
                 <TableHead>Bestelldatum</TableHead>
                 <TableHead>Kunde</TableHead>
                 <TableHead>Lieferadresse</TableHead>
-                <TableHead>Kartentyp</TableHead>
+                <TableHead>Produkt</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Aktionen</TableHead>
               </TableRow>
@@ -106,7 +106,7 @@ export default function AdminNfcOrdersPage() {
                     ) : 'N/A'}
                   </TableCell>
                   <TableCell>
-                    <Badge variant={order.cardType === 'Premium (Bambus)' ? 'default' : 'secondary'}>{order.cardType}</Badge>
+                    <Badge variant="secondary">{order.cardType}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={order.status === 'completed' ? 'default' : 'outline'} className={order.status === 'completed' ? 'bg-green-600' : ''}>

@@ -10,10 +10,13 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { useEffect, useState } from "react";
 import { getProducts, type Product } from "@/lib/firebase/product-service";
 import { Skeleton } from "../ui/skeleton";
+import { useAuth } from "@/context/auth-context";
+import { useRouter } from "next/navigation";
 
 export function ShopSection() {
   const { t } = useLanguage();
-  const { addToCart } = useCart();
+  const { user } = useAuth();
+  const router = useRouter();
   const { toast } = useToast();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,20 +42,18 @@ export function ShopSection() {
   }, [toast]);
 
 
-  const handleAddToCart = (product: Product) => {
+  const handleOrderProduct = (product: Product) => {
+    if (!user) {
+        toast({
+            title: "Anmeldung erforderlich",
+            description: "Bitte melden Sie sich an, um ein Produkt zu bestellen.",
+            variant: "destructive"
+        });
+        router.push('/auth');
+        return;
+    }
     const priceToUse = product.salePrice ? product.salePrice : product.price;
-    const cartProduct = {
-      ...product,
-      price: `€${priceToUse.toFixed(2)}`,
-      description: product.description || '',
-      imgSrc: product.imgSrc || "https://placehold.co/400x300",
-      hint: product.name.toLowerCase(),
-    };
-    addToCart(cartProduct);
-    toast({
-      title: "Produkt hinzugefügt",
-      description: `${product.name} wurde zum Warenkorb hinzugefügt.`,
-    });
+    router.push(`/checkout?itemType=${encodeURIComponent("Shop-Produkt")}&itemName=${encodeURIComponent(product.name)}&price=${encodeURIComponent(priceToUse.toFixed(2))}`);
   };
 
   const renderProductCard = (product: Product) => (
@@ -79,7 +80,7 @@ export function ShopSection() {
               )}
             </div>
             <p className="text-muted-foreground mb-6 flex-grow">{product.description}</p>
-            <Button className="w-full text-lg mt-auto" onClick={() => handleAddToCart(product)}>{t('addToCart')}</Button>
+            <Button className="w-full text-lg mt-auto" onClick={() => handleOrderProduct(product)}>Jetzt bestellen</Button>
         </div>
     </div>
   );

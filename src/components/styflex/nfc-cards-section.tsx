@@ -25,7 +25,7 @@ export function NfcCardsSection() {
         router.push('/auth');
         return;
     }
-    router.push(`/checkout?cardType=${encodeURIComponent(cardType)}&price=${encodeURIComponent(price)}`);
+    router.push(`/checkout?itemType=${encodeURIComponent("NFC Karte")}&itemName=${encodeURIComponent(cardType)}&price=${encodeURIComponent(price)}`);
   };
 
 

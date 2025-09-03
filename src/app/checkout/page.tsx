@@ -10,7 +10,7 @@ import Image from "next/image";
 import { Separator } from "@/components/ui/separator";
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState, Suspense } from "react";
-import { CreditCard, Lock } from "lucide-react";
+import { CreditCard, Lock, ShoppingBag } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { createNfcOrder } from "@/lib/firebase/nfc-order-service";
 
@@ -32,17 +32,20 @@ function CheckoutForm() {
     const [address, setAddress] = useState<Address>({ name: '', address: '', city: 'Düsseldorf', zip: '', country: 'Deutschland' });
     const [isLoading, setIsLoading] = useState(false);
 
-    const cardType = searchParams.get('cardType') || 'Standard';
-    const price = searchParams.get('price') || '14.99';
+    // Generic product details from URL
+    const itemType = searchParams.get('itemType') || 'Produkt';
+    const itemName = searchParams.get('itemName') || 'Unbekannt';
+    const price = searchParams.get('price') || '0.00';
+    const isNfcCard = itemType === 'NFC Karte';
 
     useEffect(() => {
         if (user?.email) {
             setEmail(user.email);
         }
-        if (!cardType) {
-            router.push('/'); // Redirect if no card is selected
+        if (!itemName) {
+            router.push('/'); // Redirect if no item is selected
         }
-    }, [user, cardType, router]);
+    }, [user, itemName, router]);
 
     const handleAddressChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setAddress(prev => ({ ...prev, [e.target.id]: e.target.value }));
@@ -57,8 +60,9 @@ function CheckoutForm() {
         }
         setIsLoading(true);
         try {
+            // We can reuse the NFC order service for all physical products for simplicity
             await createNfcOrder({
-                cardType: cardType,
+                cardType: `${itemType}: ${itemName}`, // Store the full item description
                 userId: user.uid,
                 userEmail: user.email || email,
                 userName: user.name || address.name,
@@ -159,13 +163,13 @@ function CheckoutForm() {
                         <CardContent>
                             <div className="space-y-4">
                                 <div className="flex items-center gap-4">
-                                    <div className="relative h-16 w-16 rounded-md border overflow-hidden flex-shrink-0">
-                                            <CreditCard className="h-full w-full text-muted-foreground p-2"/>
+                                    <div className="relative h-16 w-16 rounded-md border overflow-hidden flex-shrink-0 flex items-center justify-center">
+                                            {isNfcCard ? <CreditCard className="h-8 w-8 text-muted-foreground"/> : <ShoppingBag className="h-8 w-8 text-muted-foreground" />}
                                         <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs">1</span>
                                     </div>
                                     <div className="flex-1">
-                                        <p className="font-medium">NFC Karte</p>
-                                        <p className="text-sm text-muted-foreground">{cardType}</p>
+                                        <p className="font-medium">{itemType}</p>
+                                        <p className="text-sm text-muted-foreground">{itemName}</p>
                                     </div>
                                     <p className="font-medium">€{price}</p>
                                 </div>
