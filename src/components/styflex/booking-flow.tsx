@@ -13,6 +13,7 @@ import { db } from '@/lib/firebase/config';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '../ui/alert-dialog';
+import { createNotification } from '@/lib/firebase/notification-service';
 
 export type BookingState = {
   salon: string;
@@ -169,6 +170,15 @@ export function BookingFlow({ booking, setBooking }: { booking: BookingState; se
                     totalPaid: finalTotal,
                 });
             });
+
+            // Create notification for the salon
+            const userName = currentUser.name || currentUser.email?.split('@')[0] || 'Ein Kunde';
+            await createNotification(booking.salonId, {
+                type: 'new_booking',
+                title: 'Neue Buchung!',
+                description: `${userName} hat einen Termin für '${booking.selectedServices.map(s => s.name).join(', ')}' am ${booking.selectedDate.toLocaleDateString('de-DE')} um ${booking.selectedTime} Uhr gebucht.`,
+            });
+
 
             await useAuth.getState().refreshUser(); // Refresh user data in context
             setBooking({ ...booking, step: 5 });

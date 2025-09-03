@@ -6,12 +6,9 @@ import {
   serverTimestamp,
   doc,
   runTransaction,
-  Timestamp,
-  query,
-  where,
-  getDocs,
 } from 'firebase/firestore';
 import { db } from './config';
+import { createNotification } from './notification-service';
 
 export interface ReviewData {
   salonId: string;
@@ -58,19 +55,17 @@ export async function submitReview(data: ReviewData): Promise<void> {
         isReviewed: true,
       });
     });
+
+    // After the transaction is successful, create a notification
+    await createNotification(data.salonId, {
+        type: 'new_review',
+        title: 'Neue Bewertung erhalten!',
+        description: `${data.userName} hat Ihnen eine ${data.rating}-Sterne-Bewertung hinterlassen.`
+    });
+
+
   } catch (error) {
     console.error('Error submitting review:', error);
     throw new Error('Could not submit review.');
   }
-}
-
-// Check if a user has already reviewed a specific booking
-export async function hasUserReviewedBooking(userId: string, bookingId: string): Promise<boolean> {
-    const bookingRef = doc(db, 'bookings', bookingId);
-    const bookingSnap = await getDoc(bookingRef);
-    if (bookingSnap.exists() && bookingSnap.data().userId === userId) {
-        return bookingSnap.data().isReviewed === true;
-    }
-    // If booking doesn't exist or doesn't belong to the user, they can't review it.
-    return true; 
 }
