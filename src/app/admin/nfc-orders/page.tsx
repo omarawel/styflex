@@ -82,6 +82,7 @@ export default function AdminNfcOrdersPage() {
               <TableRow>
                 <TableHead>Bestelldatum</TableHead>
                 <TableHead>Kunde</TableHead>
+                <TableHead>Lieferadresse</TableHead>
                 <TableHead>Kartentyp</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Aktionen</TableHead>
@@ -95,8 +96,17 @@ export default function AdminNfcOrdersPage() {
                     <div>{order.userName || 'N/A'}</div>
                     <div className="text-sm text-muted-foreground">{order.userEmail}</div>
                   </TableCell>
+                  <TableCell className="text-sm">
+                    {order.shippingAddress ? (
+                        <div>
+                            <div>{order.shippingAddress.name}</div>
+                            <div>{order.shippingAddress.address}</div>
+                            <div>{order.shippingAddress.zip} {order.shippingAddress.city}</div>
+                        </div>
+                    ) : 'N/A'}
+                  </TableCell>
                   <TableCell>
-                    <Badge variant={order.cardType === 'Premium' ? 'default' : 'secondary'}>{order.cardType}</Badge>
+                    <Badge variant={order.cardType === 'Premium (Bambus)' ? 'default' : 'secondary'}>{order.cardType}</Badge>
                   </TableCell>
                   <TableCell>
                     <Badge variant={order.status === 'completed' ? 'default' : 'outline'} className={order.status === 'completed' ? 'bg-green-600' : ''}>
@@ -123,7 +133,7 @@ export default function AdminNfcOrdersPage() {
               ))}
                {orders.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground h-24">
+                    <TableCell colSpan={6} className="text-center text-muted-foreground h-24">
                         Keine Bestellungen gefunden.
                     </TableCell>
                 </TableRow>

@@ -4,11 +4,20 @@
 import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, DocumentData, Timestamp } from "firebase/firestore";
 import { db } from "./config";
 
+interface ShippingAddress {
+    name: string;
+    address: string;
+    city: string;
+    zip: string;
+    country: string;
+}
+
 interface NfcOrderData {
     cardType: string;
     userId: string;
     userEmail: string;
     userName: string;
+    shippingAddress: ShippingAddress;
 }
 
 export interface NfcOrder extends NfcOrderData {
