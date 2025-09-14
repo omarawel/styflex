@@ -17,6 +17,15 @@ export function Footer() {
   const { t } = useLanguage();
   const [socialLinks, setSocialLinks] = useState<SocialLinks | null>(null);
 
+  const footerLinks = [
+    { href: "/about-us", label: t('aboutUs') },
+    { href: "#", label: t('careers') },
+    { href: "#", label: t('blog') },
+    { href: "#", label: t('privacy') },
+    { href: "#", label: t('terms') },
+    { href: "#", label: t('imprint') },
+  ];
+
   useEffect(() => {
     async function fetchLinks() {
       const settings = await getSettings();
@@ -27,71 +36,45 @@ export function Footer() {
     fetchLinks();
   }, []);
 
+  const socialIcons = [
+    { key: 'facebook', href: socialLinks?.facebook, icon: <Facebook className="w-6 h-6" /> },
+    { key: 'instagram', href: socialLinks?.instagram, icon: <Instagram className="w-6 h-6" /> },
+    { key: 'x', href: socialLinks?.x, icon: <Twitter className="w-6 h-6" /> },
+    { key: 'tiktok', href: socialLinks?.tiktok, icon: <TikTokIcon className="w-6 h-6" /> },
+    { key: 'youtube', href: socialLinks?.youtube, icon: <Youtube className="w-6 h-6" /> },
+    { key: 'github', href: socialLinks?.github, icon: <Github className="w-6 h-6" /> },
+  ];
+
   return (
-    <footer className="bg-gray-900 text-white py-12">
-      <div className="container mx-auto px-4">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <h2 className="text-2xl font-bold mb-4 font-headline">StyFlex</h2>
-            <p className="text-gray-400">
-              {t('footerSlogan')}
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-bold mb-4">{t('company')}</h3>
-            <ul className="space-y-2">
-              <li><Link href="/about-us" className="text-gray-400 hover:text-white">{t('aboutUs')}</Link></li>
-              <li><a href="#" className="text-gray-400 hover:text-white">{t('careers')}</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white">{t('blog')}</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-lg font-bold mb-4">{t('legal')}</h3>
-            <ul className="space-y-2">
-              <li><a href="#" className="text-gray-400 hover:text-white">{t('privacy')}</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white">{t('terms')}</a></li>
-              <li><a href="#" className="text-gray-400 hover:text-white">{t('imprint')}</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3 className="text-lg font-bold mb-4">{t('followUs')}</h3>
-            <div className="flex space-x-4">
-              {socialLinks?.facebook && (
-                <a href={socialLinks.facebook} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
-                  <Facebook className="w-6 h-6" />
-                </a>
-              )}
-               {socialLinks?.instagram && (
-                <a href={socialLinks.instagram} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
-                  <Instagram className="w-6 h-6" />
-                </a>
-              )}
-              {socialLinks?.x && (
-                <a href={socialLinks.x} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
-                  <Twitter className="w-6 h-6" />
-                </a>
-              )}
-              {socialLinks?.tiktok && (
-                <a href={socialLinks.tiktok} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
-                  <TikTokIcon className="w-6 h-6" />
-                </a>
-              )}
-               {socialLinks?.youtube && (
-                <a href={socialLinks.youtube} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
-                  <Youtube className="w-6 h-6" />
-                </a>
-              )}
-              {socialLinks?.github && (
-                <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-white">
-                  <Github className="w-6 h-6" />
-                </a>
-              )}
-            </div>
-          </div>
+    <footer className="bg-background text-foreground py-12 border-t">
+      <div className="container mx-auto px-4 text-center">
+        <h2 className="text-3xl font-bold mb-2 font-headline">StyFlex</h2>
+        <p className="text-muted-foreground mb-8">
+          {t('footerSlogan')}
+        </p>
+
+        <nav className="flex justify-center flex-wrap gap-x-6 gap-y-2 mb-8">
+          {footerLinks.map(link => (
+            <Link key={link.label} href={link.href} className="text-muted-foreground hover:text-primary transition-colors">
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="border-t border-border w-1/4 mx-auto my-8"></div>
+        
+        <div className="flex justify-center space-x-6 mb-8">
+          {socialIcons.map(social => social.href && (
+            <a key={social.key} href={social.href} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors">
+              {social.icon}
+            </a>
+          ))}
         </div>
-        <div className="text-center text-gray-500 pt-8 mt-8 border-t border-gray-800">
-            <p>
-                Powered by <a href="https://www.majesty-developers.com/en" target="_blank" rel="noopener noreferrer" className="hover:text-white underline">Majesty</a>
+
+        <div className="text-center text-muted-foreground/80 text-sm">
+            <p>&copy; {new Date().getFullYear()} StyFlex. Alle Rechte vorbehalten.</p>
+            <p className="mt-1">
+                Powered by <a href="https://www.majesty-developers.com/en" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline underline-offset-2">Majesty</a>
             </p>
         </div>
       </div>
