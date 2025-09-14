@@ -89,6 +89,11 @@ export function Footer() {
             </div>
           </div>
         </div>
+        <div className="text-center text-gray-500 pt-8 mt-8 border-t border-gray-800">
+            <p>
+                Powered by <a href="https://www.majesty-developers.com/en" target="_blank" rel="noopener noreferrer" className="hover:text-white underline">Majesty</a>
+            </p>
+        </div>
       </div>
     </footer>
   );
