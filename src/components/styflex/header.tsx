@@ -43,7 +43,7 @@ export function Header() {
     <header className="bg-card shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
-           <Link href="/" className="text-2xl font-bold text-foreground">StyFlex</Link>
+           <Link href="/" className="text-2xl font-bold text-foreground font-headline">StyFlex</Link>
            <nav className="hidden md:flex gap-2">
                {navLinks.map((link: { href: string; label: string }) => (
                 <Button asChild variant={pathname.startsWith(link.href) && link.href !== '/' ? 'secondary' : 'ghost'} key={link.href}>
