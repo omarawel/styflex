@@ -10,8 +10,8 @@ import { Header } from '@/components/styflex/header';
 import { Footer } from '@/components/styflex/footer';
 
 export const metadata: Metadata = {
-  title: 'StyFlex - Flexible Beauty-Abos in Düsseldorf',
-  description: 'Einfache, flexible und leistungsstarke Buchungssoftware für dein Unternehmen in Düsseldorf.',
+  title: 'StyFlex - Deine Beauty-Flatrate für Düsseldorf',
+  description: 'Entdecke flexible Beauty-Abos bei den besten Salons der Stadt. Planbar, fair und perfekt für deinen Lifestyle.',
 };
 
 export default function RootLayout({
@@ -20,13 +20,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="de">
+    <html lang="de" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
       </head>
-      <body className="font-body antialiased" suppressHydrationWarning>
+      <body className="font-body antialiased">
         <AuthProvider>
           <LanguageProvider>
             <CartProvider>
