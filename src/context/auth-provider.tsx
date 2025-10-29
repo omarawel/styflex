@@ -8,6 +8,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  sendPasswordResetEmail,
   type User,
 } from 'firebase/auth';
 import { app, db } from '@/lib/firebase/config';
@@ -81,6 +82,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return userWithData;
   };
 
+  const sendPasswordReset = (email: string) => {
+    return sendPasswordResetEmail(auth, email);
+  };
+
   const updateUserOnboarding = async (data: any) => {
     const currentUser = useAuthStore.getState().user;
     if (!currentUser) throw new Error("User not authenticated");
@@ -124,6 +129,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     signUp,
     signIn,
     signOut: firebaseSignOut,
+    sendPasswordReset,
     updateUserOnboarding,
     refreshUser,
   };

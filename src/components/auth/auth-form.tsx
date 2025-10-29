@@ -15,7 +15,7 @@ import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 
 export function AuthForm() {
-  const [isLogin, setIsLogin] = useState(true);
+  const [authFlow, setAuthFlow] = useState<'login' | 'register' | 'forgotPassword'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -23,7 +23,7 @@ export function AuthForm() {
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const { signUp, signIn, user } = useAuth();
+  const { signUp, signIn, sendPasswordReset, user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -44,31 +44,35 @@ export function AuthForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!isLogin) {
-      if (password !== confirmPassword) {
-        toast({ title: "Fehler", description: "Die Passwörter stimmen nicht überein.", variant: 'destructive' });
-        return;
-      }
-      if (!agbAccepted) {
-        toast({ title: "Fehler", description: "Bitte akzeptiere die AGB.", variant: 'destructive' });
-        return;
-      }
-    }
-
     setIsLoading(true);
+
     try {
-      if (isLogin) {
-        const loggedInUser = await signIn(email, password);
-        toast({ title: "Login erfolgreich", description: "Willkommen zurück!" });
-        redirectToDashboard(loggedInUser.role);
-      } else {
-        await signUp(email, password, role);
-        toast({ title: "Registrierung erfolgreich", description: "Willkommen! Lass uns dein Profil einrichten." });
-        // After sign-up, the user state will update via the onAuthStateChanged listener,
-        // and the useEffect hook will handle the redirection.
-        // We can just push to the generic dashboard, and the logic will handle the rest.
-        router.push('/dashboard');
-      }
+        if (authFlow === 'login') {
+            const loggedInUser = await signIn(email, password);
+            toast({ title: "Login erfolgreich", description: "Willkommen zurück!" });
+            redirectToDashboard(loggedInUser.role);
+        } else if (authFlow === 'register') {
+            if (password !== confirmPassword) {
+                toast({ title: "Fehler", description: "Die Passwörter stimmen nicht überein.", variant: 'destructive' });
+                setIsLoading(false);
+                return;
+            }
+            if (!agbAccepted) {
+                toast({ title: "Fehler", description: "Bitte akzeptiere die AGB.", variant: 'destructive' });
+                setIsLoading(false);
+                return;
+            }
+            await signUp(email, password, role);
+            toast({ title: "Registrierung erfolgreich", description: "Willkommen! Lass uns dein Profil einrichten." });
+            router.push('/dashboard');
+        } else if (authFlow === 'forgotPassword') {
+            await sendPasswordReset(email);
+            toast({ 
+                title: "E-Mail zum Zurücksetzen gesendet", 
+                description: "Bitte überprüfen Sie Ihr Postfach und auch Ihren Spam-Ordner."
+            });
+            setAuthFlow('login');
+        }
     } catch (error: any) {
       toast({
         title: "Fehler",
@@ -84,17 +88,29 @@ export function AuthForm() {
     return null;
   }
 
+  const getTitle = () => {
+    if (authFlow === 'register') return 'Registrieren';
+    if (authFlow === 'forgotPassword') return 'Passwort zurücksetzen';
+    return 'Login';
+  }
+  
+  const getDescription = () => {
+    if (authFlow === 'register') return 'Erstelle einen neuen Account.';
+    if (authFlow === 'forgotPassword') return 'Geben Sie Ihre E-Mail-Adresse ein, um einen Link zum Zurücksetzen zu erhalten.';
+    return 'Melde dich bei deinem Konto an.';
+  }
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{isLogin ? 'Login' : 'Registrieren'}</CardTitle>
+        <CardTitle>{getTitle()}</CardTitle>
         <CardDescription>
-          {isLogin ? 'Melde dich bei deinem Konto an.' : 'Erstelle einen neuen Account.'}
+          {getDescription()}
         </CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
-          {!isLogin && (
+          {authFlow === 'register' && (
             <div className="space-y-2">
               <Label>Ich bin ein</Label>
               <RadioGroup defaultValue="customer" onValueChange={setRole} className="flex gap-4">
@@ -120,28 +136,31 @@ export function AuthForm() {
               required
             />
           </div>
-          <div className="space-y-2 relative">
-            <Label htmlFor="password">Passwort</Label>
-            <Input
-              id="password"
-              type={showPassword ? 'text' : 'password'}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              className="pr-10"
-            />
-             <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                <span className="sr-only">Passwort anzeigen/verbergen</span>
-              </Button>
-          </div>
-          {!isLogin && (
+          {authFlow !== 'forgotPassword' && (
+            <div className="space-y-2 relative">
+                <Label htmlFor="password">Passwort</Label>
+                <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="pr-10"
+                />
+                <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute right-1 top-7 h-7 w-7 text-muted-foreground"
+                    onClick={() => setShowPassword(!showPassword)}
+                >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    <span className="sr-only">Passwort anzeigen/verbergen</span>
+                </Button>
+            </div>
+          )}
+
+          {authFlow === 'register' && (
             <>
               <div className="space-y-2 relative">
                 <Label htmlFor="confirm-password">Passwort bestätigen</Label>
@@ -172,18 +191,49 @@ export function AuthForm() {
               </div>
             </>
           )}
+
+          {authFlow === 'login' && (
+              <div className="text-right">
+                  <Button type="button" variant="link" size="sm" className="p-0 h-auto" onClick={() => setAuthFlow('forgotPassword')}>
+                      Passwort vergessen?
+                  </Button>
+              </div>
+          )}
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? 'Wird geladen...' : isLogin ? 'Login' : 'Registrieren'}
+            {isLoading && 'Wird geladen...'}
+            {!isLoading && authFlow === 'login' && 'Login'}
+            {!isLoading && authFlow === 'register' && 'Registrieren'}
+            {!isLoading && authFlow === 'forgotPassword' && 'Link zum Zurücksetzen senden'}
           </Button>
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => setIsLogin(!isLogin)}
-          >
-            {isLogin ? 'Noch keinen Account? Registrieren' : 'Bereits einen Account? Login'}
-          </Button>
+          {authFlow === 'login' && (
+            <Button
+                type="button"
+                variant="link"
+                onClick={() => setAuthFlow('register')}
+            >
+                Noch keinen Account? Registrieren
+            </Button>
+          )}
+           {authFlow === 'register' && (
+            <Button
+                type="button"
+                variant="link"
+                onClick={() => setAuthFlow('login')}
+            >
+                Bereits einen Account? Login
+            </Button>
+          )}
+           {authFlow === 'forgotPassword' && (
+            <Button
+                type="button"
+                variant="link"
+                onClick={() => setAuthFlow('login')}
+            >
+                Zurück zum Login
+            </Button>
+          )}
         </CardFooter>
       </form>
     </Card>

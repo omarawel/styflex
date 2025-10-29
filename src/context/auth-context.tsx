@@ -8,6 +8,7 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
+  sendPasswordResetEmail,
   type User,
 } from 'firebase/auth';
 import { app, db } from '@/lib/firebase/config';
@@ -77,6 +78,7 @@ export interface AuthContextType {
   signUp: (email: string, pass: string, role: string) => Promise<any>;
   signIn: (email: string, pass: string) => Promise<AuthUser>;
   signOut: () => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
   updateUserOnboarding: (data: any) => Promise<void>;
   refreshUser: () => Promise<void>;
 }
