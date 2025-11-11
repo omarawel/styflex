@@ -43,15 +43,6 @@ export function ShopSection() {
 
 
   const handleOrderProduct = (product: Product) => {
-    if (!user) {
-        toast({
-            title: "Anmeldung erforderlich",
-            description: "Bitte melden Sie sich an, um ein Produkt zu bestellen.",
-            variant: "destructive"
-        });
-        router.push('/auth');
-        return;
-    }
     const priceToUse = product.salePrice ? product.salePrice : product.price;
     router.push(`/checkout?itemType=${encodeURIComponent("Shop-Produkt")}&itemName=${encodeURIComponent(product.name)}&price=${encodeURIComponent(priceToUse.toFixed(2))}`);
   };

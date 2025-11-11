@@ -16,15 +16,6 @@ export function NfcCardsSection() {
   const { toast } = useToast();
   
   const handleOrder = (cardType: string, price: string) => {
-    if (!user) {
-        toast({
-            title: "Anmeldung erforderlich",
-            description: "Bitte melden Sie sich an, um eine Karte zu bestellen.",
-            variant: "destructive"
-        });
-        router.push('/auth');
-        return;
-    }
     router.push(`/checkout?itemType=${encodeURIComponent("NFC Karte")}&itemName=${encodeURIComponent(cardType)}&price=${encodeURIComponent(price)}`);
   };
 

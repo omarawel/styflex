@@ -42,7 +42,7 @@ function CheckoutForm() {
         if (user?.email) {
             setEmail(user.email);
         }
-        if (!itemName) {
+        if (!itemName || itemName === 'Unbekannt') {
             router.push('/'); // Redirect if no item is selected
         }
     }, [user, itemName, router]);
@@ -53,23 +53,18 @@ function CheckoutForm() {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!user) {
-            toast({ title: "Anmeldung erforderlich", description: "Bitte melden Sie sich an, um die Bestellung abzuschließen.", variant: "destructive" });
-            router.push('/auth');
-            return;
-        }
         setIsLoading(true);
         try {
             // We can reuse the NFC order service for all physical products for simplicity
             await createNfcOrder({
                 cardType: `${itemType}: ${itemName}`, // Store the full item description
-                userId: user.uid,
-                userEmail: user.email || email,
-                userName: user.name || address.name,
+                userId: user?.uid || "guest",
+                userEmail: user?.email || email,
+                userName: user?.name || address.name,
                 shippingAddress: address,
             });
             toast({ title: "Bestellung erfolgreich!", description: "Vielen Dank für Ihre Bestellung." });
-            router.push('/dashboard');
+            router.push(user ? '/dashboard' : '/');
         } catch (error) {
             toast({ title: "Fehler", description: "Ihre Bestellung konnte nicht verarbeitet werden.", variant: "destructive" });
         } finally {
@@ -90,7 +85,7 @@ function CheckoutForm() {
                             <CardContent>
                                 <div className="space-y-2">
                                     <Label htmlFor="email">E-Mail-Adresse</Label>
-                                    <Input id="email" type="email" placeholder="ihre.email@beispiel.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                                    <Input id="email" type="email" placeholder="ihre.email@beispiel.com" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={!!user} />
                                 </div>
                             </CardContent>
                         </Card>
