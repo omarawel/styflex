@@ -509,6 +509,9 @@ export const translations = {
     factorLocationDesc: "In größeren Städten sind die Preise oft höher.",
     factorStylistExperience: "Erfahrung des Stylisten",
     factorStylistExperienceDesc: "Erfahrene Stylisten können höhere Preise verlangen.",
+    womensStyflexAdvantageText: "Vergessen Sie schwankende Preise. Mit einem StyFlex-Abo machen Sie selbst aufwendige Behandlungen wie Balayage oder komplette Farbveränderungen planbar und erschwinglich.",
+    womensStyflexAdvantageConclusion: "Genießen Sie Top-Leistungen zu einem Bruchteil der üblichen Kosten. Das ist der 'Hansefit für Beauty'-Vorteil: Premium-Services, clever budgetiert.",
+
 
   },
   en: {
@@ -996,7 +999,7 @@ careers: 'Careers',
     styflexAdvantageTitle: "The StyFlex Advantage",
     styflexAdvantageText: "Instead of paying for each haircut individually, our subscriptions give you an unbeatable price per visit.",
     styflexAdvantageConclusion: "That's the freedom and savings of the 'Hansefit for Beauty' model. One price, many possibilities.",
-
+    
     // Damenfrisuren Page
     womensHaircutTitle: "Typical Price Ranges for Women's Haircuts",
     womensHaircutSubtitle: "An overview of common prices for various services and what influences them.",
@@ -1019,11 +1022,11 @@ careers: 'Careers',
     factorLocationDesc: "Prices are often higher in larger cities.",
     factorStylistExperience: "Stylist's Experience",
     factorStylistExperienceDesc: "Experienced stylists may charge higher prices.",
+    womensStyflexAdvantageText: "Forget fluctuating prices. With a StyFlex subscription, even complex treatments like balayage or full color changes become plannable and affordable.",
+    womensStyflexAdvantageConclusion: "Enjoy top services at a fraction of the usual cost. That's the 'Hansefit for Beauty' advantage: premium services, smartly budgeted.",
   },
 };
 
 export type TranslationKey = keyof typeof translations.de;
-
-    
 
     

@@ -2,9 +2,11 @@
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
-import { DollarSign, Tag, TrendingUp, MapPin, Clock, Scissors, Palette, Gem, SprayCan, Hand, UserCheck } from "lucide-react";
+import { DollarSign, Tag, TrendingUp, MapPin, Clock, Scissors, Palette, Gem, SprayCan, Hand, UserCheck, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLanguage } from "@/context/language-context";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const InfoListItem = ({ icon, title, children }: { icon: ReactNode, title: string, children: ReactNode }) => (
     <li className="flex items-start">
@@ -52,13 +54,11 @@ export default function DamenfrisurenPage() {
                                 {priceRanges.map((item: { name: string, price: string }) => (
                                     <li key={item.name} className="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-secondary/50 p-3 rounded-lg">
                                         <span className="text-card-foreground/90">{item.name}</span>
-                                        <span className="font-bold text-primary whitespace-nowrap mt-1 sm:mt-0">{item.price}</span>
+                                        <span className="font-bold text-muted-foreground whitespace-nowrap mt-1 sm:mt-0">{item.price}</span>
                                     </li>
                                 ))}
                             </ul>
-                        </div>
-                         <div className="space-y-6">
-                             <h3 className="text-xl font-bold text-foreground border-b pb-2 flex items-center gap-2">
+                            <h3 className="text-xl font-bold text-foreground border-b pb-2 flex items-center gap-2 mt-8">
                                 <TrendingUp className="w-5 h-5" />
                                 {t('influencingFactorsTitle')}
                             </h3>
@@ -69,6 +69,28 @@ export default function DamenfrisurenPage() {
                                     </InfoListItem>
                                 ))}
                             </ul>
+                        </div>
+                         <div className="space-y-6 bg-primary/5 p-6 rounded-lg border border-primary/20">
+                             <h3 className="text-xl font-bold text-primary border-b border-primary/20 pb-2 flex items-center gap-2">
+                                <Sparkles className="w-5 h-5" />
+                                {t('styflexAdvantageTitle')}
+                            </h3>
+                            <p className="text-muted-foreground">
+                                {t('womensStyflexAdvantageText')}
+                            </p>
+                             <Card className="bg-background">
+                                <CardContent className="p-4">
+                                    <p className="text-sm text-muted-foreground">z.B. Basisleistung "Waschen, Schneiden, Föhnen"</p>
+                                    <p className="text-3xl font-bold text-primary">~€17.99</p>
+                                    <p className="text-xs text-muted-foreground">{t('withStyflexBasicYearly')}</p>
+                                </CardContent>
+                            </Card>
+                            <p className="text-muted-foreground">
+                                {t('womensStyflexAdvantageConclusion')}
+                            </p>
+                            <Button asChild size="lg" className="w-full">
+                                <Link href="/#abos">{t('viewSubscriptions')}</Link>
+                            </Button>
                         </div>
                     </CardContent>
                     <div className="text-center mt-8 p-4 bg-muted/50 rounded-lg">
