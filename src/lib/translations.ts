@@ -5,6 +5,7 @@ export const translations = {
     navLinks: [
       { href: '/about-us', label: 'Über Uns', auth: false },
       { href: '/herrenhaarschnitte', label: 'Herrenhaarschnitte', auth: false },
+      { href: '/damenfrisuren', label: 'Damenfrisuren', auth: false },
       { href: '/#abos', label: 'Abos', auth: false },
       { href: '/#vip', label: 'VIP', auth: false },
       { href: '/vip-stylists', label: 'VIP Stylisten', auth: false },
@@ -481,12 +482,36 @@ export const translations = {
     factorRegionDesc: "Preise können je nach Stadt oder Region variieren",
     pricingDisclaimer: "Für eine genaue Preisangabe empfiehlt es sich, direkt beim gewünschten Friseur nach der aktuellen Preisliste zu fragen oder einen Beratungstermin zu vereinbaren.",
 
+    // Damenfrisuren Page
+    womensHaircutTitle: "Typische Preisspannen für Damenfrisuren",
+    womensHaircutSubtitle: "Ein Überblick über die gängigen Preise für verschiedene Dienstleistungen und was sie beeinflusst.",
+    womensHaircutPrices: [
+        { name: "Waschen, Schneiden, Föhnen", price: "45 € - 65 €" },
+        { name: "Waschen und Föhnen (ohne Schnitt)", price: "21 € - 33 €" },
+        { name: "Färben (Ansatz)", price: "ab 40 €" },
+        { name: "Färben (komplett)", price: "ab 45 € (kurz) / 70 €+ (lang)" },
+        { name: "Strähnchen (Folien/Painting/Balayage)", price: "25 € - 90 €+" },
+        { name: "Dauerwelle", price: "80 € - 180 €" },
+        { name: "Hochsteckfrisuren", price: "45 € - 100 €+" },
+    ],
+    factorHairLength: "Haarlänge",
+    factorHairLengthDesc: "Längeres Haar erfordert mehr Zeit, Material und Farbe.",
+    factorComplexity: "Dauer und Komplexität",
+    factorComplexityDesc: "Aufwendige Techniken oder Farbveränderungen sind teurer.",
+    factorProductQuality: "Qualität der Produkte",
+    factorProductQualityDesc: "Salons mit hochwertigen Markenprodukten können höhere Preise haben.",
+    factorLocation: "Standort des Salons",
+    factorLocationDesc: "In größeren Städten sind die Preise oft höher.",
+    factorStylistExperience: "Erfahrung des Stylisten",
+    factorStylistExperienceDesc: "Erfahrene Stylisten können höhere Preise verlangen.",
+
   },
   en: {
     // Header
     navLinks: [
       { href: '/about-us', label: 'About Us', auth: false },
       { href: '/herrenhaarschnitte', label: 'Men\'s Haircuts', auth: false },
+      { href: '/damenfrisuren', label: 'Women\'s Haircuts', auth: false },
       { href: '/#abos', label: 'Subscriptions', auth: false },
       { href: '/#vip', label: 'VIP', auth: false },
       { href: '/vip-stylists', label: 'VIP Stylists', auth: false },
@@ -961,7 +986,32 @@ export const translations = {
     factorRegion: "Regional Differences",
     factorRegionDesc: "Prices can vary depending on the city or region",
     pricingDisclaimer: "For an exact price, it is recommended to ask the desired hairdresser directly for the current price list or to arrange a consultation appointment.",
+    
+    // Damenfrisuren Page
+    womensHaircutTitle: "Typical Price Ranges for Women's Haircuts",
+    womensHaircutSubtitle: "An overview of common prices for various services and what influences them.",
+    womensHaircutPrices: [
+        { name: "Wash, Cut, Blow-dry", price: "€45 - €65" },
+        { name: "Wash and Blow-dry (no cut)", price: "€21 - €33" },
+        { name: "Coloring (roots)", price: "from €40" },
+        { name: "Coloring (full)", price: "from €45 (short) / €70+ (long)" },
+        { name: "Highlights (Foils/Painting/Balayage)", price: "€25 - €90+" },
+        { name: "Perm", price: "€80 - €180" },
+        { name: "Updos", price: "€45 - €100+" },
+    ],
+    factorHairLength: "Hair Length",
+    factorHairLengthDesc: "Longer hair requires more time, materials, and color.",
+    factorComplexity: "Duration and Complexity",
+    factorComplexityDesc: "Complex techniques or color changes are more expensive.",
+    factorProductQuality: "Quality of Products",
+    factorProductQualityDesc: "Salons using high-quality brand products may have higher prices.",
+    factorLocation: "Salon Location",
+    factorLocationDesc: "Prices are often higher in larger cities.",
+    factorStylistExperience: "Stylist's Experience",
+    factorStylistExperienceDesc: "Experienced stylists may charge higher prices.",
   },
 };
 
 export type TranslationKey = keyof typeof translations.de;
+
+    
