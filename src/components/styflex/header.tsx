@@ -15,6 +15,7 @@ import { Badge } from '../ui/badge';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 export function Header() {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
@@ -43,7 +44,16 @@ export function Header() {
     <header className="bg-card shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
-           <Link href="/" className="text-2xl font-bold text-foreground font-headline">StyFlex</Link>
+           <Link href="/" className="flex items-center gap-2">
+              <Image 
+                src="https://dl.dropboxusercontent.com/scl/fi/iefd9gzv4zdr9v09bwdni/1762873518356.jpg?rlkey=4xa0y3htevdnminhtebq0svnj&dl=1"
+                alt="StyFlex Logo"
+                width={120}
+                height={40}
+                className="h-8 w-auto"
+                priority
+              />
+           </Link>
            <nav className="hidden md:flex gap-2">
                {navLinks.map((link: { href: string; label: string }) => (
                 <Button asChild variant={pathname.startsWith(link.href) && link.href !== '/' ? 'secondary' : 'ghost'} key={link.href}>
