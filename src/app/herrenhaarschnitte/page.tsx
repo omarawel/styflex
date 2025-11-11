@@ -52,9 +52,9 @@ export default function HerrenhaarschnittePage() {
                             </h3>
                             <ul className="space-y-4">
                                 {priceRanges.map((item) => (
-                                    <li key={item.name} className="flex justify-between items-center bg-secondary/50 p-3 rounded-lg">
+                                    <li key={item.name} className="flex flex-col sm:flex-row sm:justify-between sm:items-center bg-secondary/50 p-3 rounded-lg">
                                         <span className="text-card-foreground/90">{item.name}</span>
-                                        <span className="font-bold text-primary whitespace-nowrap">{item.price}</span>
+                                        <span className="font-bold text-primary whitespace-nowrap mt-1 sm:mt-0">{item.price}</span>
                                     </li>
                                 ))}
                             </ul>
