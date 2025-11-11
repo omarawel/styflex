@@ -459,6 +459,28 @@ export const translations = {
     howWeChangeTheIndustryTitle: "Wie wir die Branche verändern: Von Einzelterminen zu Partnerschaften",
     howWeChangeTheIndustryText: "Wir transformieren das Geschäftsmodell fundamental: weg von unvorhersehbaren Einzelterminen hin zu planbaren, abonnementbasierten Kundenbeziehungen. Wir reduzieren Leerlauf, fördern Loyalität und digitalisieren den Sektor, was zu mehr Effizienz, stabilem Umsatz und echter Zufriedenheit auf beiden Seiten führt.",
 
+    // Herrenhaarschnitte Page
+    mensHaircutTitle: "Typische Preisspannen für Herrenhaarschnitte",
+    mensHaircutSubtitle: "Ein Überblick über die gängigen Preise und was sie beeinflusst.",
+    priceRangesTitle: "Preisspannen",
+    influencingFactorsTitle: "Faktoren, die den Preis beeinflussen",
+    mensHaircutPrices: [
+        { name: "Einfacher Maschinenschnitt", price: "ab ca. 15 €" },
+        { name: "Trockenhaarschnitt", price: "ab ca. 21-24 €" },
+        { name: "Waschen, Schneiden, Föhnen/Stylen", price: "ca. 24-40 €" },
+        { name: "Haarschnitt inklusive Bartrasur", price: "ab ca. 35-65 €" },
+        { name: "Komplettpaket (Haarschnitt, Bartrasur, Styling)", price: "ca. 65 €" },
+    ],
+    factorSalonType: "Art des Salons",
+    factorSalonTypeDesc: "Billiganbieter, Barbershops oder High-End-Salons",
+    factorServiceType: "Art der Leistung",
+    factorServiceTypeDesc: "Einfacher Schnitt vs. aufwendige Frisuren oder Farb-Services",
+    factorDuration: "Dauer",
+    factorDurationDesc: "Komplexe Schnitte oder zusätzliche Leistungen wie Bartrasur oder Kopfmassage",
+    factorRegion: "Regionale Unterschiede",
+    factorRegionDesc: "Preise können je nach Stadt oder Region variieren",
+    pricingDisclaimer: "Für eine genaue Preisangabe empfiehlt es sich, direkt beim gewünschten Friseur nach der aktuellen Preisliste zu fragen oder einen Beratungstermin zu vereinbaren.",
+
   },
   en: {
     // Header
@@ -918,10 +940,28 @@ export const translations = {
     howWeChangeTheIndustryTitle: "How We Are Changing the Industry: From Single Appointments to Partnerships",
     howWeChangeTheIndustryText: "We are fundamentally transforming the business model: away from unpredictable single appointments towards plannable, subscription-based customer relationships. We reduce idle time, foster loyalty, and digitize the sector, leading to more efficiency, stable revenue, and genuine satisfaction on both sides.",
 
+    // Herrenhaarschnitte Page
+    mensHaircutTitle: "Typical Price Ranges for Men's Haircuts",
+    mensHaircutSubtitle: "An overview of common prices and what influences them.",
+    priceRangesTitle: "Price Ranges",
+    influencingFactorsTitle: "Factors That Influence the Price",
+    mensHaircutPrices: [
+        { name: "Simple Machine Cut", price: "from approx. €15" },
+        { name: "Dry Cut", price: "from approx. €21-24" },
+        { name: "Wash, Cut, Dry/Style", price: "approx. €24-40" },
+        { name: "Haircut including Beard Shave", price: "from approx. €35-65" },
+        { name: "Complete Package (Haircut, Beard Shave, Styling)", price: "approx. €65" },
+    ],
+    factorSalonType: "Type of Salon",
+    factorSalonTypeDesc: "Budget providers, barbershops, or high-end salons",
+    factorServiceType: "Type of Service",
+    factorServiceTypeDesc: "Simple cut vs. elaborate hairstyles or color services",
+    factorDuration: "Duration",
+    factorDurationDesc: "Complex cuts or additional services like beard shaving or head massage",
+    factorRegion: "Regional Differences",
+    factorRegionDesc: "Prices can vary depending on the city or region",
+    pricingDisclaimer: "For an exact price, it is recommended to ask the desired hairdresser directly for the current price list or to arrange a consultation appointment.",
   },
 };
 
 export type TranslationKey = keyof typeof translations.de;
-
-    
-    
