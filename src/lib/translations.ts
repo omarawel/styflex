@@ -4,6 +4,7 @@ export const translations = {
     // Header
     navLinks: [
       { href: '/about-us', label: 'Über Uns', auth: false },
+      { href: '/herrenhaarschnitte', label: 'Herrenhaarschnitte', auth: false },
       { href: '/#abos', label: 'Abos', auth: false },
       { href: '/#vip', label: 'VIP', auth: false },
       { href: '/vip-stylists', label: 'VIP Stylisten', auth: false },
@@ -463,6 +464,7 @@ export const translations = {
     // Header
     navLinks: [
       { href: '/about-us', label: 'About Us', auth: false },
+      { href: '/herrenhaarschnitte', label: 'Men\'s Haircuts', auth: false },
       { href: '/#abos', label: 'Subscriptions', auth: false },
       { href: '/#vip', label: 'VIP', auth: false },
       { href: '/vip-stylists', label: 'VIP Stylists', auth: false },
