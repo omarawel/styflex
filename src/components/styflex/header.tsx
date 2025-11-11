@@ -41,7 +41,7 @@ export function Header() {
   });
 
   return (
-    <header className="bg-card shadow-sm sticky top-0 z-50">
+    <header className="bg-white dark:bg-white dark:text-black shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
            <Link href="/" className="flex items-center gap-2">
