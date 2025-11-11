@@ -14,6 +14,7 @@ interface Platform {
     description: string;
     imgSrc: string;
     hint: string;
+    href: string;
 }
 
 export function PlatformSection() {
@@ -60,8 +61,8 @@ export function PlatformSection() {
                 </div>
             ))
           ) : (
-            platforms.map((platform: {title: string, description: string, imgSrc: string, hint: string}) => (
-              <Link href="/#benefits" key={platform.title} className="block rounded-2xl shadow-md overflow-hidden border-2 border-primary/20 bg-card hover:shadow-xl transition-shadow duration-300">
+            platforms.map((platform: Platform) => (
+              <Link href={platform.href} key={platform.title} className="block rounded-2xl shadow-md overflow-hidden border-2 border-primary/20 bg-card hover:shadow-xl transition-shadow duration-300">
                 <Image 
                   src={platform.imgSrc}
                   alt={platform.title}

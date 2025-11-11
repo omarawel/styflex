@@ -198,19 +198,22 @@ export const translations = {
         title: "Salon",
         description: "Für Friseursalons, die mehr Kunden erreichen möchten.",
         imgSrc: "https://placehold.co/400x300",
-        hint: "salon interior"
+        hint: "salon interior",
+        href: "/for-salons"
       },
       {
         title: "Barber",
         description: "Für Barbershops, die moderne Buchungslösungen suchen.",
         imgSrc: "https://placehold.co/400x301",
-        hint: "barber shop"
+        hint: "barber shop",
+        href: "/for-barbers"
       },
       {
         title: "Kunden",
         description: "Für Kunden, die einfach und schnell Termine buchen möchten.",
         imgSrc: "https://placehold.co/400x302",
-        hint: "customer smiling"
+        hint: "customer smiling",
+        href: "/for-customers"
       }
     ],
 
@@ -434,7 +437,7 @@ export const translations = {
     send: 'Senden',
     
     // Footer
-    footerSlogan: 'Flexible Beauty-Abos.',
+    footerSlogan: 'Flexible beauty subscriptions.',
     company: 'Unternehmen',
     aboutUs: 'Über uns',
     careers: 'Karriere',
@@ -653,19 +656,22 @@ export const translations = {
         title: "Salon",
         description: "For hair salons that want to reach more customers.",
         imgSrc: "https://placehold.co/400x300",
-        hint: "salon interior"
+        hint: "salon interior",
+        href: "/for-salons"
       },
       {
         title: "Barber",
         description: "For barbershops looking for modern booking solutions.",
         imgSrc: "https://placehold.co/400x301",
-        hint: "barber shop"
+        hint: "barber shop",
+        href: "/for-barbers"
       },
       {
         title: "Customers",
         description: "For customers who want to book appointments easily and quickly.",
         imgSrc: "https://placehold.co/400x302",
-        hint: "customer smiling"
+        hint: "customer smiling",
+        href: "/for-customers"
       }
     ],
 
