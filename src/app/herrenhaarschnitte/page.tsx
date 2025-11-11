@@ -32,7 +32,7 @@ export default function HerrenhaarschnittePage() {
 
     return (
         <div className="p-4 md:p-8 bg-gray-50 dark:bg-gray-900/50 min-h-screen">
-            <div className="container mx-auto">
+            <div className="w-full">
                 <Card className="bg-card rounded-2xl shadow-md p-4 md:p-8 border-2 border-primary/20">
                     <CardHeader className="text-center">
                         <CardTitle className="text-2xl md:text-4xl font-bold text-foreground mb-4">
@@ -79,3 +79,4 @@ export default function HerrenhaarschnittePage() {
         </div>
     );
 }
+
