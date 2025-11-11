@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { getHomepageImages } from "@/lib/firebase/homepage-service";
 import { Skeleton } from "../ui/skeleton";
 import type { ImageType } from "@/app/admin/homepage-images/page";
+import Link from "next/link";
 
 interface Platform {
     title: string;
@@ -60,7 +61,7 @@ export function PlatformSection() {
             ))
           ) : (
             platforms.map((platform: {title: string, description: string, imgSrc: string, hint: string}) => (
-              <div key={platform.title} className="bg-card rounded-2xl shadow-md overflow-hidden border-2 border-primary/20">
+              <Link href="/#benefits" key={platform.title} className="block rounded-2xl shadow-md overflow-hidden border-2 border-primary/20 bg-card hover:shadow-xl transition-shadow duration-300">
                 <Image 
                   src={platform.imgSrc}
                   alt={platform.title}
@@ -73,7 +74,7 @@ export function PlatformSection() {
                   <h3 className="text-xl font-bold text-foreground mb-2">{platform.title}</h3>
                   <p className="text-muted-foreground">{platform.description}</p>
                 </div>
-              </div>
+              </Link>
             ))
           )}
         </div>
