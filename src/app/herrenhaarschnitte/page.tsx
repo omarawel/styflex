@@ -93,9 +93,6 @@ export default function HerrenhaarschnittePage() {
                             </Button>
                         </div>
                     </CardContent>
-                    <div className="text-center mt-8 p-4 bg-muted/50 rounded-lg">
-                        <p className="text-muted-foreground">{t('pricingDisclaimer')}</p>
-                    </div>
                 </Card>
             </div>
         </div>
