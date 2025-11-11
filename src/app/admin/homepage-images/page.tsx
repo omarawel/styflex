@@ -108,7 +108,7 @@ export type ImageType = { id: string; title: string; alt?: string; imgSrc: strin
 type SectionsType = typeof initialSectionsData;
 
 
-function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt', value: string) => void; }) {
+function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => void; }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleButtonClick = () => {
@@ -131,9 +131,9 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { imag
     return (
         <div className="space-y-4 p-4 border rounded-lg">
             <Image src={image.imgSrc.trim() || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
-             <div className="space-y-2">
+            <div className="space-y-2">
                 <Label htmlFor={`url-${image.id}`}>Bild-URL</Label>
-                <Input id={`url-${image.id}`} value={image.imgSrc.startsWith('data:') ? '' : image.imgSrc} onChange={(e) => onImageChange(image.id, e.target.value)} placeholder="https://example.com/image.png" />
+                <Input id={`url-${image.id}`} value={image.imgSrc.startsWith('data:') ? '' : image.imgSrc} onChange={(e) => onFieldChange(image.id, 'imgSrc', e.target.value)} placeholder="https://example.com/image.png" />
             </div>
             <div className="space-y-2">
                 <Label htmlFor={`title-${image.id}`}>Titel</Label>
@@ -246,7 +246,7 @@ export default function AdminHomepageImagesPage() {
 
   const handleImageChange = (id: string, newSrc: string) => updateImageField(id, 'imgSrc', newSrc);
   const handleHintChange = (id: string, newHint: string) => updateImageField(id, 'hint', newHint);
-  const handleFieldChange = (id: string, field: 'title' | 'alt', value: string) => updateImageField(id, field, value);
+  const handleFieldChange = (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => updateImageField(id, field, value);
 
   const handleSave = async (sectionKey: keyof SectionsType) => {
     if (!sections) return;
