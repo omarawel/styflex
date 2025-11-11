@@ -46,7 +46,7 @@ export function Header() {
         <div className="flex items-center gap-4">
            <Link href="/" className="flex items-center gap-2">
               <Image 
-                src="https://dl.dropboxusercontent.com/scl/fi/iefd9gzv4zdr9v09bwdni/1762873518356.jpg?rlkey=4xa0y3htevdnminhtebq0svnj&dl=1"
+                src="https://dl.dropboxusercontent.com/scl/fi/iufxmg8xfsptkuw16fgc9/1762879327353.jpg?rlkey=kk0rwpldjdu3dophuue2yrohm&dl=1"
                 alt="StyFlex Logo"
                 width={120}
                 height={40}
