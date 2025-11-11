@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { getHomepageImages } from "@/lib/firebase/homepage-service";
 import { Skeleton } from "../ui/skeleton";
 import type { ImageType } from "@/app/admin/homepage-images/page";
+import Link from "next/link";
 
 export function ServiceCategories() {
   const [searchTerm, setSearchTerm] = React.useState('');
@@ -55,12 +56,12 @@ export function ServiceCategories() {
             [...Array(4)].map((_, i) => <Skeleton key={i} className="w-full h-48 rounded-2xl" />)
           ) : (
             filteredCategories.map((category: {name: string, imgSrc: string, hint: string}) => (
-              <div key={category.name} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+              <Link href={`/#salons?search=${encodeURIComponent(category.name)}`} key={category.name} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
                 <Image src={category.imgSrc} alt={category.name} width={300} height={250} data-ai-hint={category.hint} className="w-full h-48 object-cover" />
                 <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
                   <p className="text-white text-xl font-bold">{category.name}</p>
                 </div>
-              </div>
+              </Link>
             ))
           )}
         </div>
