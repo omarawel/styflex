@@ -50,7 +50,7 @@ export function Header() {
                 alt="StyFlex Logo"
                 width={120}
                 height={40}
-                className="h-8 w-auto"
+                className="h-10 w-auto"
                 priority
               />
            </Link>
