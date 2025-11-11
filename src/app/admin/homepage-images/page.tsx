@@ -13,6 +13,12 @@ import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const initialSectionsData = {
+  logo: {
+    title: "Logo",
+    images: [
+        { id: "logo-main", title: "Seiten-Logo", alt: "StyFlex Logo", imgSrc: "https://dl.dropboxusercontent.com/scl/fi/iufxmg8xfsptkuw16fgc9/1762879327353.jpg?rlkey=kk0rwpldjdu3dophuue2yrohm&dl=1", hint: "company logo" }
+    ]
+  },
   hero: {
     title: "Hero Section",
     images: [
@@ -130,7 +136,7 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { imag
 
     return (
         <div className="space-y-4 p-4 border rounded-lg">
-            <Image src={image.imgSrc.trim() || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-cover" />
+            <Image src={image.imgSrc.trim() || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-contain" />
             <div className="space-y-2">
                 <Label htmlFor={`url-${image.id}`}>Bild-URL</Label>
                 <Input id={`url-${image.id}`} value={image.imgSrc.startsWith('data:') ? '' : image.imgSrc} onChange={(e) => onFieldChange(image.id, 'imgSrc', e.target.value)} placeholder="https://example.com/image.png" />
@@ -288,11 +294,15 @@ export default function AdminHomepageImagesPage() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
         <div>
           <h1 className="text-3xl font-bold">Homepage-Bilder verwalten</h1>
-          <p className="text-muted-foreground">Bearbeiten Sie hier die Bilder der Startseite.</p>
+          <p className="text-muted-foreground">Bearbeiten Sie hier die Bilder und das Logo der Startseite.</p>
         </div>
       </div>
 
       <div className="space-y-8">
+
+        <SectionCard section={sections.logo} onSave={() => handleSave('logo')} isSaving={isSaving.logo}>
+            <ImageCard image={sections.logo.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
+        </SectionCard>
 
         <SectionCard section={sections.hero} onSave={() => handleSave('hero')} isSaving={isSaving.hero}>
             <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
@@ -355,3 +365,5 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
+
+    

@@ -7,7 +7,7 @@ import { Menu, ShoppingCart, LogIn, LogOut } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useLanguage } from '@/context/language-context';
 import { useCart } from '@/context/cart-context';
 import { CartSheet } from './cart-sheet';
@@ -16,6 +16,7 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
+import { getHomepageImages } from '@/lib/firebase/homepage-service';
 
 export function Header() {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
@@ -24,6 +25,17 @@ export function Header() {
   const { user, signOut: firebaseSignOut } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
+  const [logoUrl, setLogoUrl] = useState("https://dl.dropboxusercontent.com/scl/fi/iufxmg8xfsptkuw16fgc9/1762879327353.jpg?rlkey=kk0rwpldjdu3dophuue2yrohm&dl=1");
+
+  useEffect(() => {
+    async function fetchLogo() {
+      const settings = await getHomepageImages();
+      if (settings?.logo?.images?.[0]?.imgSrc) {
+        setLogoUrl(settings.logo.images[0].imgSrc);
+      }
+    }
+    fetchLogo();
+  }, []);
 
   const isLoggedIn = !!user;
 
@@ -46,11 +58,11 @@ export function Header() {
         <div className="flex items-center gap-4">
            <Link href="/" className="flex items-center gap-2">
               <Image 
-                src="https://dl.dropboxusercontent.com/scl/fi/iufxmg8xfsptkuw16fgc9/1762879327353.jpg?rlkey=kk0rwpldjdu3dophuue2yrohm&dl=1"
+                src={logoUrl}
                 alt="StyFlex Logo"
                 width={120}
                 height={40}
-                className="h-10 w-auto"
+                className="h-10 w-auto object-contain"
                 priority
               />
            </Link>
@@ -143,3 +155,5 @@ export function Header() {
     </header>
   );
 }
+
+    
