@@ -39,8 +39,8 @@ export function HeroSection() {
           {t('heroSubtitle')}
         </p>
         <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
-          <Button size="lg" className="bg-foreground text-background hover:bg-foreground/80 text-lg font-medium">
-            {t('getStarted')}
+          <Button asChild size="lg" className="bg-foreground text-background hover:bg-foreground/80 text-lg font-medium">
+            <Link href="/auth">{t('getStarted')}</Link>
           </Button>
           <Button asChild variant="link" size="lg" className="text-foreground hover:text-primary transition text-lg font-medium">
             <Link href="#">
