@@ -175,21 +175,21 @@ export const translations = {
 
 
     // Benefits Section
-    benefitsTitle: 'Warum StyFlex wählen?',
-    benefitsSubtitle: 'Während andere nur Termine vermitteln, revolutionieren wir mit unserem Abo-Modell für Kunden die Art, wie Salons wirtschaften.',
+    benefitsTitle: 'Unsere Vorteile: Das Hansefit für Beauty',
+    benefitsSubtitle: 'StyFlex ist mehr als eine Buchungsplattform. Wir sind das erste Abo-Modell, das Kunden die Freiheit eines Netzwerks bietet und Salons planbare Umsätze sichert.',
     forEndCustomers: 'Für Endkunden',
     forSalons: 'Für Salons',
     customerBenefitsList: [
-      { title: "Planbare und vergünstigte Services", text: "Regelmäßige Beauty-Leistungen zu festen, reduzierten Preisen, ohne Überraschungen – ähnlich wie bei Netflix oder Spotify." },
-      { title: "Flexibilität und Komfort", text: "Jederzeit buchbare Termine per App, Zeitersparnis durch digitale Plattform, stabile Preise in einer digitalisierten Gesellschaft." },
-      { title: "Upselling und Treueprogramm", text: "Rabatte auf Zusatzleistungen (komplexere Services), Treuepunkte für Gratisleistungen." },
-      { title: "Nachhaltigkeitsoption", text: "Green-Zuschlag für CO₂-Kompensation, umweltfreundlich." },
+      { title: "Ein Abo, viele Salons – wie bei Hansefit", text: "Genieße mit einer einzigen Mitgliedschaft Zugang zu einer Vielzahl von Top-Salons in deiner Stadt. Maximale Freiheit und Abwechslung." },
+      { title: "Planbare Kosten, exklusive Vorteile", text: "Zahle einen festen monatlichen Beitrag für deine Beauty-Routine und profitiere von Rabatten auf Zusatzleistungen und einem attraktiven Treueprogramm." },
+      { title: "Volle Flexibilität und Komfort", text: "Buche deine Termine jederzeit einfach per App. Kein Stress, keine Preisschwankungen – einfach pure Entspannung." },
+      { title: "Nachhaltigkeit mit gutem Gefühl", text: "Unterstütze mit unserem optionalen Green-Zuschlag CO₂-Kompensation und trage zu einer nachhaltigeren Beauty-Branche bei." },
     ],
     salonBenefitsList: [
-      { title: "Langfristige Kundenbindung durch Abos", text: "Profitieren Sie von einem stetigen Strom an Abo-Kunden, die für eine stabile Auslastung sorgen und den Leerlauf drastisch reduzieren." },
-      { title: "Smarte Digitale Tools", text: "Mehr als nur ein Kalender: Nutzen Sie Kundendatenanalyse, Marketingkampagnen und Umsatzoptimierung." },
-      { title: "Höhere Sichtbarkeit und Vertrauen", text: "Das Premium-Badge-Programm signalisiert Qualität und verbessert Ihr Ranking in der App, was zu mehr Buchungen führt." },
-      { title: "Nachhaltige Umsatzsteigerung", text: "Profitieren Sie von planbaren Einnahmen durch Abo-Kunden, Upselling von Zusatzleistungen und gezieltem Marketing." },
+      { title: "Stabile Einnahmen durch das Abo-Netzwerk", text: "Werde Teil unseres Netzwerks und profitiere von einem stetigen Strom an Abo-Kunden, die für eine stabile Grundauslastung und planbare Umsätze sorgen." },
+      { title: "Langfristige Kundenbindung", text: "Binde Kunden durch die Attraktivität des Abo-Modells langfristig an dich und verwandle sie in treue Stammgäste." },
+      { title: "Smarte Tools für dein Wachstum", text: "Nutze unsere digitalen Werkzeuge für Kundendatenanalyse, gezielte Marketingkampagnen und eine optimierte Umsatzplanung." },
+      { title: "Erhöhte Sichtbarkeit und Premium-Status", text: "Signalisiere höchste Qualität mit unserem Premium-Badge, verbessere dein Ranking in der App und ziehe mehr hochwertige Buchungen an." },
     ],
 
     // Platform Section
@@ -680,21 +680,21 @@ export const translations = {
     ],
 
     // Benefits Section
-    benefitsTitle: 'Why Choose StyFlex?',
-    benefitsSubtitle: "While others just schedule appointments, we revolutionize how salons operate with our customer subscription model.",
+    benefitsTitle: 'Our Advantages: The Hansefit for Beauty',
+    benefitsSubtitle: 'StyFlex is more than a booking platform. We are the first subscription model that offers customers the freedom of a network and provides salons with predictable revenue.',
     forEndCustomers: 'For End Customers',
     forSalons: 'For Salons',
     customerBenefitsList: [
-        { title: "Plannable and Discounted Services", text: "Regular beauty services at fixed, reduced prices, with no surprises—similar to Netflix or Spotify." },
-        { title: "Flexibility and Convenience", text: "Book appointments anytime via the app, save time with a digital platform, and enjoy stable prices in a digitized society." },
-        { title: "Upselling and Loyalty Program", text: "Discounts on additional services (more complex services) and earn loyalty points for free services." },
-        { title: "Sustainability Option", text: "Green surcharge for CO₂ compensation, environmentally friendly." },
+        { title: "One Subscription, Many Salons – Like Hansefit", text: "Enjoy access to a variety of top salons in your city with a single membership. Maximum freedom and variety." },
+        { title: "Predictable Costs, Exclusive Benefits", text: "Pay a fixed monthly fee for your beauty routine and benefit from discounts on additional services and an attractive loyalty program." },
+        { title: "Full Flexibility and Convenience", text: "Book your appointments easily via the app at any time. No stress, no price fluctuations – just pure relaxation." },
+        { title: "Sustainability with a Good Feeling", text: "Support CO₂ compensation with our optional Green surcharge and contribute to a more sustainable beauty industry." },
     ],
     salonBenefitsList: [
-        { title: "Long-term Customer Loyalty through Subscriptions", text: "Benefit from a steady stream of subscription customers who ensure stable utilization and drastically reduce idle time." },
-        { title: "Smart Digital Tools", text: "More than just a calendar: utilize customer data analysis, marketing campaigns, and revenue optimization." },
-        { title: "Higher Visibility and Trust", text: "The Premium Badge program signals quality and improves your ranking in the app, leading to more bookings." },
-        { title: "Sustainable Revenue Growth", text: "Benefit from predictable income from subscription customers, upselling of additional services, and targeted marketing." },
+        { title: "Stable Income through the Subscription Network", text: "Become part of our network and benefit from a steady stream of subscription customers who ensure stable capacity utilization and predictable revenue." },
+        { title: "Long-term Customer Loyalty", text: "Build long-term customer loyalty through the attractiveness of the subscription model and turn them into loyal regulars." },
+        { title: "Smart Tools for Your Growth", text: "Use our digital tools for customer data analysis, targeted marketing campaigns, and optimized revenue planning." },
+        { title: "Increased Visibility and Premium Status", text: "Signal top quality with our Premium Badge, improve your ranking in the app, and attract more high-value bookings." },
     ],
 
     // Platform Section
@@ -1013,5 +1013,7 @@ export const translations = {
 };
 
 export type TranslationKey = keyof typeof translations.de;
+
+    
 
     
