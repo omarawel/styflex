@@ -15,8 +15,8 @@ export default function ForCustomersPage() {
     const customerBenefits: Benefit[] = t('customerBenefitsList');
 
     return (
-        <div className="p-4 md:p-8 bg-gray-50 dark:bg-gray-900/50 min-h-screen">
-            <div className="container mx-auto max-w-6xl">
+        <div className="py-8 bg-gray-50 dark:bg-gray-900/50 min-h-screen">
+            <div className="container mx-auto max-w-6xl px-4 md:px-8">
                 <Card className="bg-card rounded-2xl shadow-md p-4 md:p-8 border-2 border-primary/20">
                     <CardHeader className="text-center">
                         <CardTitle className="text-3xl md:text-4xl font-bold text-foreground mb-4">
