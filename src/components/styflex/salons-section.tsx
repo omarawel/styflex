@@ -169,6 +169,7 @@ function SalonsContent() {
 }
 
 export function SalonsSection() {
+    const { t } = useLanguage();
     return (
         <section id="salons" className="py-16 bg-background">
             <div className="container mx-auto px-4">
