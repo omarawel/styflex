@@ -482,7 +482,6 @@ export const translations = {
     factorDurationDesc: "Komplexe Schnitte oder zusätzliche Leistungen wie Bartrasur oder Kopfmassage",
     factorRegion: "Regionale Unterschiede",
     factorRegionDesc: "Preise können je nach Stadt oder Region variieren",
-    pricingDisclaimer: "Für eine genaue Preisangabe empfiehlt es sich, direkt beim gewünschten Friseur nach der aktuellen Preisliste zu fragen oder einen Beratungstermin zu vereinbaren.",
     styflexAdvantageTitle: "Der StyFlex-Vorteil",
     styflexAdvantageText: "Anstatt für jeden Haarschnitt einzeln zu zahlen, erhalten Sie mit unseren Abos einen unschlagbaren Preis pro Besuch.",
     styflexAdvantageConclusion: "Das ist die Freiheit und Ersparnis des 'Hansefit für Beauty'-Modells. Ein Preis, viele Möglichkeiten.",
@@ -957,7 +956,7 @@ export const translations = {
     footerSlogan: 'Flexible beauty subscriptions.',
     company: 'Company',
     aboutUs: 'About Us',
-careers: 'Careers',
+    careers: 'Careers',
     legal: 'Legal',
     privacy: 'Privacy',
     terms: 'Terms',
@@ -995,11 +994,10 @@ careers: 'Careers',
     factorDurationDesc: "Complex cuts or additional services like beard shaving or head massage",
     factorRegion: "Regional Differences",
     factorRegionDesc: "Prices can vary depending on the city or region",
-    pricingDisclaimer: "For an exact price, it is recommended to ask the desired hairdresser directly for the current price list or to arrange a consultation appointment.",
     styflexAdvantageTitle: "The StyFlex Advantage",
     styflexAdvantageText: "Instead of paying for each haircut individually, our subscriptions give you an unbeatable price per visit.",
     styflexAdvantageConclusion: "That's the freedom and savings of the 'Hansefit for Beauty' model. One price, many possibilities.",
-    
+
     // Damenfrisuren Page
     womensHaircutTitle: "Typical Price Ranges for Women's Haircuts",
     womensHaircutSubtitle: "An overview of common prices for various services and what influences them.",
@@ -1028,5 +1026,7 @@ careers: 'Careers',
 };
 
 export type TranslationKey = keyof typeof translations.de;
+
+    
 
     

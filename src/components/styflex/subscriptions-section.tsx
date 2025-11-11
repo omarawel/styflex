@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -27,13 +28,13 @@ export function SubscriptionsSection() {
             <tbody>
               <tr className="border-b">
                 <td className="p-4 text-card-foreground/90 font-medium">{t('priceMonthly')}</td>
-                <td className="p-4 text-muted-foreground text-center">€19.99</td>
+                <td className="p-4 text-muted-foreground text-center">€21.99</td>
                 <td className="p-4 text-muted-foreground text-center">€39.99</td>
                 <td className="p-4 text-muted-foreground text-center">€59.99</td>
               </tr>
               <tr className="border-b">
                 <td className="p-4 text-card-foreground/90 font-medium">{t('priceYearly')}</td>
-                <td className="p-4 text-muted-foreground text-center">€215.89</td>
+                <td className="p-4 text-muted-foreground text-center">€237.49</td>
                 <td className="p-4 text-muted-foreground text-center">€431.89</td>
                 <td className="p-4 text-muted-foreground text-center">€647.89</td>
               </tr>
@@ -62,3 +63,5 @@ export function SubscriptionsSection() {
     </section>
   );
 }
+
+    

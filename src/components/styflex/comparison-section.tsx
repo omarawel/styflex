@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useLanguage } from "@/context/language-context";
@@ -27,7 +28,7 @@ export function ComparisonSection() {
             <tbody>
               <tr className="border-b">
                 <td className="p-4 text-card-foreground/90 font-medium">{t('costPerYear')}</td>
-                <td className="p-4 text-muted-foreground">€215.89 (~€17.99/{t('month')})</td>
+                <td className="p-4 text-muted-foreground">€237.49 (~€19.79/{t('month')})</td>
                 <td className="p-4 text-muted-foreground">€431.89 (~€35.99/{t('month')})</td>
                 <td className="p-4 text-muted-foreground">€647.89 (~€53.99/{t('month')})</td>
                 <td className="p-4 text-muted-foreground">€360–€480</td>
@@ -41,7 +42,7 @@ export function ComparisonSection() {
               </tr>
               <tr className="border-b">
                 <td className="p-4 text-card-foreground/90 font-medium">{t('costPerBasicService')}</td>
-                <td className="p-4 text-muted-foreground">~€17.99</td>
+                <td className="p-4 text-muted-foreground">~€19.79</td>
                 <td className="p-4 text-muted-foreground">~€17.99</td>
                 <td className="p-4 text-muted-foreground">~€17.99</td>
                 <td className="p-4 text-muted-foreground">€30–€40</td>
@@ -74,3 +75,5 @@ export function ComparisonSection() {
     </section>
   );
 }
+
+    

@@ -81,7 +81,7 @@ export default function DamenfrisurenPage() {
                              <Card className="bg-background">
                                 <CardContent className="p-4">
                                     <p className="text-sm text-muted-foreground">z.B. Basisleistung "Waschen, Schneiden, Föhnen"</p>
-                                    <p className="text-3xl font-bold text-primary">~€17.99</p>
+                                    <p className="text-3xl font-bold text-primary">~€19.79</p>
                                     <p className="text-xs text-muted-foreground">{t('withStyflexBasicYearly')}</p>
                                 </CardContent>
                             </Card>
@@ -98,3 +98,5 @@ export default function DamenfrisurenPage() {
         </div>
     );
 }
+
+    
