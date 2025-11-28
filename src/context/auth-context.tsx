@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useContext, useEffect } from 'react';
@@ -11,8 +10,8 @@ import {
   sendPasswordResetEmail,
   type User,
 } from 'firebase/auth';
-import { app, db } from '@/lib/firebase/config';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { db, app } from '@/lib/firebase/config';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, getFirestore } from 'firebase/firestore';
 
 // Zustand for immediate state access
 import { create } from 'zustand';

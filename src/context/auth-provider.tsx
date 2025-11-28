@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, ReactNode } from 'react';
@@ -12,7 +11,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { app, db } from '@/lib/firebase/config';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, setDoc, getDoc, updateDoc, serverTimestamp, getFirestore } from 'firebase/firestore';
 import { useAuthStore, AuthContext, type AuthUser, type AuthContextType } from './auth-context';
 
 const auth = getAuth(app);
