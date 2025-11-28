@@ -13,8 +13,6 @@ import {
 import { app, db } from '@/lib/firebase/config';
 import { doc, setDoc, getDoc, updateDoc, serverTimestamp, getFirestore, collection, writeBatch } from 'firebase/firestore';
 import { useAuthStore, AuthContext, type AuthUser, type AuthContextType } from './auth-context';
-import { errorEmitter } from '@/firebase/error-emitter';
-import { FirestorePermissionError } from '@/firebase/errors';
 
 const auth = getAuth(app);
 
@@ -89,16 +87,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
     }
 
-    setDoc(userDocRef, userData).catch(error => {
-      errorEmitter.emit(
-        'permission-error',
-        new FirestorePermissionError({
-          path: userDocRef.path,
-          operation: 'create',
-          requestResourceData: userData,
-        })
-      )
-    });
+    await setDoc(userDocRef, userData);
 
     const userWithData: AuthUser = { ...firebaseUser, ...userData };
     setUser(userWithData);
@@ -171,23 +160,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 duration: 30,
             });
         }
-        await batch.commit().catch(error => {
-            errorEmitter.emit('permission-error', new FirestorePermissionError({
-                path: userDocRef.path, // Path is approximate for batch
-                operation: 'write',
-                requestResourceData: updateData
-            }));
-        });
+        await batch.commit();
 
     } else {
         // For customers or salons without services in onboarding
-        updateDoc(userDocRef, updateData).catch(error => {
-            errorEmitter.emit('permission-error', new FirestorePermissionError({
-                path: userDocRef.path,
-                operation: 'update',
-                requestResourceData: updateData
-            }));
-        });
+        await updateDoc(userDocRef, updateData);
     }
 
     await refreshUser();

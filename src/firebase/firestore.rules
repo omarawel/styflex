@@ -4,88 +4,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // =============================================
-    // Helper Functions
-    // =============================================
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Check if the signed-in user is an admin by reading the role from their user document.
-    function isAdmin() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // =============================================
-    // User Collection (`users`)
-    // =============================================
-    match /users/{userId} {
-      // Admins can read, create, update, and delete any user document.
-      allow read, write: if isAdmin();
-      
-      // A regular user can read and update their own document.
-      allow get, update: if isSignedIn() && request.auth.uid == userId;
-
-      // Rules for subcollections within a user document
-      match /{allPaths=**} {
-        allow read, write: if isSignedIn() && request.auth.uid == userId || isAdmin();
-      }
-    }
-    
-    // =============================================
-    // Products Collection (`products`)
-    // =============================================
-    match /products/{productId} {
-      // Anyone can read products (for the public shop).
-      allow read;
-      // Only admins can create, update, or delete products.
-      allow write: if isAdmin();
-    }
-    
-    // =============================================
-    // Bookings Collection (`bookings`)
-    // =============================================
-    match /bookings/{bookingId} {
-        // Any signed-in user can create a booking for themselves.
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        // Only the user who owns the booking, the salon involved, or an admin can read, update, or delete it.
-        allow read, update, delete: if isAdmin() || (isSignedIn() && (resource.data.userId == request.auth.uid || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.salonId == resource.data.salonId));
-    }
-    
-    // =============================================
-    // Settings Collection (`settings`)
-    // =============================================
-    match /settings/{docId} {
-        // Anyone can read settings (e.g., for social media links in the footer).
-        allow read;
-        // Only admins can create or change settings.
-        allow write: if isAdmin();
-    }
-    
-    // =============================================
-    // Contact Messages (`contactMessages`)
-    // =============================================
-     match /contactMessages/{messageId} {
-      // Anyone can send (create) a contact message.
-      allow create;
-      // Only admins can read, update, or delete contact messages.
-      allow read, update, delete: if isAdmin();
-    }
-
-    // =============================================
-    // Feature Requests (`featureRequests`)
-    // =============================================
-    match /featureRequests/{requestId} {
-      allow create: if isSignedIn();
-      allow read, update, delete: if isAdmin();
-    }
-
-    // =============================================
-    // NFC Orders (`nfcOrders`)
-    // =============================================
-    match /nfcOrders/{orderId} {
-      allow create; // Allow anyone to create an order
-      allow read, update, delete: if isAdmin();
+    // This rule allows anyone with your Firestore database reference to view, edit,
+    // and delete all data in your Firestore database. It is useful for getting
+    // started, but it is configured to expire after 30 days because it
+    // leaves your app open to attackers. At that time, all client
+    // requests to your Firestore database will be denied.
+    //
+    // Make sure to write security rules for your app before that time, or else
+    // all client requests to your Firestore database will be denied until you Update
+    // your rules
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2025, 12, 28);
     }
   }
 }
