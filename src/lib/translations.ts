@@ -249,7 +249,7 @@ export const translations = {
       {
         title: "Kunden",
         description: "Für Kunden, die einfach und schnell Termine buchen möchten.",
-        imgSrc: "https://placehold.co/400x302",
+        imgSrc: "https://images.unsplash.com/photo-1647140655214-e4a2d914971f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxCYXJiZXJzaG9wJTIwfGVufDB8fHx8MTc2NDMzMjQ0OXww&ixlib=rb-4.1.0&q=80&w=1080",
         hint: "customer smiling",
         href: "/for-customers"
       }
@@ -791,7 +791,7 @@ export const translations = {
       {
         title: "Customers",
         description: "For customers who want to book appointments easily and quickly.",
-        imgSrc: "https://placehold.co/400x302",
+        imgSrc: "https://images.unsplash.com/photo-1647140655214-e4a2d914971f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxCYXJiZXJzaG9wJTIwfGVufDB8fHx8MTc2NDMzMjQ0OXww&ixlib=rb-4.1.0&q=80&w=1080",
         hint: "customer smiling",
         href: "/for-customers"
       }
@@ -1089,3 +1089,5 @@ export const translations = {
 export type TranslationKey = keyof typeof translations.de;
 
   
+
+    
