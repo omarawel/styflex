@@ -21,7 +21,7 @@ export function HeroSection() {
       if (imagesData?.hero?.images?.[0]?.imgSrc) {
         setImageUrl(imagesData.hero.images[0].imgSrc);
       } else {
-        setImageUrl("https://placehold.co/1200x600");
+        setImageUrl("https://images.unsplash.com/photo-1675034743339-0b0747047727?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8QmVhdXR5JTIwc2Fsb24lMjB8ZW58MHx8fHwxNzY0MzMyMTg5fDA&ixlib=rb-4.1.0&q=80&w=1080");
       }
       setLoading(false);
     }
@@ -54,7 +54,7 @@ export function HeroSection() {
              <Skeleton className="rounded-2xl w-full h-[300px] md:h-[400px] lg:h-[500px]" />
            ) : (
             <Image 
-                src={imageUrl || "https://placehold.co/1200x600"}
+                src={imageUrl || "https://images.unsplash.com/photo-1675034743339-0b0747047727?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8QmVhdXR5JTIwc2Fsb24lMjB8ZW58MHx8fHwxNzY0MzMyMTg5fDA&ixlib=rb-4.1.0&q=80&w=1080"}
                 alt={t('heroAlt')}
                 width={1200}
                 height={600}
