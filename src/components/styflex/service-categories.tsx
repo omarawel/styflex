@@ -1,4 +1,3 @@
-
 'use client';
 import { Input } from "@/components/ui/input";
 import { useLanguage } from "@/context/language-context";
@@ -32,7 +31,7 @@ export function ServiceCategories() {
   }));
   
   const filteredCategories = allCategories.filter((category: {name: string}) =>
-    category.name.toLowerCase().includes(searchTerm.toLowerCase())
+    category.name && category.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
