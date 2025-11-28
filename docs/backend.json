@@ -1,0 +1,339 @@
+{
+  "entities": {
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user profile in the Styflex platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user profile entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the user.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "First name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "Last name of the user."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the user."
+        },
+        "profilePictureUrl": {
+          "type": "string",
+          "description": "URL of the user's profile picture.",
+          "format": "uri"
+        },
+        "languagePreference": {
+          "type": "string",
+          "description": "Preferred language of the user (e.g., 'de', 'en')."
+        },
+        "themePreference": {
+          "type": "string",
+          "description": "Preferred theme of the user (e.g., 'light', 'dark')."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user (e.g., 'customer', 'salon', 'admin')."
+        },
+        "salonId": {
+          "type": "string",
+          "description": "Reference to Salon. (Relationship: Salon 1:N UserProfile).  Null if the user is not a salon."
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "firstName",
+        "lastName",
+        "role"
+      ]
+    },
+    "Salon": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Salon",
+      "type": "object",
+      "description": "Represents a salon registered on the Styflex platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the salon entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the salon."
+        },
+        "address": {
+          "type": "string",
+          "description": "Address of the salon."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Phone number of the salon."
+        },
+        "email": {
+          "type": "string",
+          "description": "Email address of the salon.",
+          "format": "email"
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the salon."
+        },
+        "logoUrl": {
+          "type": "string",
+          "description": "URL of the salon's logo.",
+          "format": "uri"
+        },
+        "serviceIds": {
+          "type": "array",
+          "description": "References to Services offered by the salon. (Relationship: Salon 1:N Service)",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "address"
+      ]
+    },
+    "Service": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Service",
+      "type": "object",
+      "description": "Represents a service offered by a salon.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the service entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the service."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the service."
+        },
+        "price": {
+          "type": "number",
+          "description": "Price of the service."
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Duration of the service in minutes."
+        },
+        "salonId": {
+          "type": "string",
+          "description": "Reference to the Salon offering the service. (Relationship: Salon 1:N Service)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "price",
+        "durationMinutes",
+        "salonId"
+      ]
+    },
+    "Booking": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Booking",
+      "type": "object",
+      "description": "Represents a booking made by a user for a service at a salon.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the booking entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who made the booking. (Relationship: User 1:N Booking)"
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Reference to the Service that was booked. (Relationship: Service 1:N Booking)"
+        },
+        "salonId": {
+          "type": "string",
+          "description": "Reference to the Salon where the booking was made. (Relationship: Salon 1:N Booking)"
+        },
+        "bookingDateTime": {
+          "type": "string",
+          "description": "Date and time of the booking.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the booking (e.g., 'pending', 'confirmed', 'cancelled')."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Notes or special requests for the booking."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "serviceId",
+        "salonId",
+        "bookingDateTime",
+        "status"
+      ]
+    },
+    "VIPRequest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "VIPRequest",
+      "type": "object",
+      "description": "Represents a VIP service request from a user.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the VIP request entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User who made the request. (Relationship: User 1:N VIPRequest)"
+        },
+        "serviceDescription": {
+          "type": "string",
+          "description": "Description of the requested VIP service."
+        },
+        "location": {
+          "type": "string",
+          "description": "Location where the VIP service is requested."
+        },
+        "requestDateTime": {
+          "type": "string",
+          "description": "Date and time of the VIP service request.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the VIP request (e.g., 'pending', 'accepted', 'rejected')."
+        },
+        "salonId": {
+          "type": "string",
+          "description": "Reference to the Salon that will handle the request. (Relationship: Salon 1:N VIPRequest)"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "serviceDescription",
+        "location",
+        "requestDateTime",
+        "status"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}/userProfile",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profiles. Path-based ownership is used for authorization.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/salons/{salonId}",
+        "definition": {
+          "entityName": "Salon",
+          "schema": {
+            "$ref": "#/backend/entities/Salon"
+          },
+          "description": "Stores salon profiles. Salons can only manage their own profiles.",
+          "params": [
+            {
+              "name": "salonId",
+              "description": "The unique identifier of the salon."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/salons/{salonId}/services/{serviceId}",
+        "definition": {
+          "entityName": "Service",
+          "schema": {
+            "$ref": "#/backend/entities/Service"
+          },
+          "description": "Stores services offered by each salon. Authorization is based on the salon ID in the path.",
+          "params": [
+            {
+              "name": "salonId",
+              "description": "The unique identifier of the salon."
+            },
+            {
+              "name": "serviceId",
+              "description": "The unique identifier of the service."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/bookings/{bookingId}",
+        "definition": {
+          "entityName": "Booking",
+          "schema": {
+            "$ref": "#/backend/entities/Booking"
+          },
+          "description": "Stores bookings made by users. Path-based ownership is used for authorization.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "bookingId",
+              "description": "The unique identifier of the booking."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/vip_requests/{vipRequestId}",
+        "definition": {
+          "entityName": "VIPRequest",
+          "schema": {
+            "$ref": "#/backend/entities/VIPRequest"
+          },
+          "description": "Stores VIP service requests. Includes 'salonId' for authorization independence and QAPs.",
+          "params": [
+            {
+              "name": "vipRequestId",
+              "description": "The unique identifier of the VIP request."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support a role-based access control system (customer, salon, admin) for the Styflex platform. It leverages path-based ownership for user-specific data and denormalization to ensure authorization independence. Here's a breakdown:\n\n*   **/users/{userId}/userProfile:** Stores user profiles.  This structure provides path-based ownership, simplifying security rules for user-specific data.  No denormalization is needed here as all data under a user path is inherently private to that user.\n*   **/salons/{salonId}:** Stores salon profiles.  Salons can only manage their own profiles.\n*   **/salons/{salonId}/services/{serviceId}:** Stores services offered by each salon.  This follows the hierarchical path pattern, ensuring that services are always associated with a specific salon.  No denormalization is required, as access control is based on the salon ID in the path.\n*   **/users/{userId}/bookings/{bookingId}:** Stores bookings made by users. The bookings are stored as a subcollection of the user document. This structure provides path-based ownership ensuring that each booking is private to that user.\n*   **/vip_requests/{vipRequestId}:** Stores VIP service requests. To ensure authorization independence and QAPs for listing VIP Requests relevant to a Salon, the `salonId` is present on the VIPRequest entity. Salons can only access VIP requests with their `salonId`.\n\nThis structure achieves Authorization Independence by avoiding `get()` calls in security rules.  Each document contains sufficient information to determine access without needing to fetch parent documents.  This is particularly important for atomic operations (transactions/batches).\n\nThis structure supports the required QAPs (Rules are not Filters) by using structural segregation. Each collection stores documents with homogeneous security requirements. Path-based ownership and the inclusion of `salonId` on the VIP requests enables secure `list` operations without filtering on client side."
+  }
+}
