@@ -4,75 +4,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // =============================================
-    // Hilfsfunktionen
-    // =============================================
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    // Überprüft, ob der angemeldete Benutzer ein Admin ist, indem es die Rolle aus seinem Benutzerdokument liest.
-    function isAdmin() {
-      return get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // =============================================
-    // Benutzer-Sammlung (`users`)
-    // =============================================
-    match /users/{userId} {
-      // Admins können alle Benutzerdokumente lesen, erstellen, aktualisieren und löschen.
-      allow read, write: if isAdmin();
-      
-      // Ein normaler Benutzer kann sein eigenes Dokument lesen und aktualisieren.
-      allow get, update: if isSignedIn() && request.auth.uid == userId;
-    }
-    
-    // =============================================
-    // Admin-Sammlung (`admins`)
-    // =============================================
-    match /admins/{userId} {
-      allow read, write: if isAdmin();
-      allow create: if isSignedIn(); // Erlaube jedem angemeldeten Benutzer die Erstellung, aber die clientseitige Logik sollte dies einschränken.
-    }
-    
-    // =============================================
-    // Produkte-Sammlung (`products`)
-    // =============================================
-    match /products/{productId} {
-      // Jeder darf Produkte lesen (für den öffentlichen Shop).
-      allow read;
-      // Nur Admins dürfen Produkte erstellen, aktualisieren oder löschen.
-      allow write: if isAdmin();
-    }
-    
-    // =============================================
-    // Buchungen-Sammlung (`bookings`)
-    // =============================================
-    match /bookings/{bookingId} {
-        // Jeder angemeldete Benutzer darf eine Buchung für sich selbst erstellen.
-        allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-        // Nur der Benutzer, dem die Buchung gehört, oder ein Admin darf sie lesen oder aktualisieren.
-        allow read, update, delete: if isAdmin() || (isSignedIn() && resource.data.userId == request.auth.uid);
-    }
-    
-    // =============================================
-    // Einstellungs-Sammlung (`settings`)
-    // =============================================
-    match /settings/{docId} {
-        // Jeder darf die Einstellungen lesen (z.B. für Social-Media-Links im Footer).
-        allow read;
-        // Nur Admins dürfen Einstellungen erstellen oder ändern.
-        allow write: if isAdmin();
-    }
-    
-    // =============================================
-    // Kontakt-Nachrichten (`contactMessages`)
-    // =============================================
-     match /contactMessages/{messageId} {
-      // Jeder darf eine Kontakt-Nachricht senden (erstellen).
-      allow create;
-      // Nur Admins dürfen Kontakt-Nachrichten lesen oder löschen.
-      allow read, update, delete: if isAdmin();
+    // This rule allows anyone with your Firestore database reference to view, edit,
+    // and delete all data in your Firestore database. It is useful for getting
+    // started, but it is configured to expire after 30 days because it
+    // leaves your app open to attackers. At that time, all client
+    // requests to your Firestore database will be denied.
+    //
+    // Make sure to write security rules for your app before that time, or else
+    // all client requests to your Firestore database will be denied until you Update
+    // your rules
+    match /{document=**} {
+      allow read, write: if request.time < timestamp.date(2025, 12, 28);
     }
   }
 }
