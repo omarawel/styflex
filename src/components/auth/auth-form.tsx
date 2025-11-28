@@ -72,7 +72,8 @@ export function AuthForm() {
             await sendPasswordReset(email);
             toast({ 
                 title: "E-Mail zum Zurücksetzen gesendet", 
-                description: "Bitte überprüfen Sie Ihr Postfach und auch Ihren Spam-Ordner."
+                description: "Bitte überprüfen Sie Ihr Postfach und auch Ihren Spam-Ordner.",
+                duration: 8000,
             });
             setAuthFlow('login');
         }
