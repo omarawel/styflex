@@ -1,4 +1,3 @@
-
 'use client';
 
 import Image from "next/image";
@@ -20,7 +19,7 @@ export function PaymentsSection() {
         if (imagesData?.payments?.images?.[0]?.imgSrc) {
             setImageUrl(imagesData.payments.images[0].imgSrc);
         } else {
-            setImageUrl("https://placehold.co/800x600");
+            setImageUrl("https://images.unsplash.com/photo-1563013544-824ae1b704d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxQYXltZW50JTIwfGVufDB8fHx8MTc2NDMzMzM5OHww&ixlib=rb-4.1.0&q=80&w=1080");
         }
         setLoading(false);
     }
@@ -40,7 +39,7 @@ export function PaymentsSection() {
           <div>
             {loading ? <Skeleton className="rounded-2xl w-full aspect-[4/3]" /> : (
                 <Image 
-                    src={imageUrl || "https://placehold.co/800x600"}
+                    src={imageUrl || "https://images.unsplash.com/photo-1563013544-824ae1b704d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxQYXltZW50JTIwfGVufDB8fHx8MTc2NDMzMzM5OHww&ixlib=rb-4.1.0&q=80&w=1080"}
                     alt={t('paymentAlt')}
                     width={800}
                     height={600}
