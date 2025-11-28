@@ -55,7 +55,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
-        await fetchUserData(firebaseUser);
+        // Fetch user data only if email is verified
+        if (firebaseUser.emailVerified) {
+          await fetchUserData(firebaseUser);
+        } else {
+          setUser(null); // Or a user object with an `emailVerified: false` flag
+        }
       } else {
         setUser(null);
       }
@@ -102,6 +107,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signIn = async (email: string, pass: string): Promise<AuthUser> => {
     const userCredential = await signInWithEmailAndPassword(auth, email, pass);
     if (!userCredential.user.emailVerified) {
+        await signOut(auth);
         throw new Error("Bitte bestätigen Sie Ihre E-Mail-Adresse, bevor Sie sich anmelden.");
     }
     const userWithData = await fetchUserData(userCredential.user);
@@ -165,5 +171,3 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     </AuthContext.Provider>
   );
 };
-
-    

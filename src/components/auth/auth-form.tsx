@@ -40,7 +40,7 @@ export function AuthForm() {
   };
 
   useEffect(() => {
-    if (user && user.emailVerified && pathname.startsWith('/auth')) {
+    if (user && pathname.startsWith('/auth')) {
       redirectToDashboard(user.role);
     }
   }, [user, router, pathname]);
@@ -92,7 +92,7 @@ export function AuthForm() {
     }
   };
   
-  if (user && user.emailVerified && pathname.startsWith('/auth')) {
+  if (user && pathname.startsWith('/auth')) {
     return null;
   }
 
