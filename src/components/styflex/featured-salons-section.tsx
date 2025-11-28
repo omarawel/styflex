@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useLanguage } from "@/context/language-context";
@@ -10,9 +9,11 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import Link from "next/link";
 import React, { useState, useEffect } from "react";
 import { BookingFlow, BookingState } from "./booking-flow";
-import { getFeaturedSalonsFromDB } from "@/lib/firebase/salon-service";
 import { Skeleton } from "../ui/skeleton";
 import type { Salon } from "@/lib/types/salon";
+import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { getSalonServices } from "@/lib/firebase/salon-service";
 
 
 export function FeaturedSalonsSection() {
@@ -22,18 +23,48 @@ export function FeaturedSalonsSection() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchSalons() {
-        try {
-            const fetchedSalons = await getFeaturedSalonsFromDB('featured_salons');
-            setSalons(fetchedSalons);
-        } catch (error) {
-            console.error("Failed to fetch featured salons:", error);
-        } finally {
+    const requestsRef = collection(db, "featureRequests");
+    const q = query(
+        requestsRef,
+        where("status", "==", "approved"),
+        where("sections", "array-contains", "featured_salons"),
+        orderBy("createdAt", "desc"),
+        limit(3)
+    );
+
+    const unsubscribe = onSnapshot(q, async (requestSnapshot) => {
+        if (requestSnapshot.empty) {
+            setSalons([]);
             setLoading(false);
+            return;
         }
-    }
-    fetchSalons();
-  }, [t]);
+
+        const salonIds = requestSnapshot.docs.map(doc => doc.data().salonId);
+        if (salonIds.length === 0) {
+            setSalons([]);
+            setLoading(false);
+            return;
+        }
+
+        const salonsRef = collection(db, "users");
+        const salonsQuery = query(salonsRef, where("uid", "in", salonIds));
+
+        const salonSnapshot = await getDocs(salonsQuery);
+        const fetchedSalons = await Promise.all(salonSnapshot.docs.map(async (doc) => {
+            const salonData = { uid: doc.id, ...doc.data() } as Salon;
+            salonData.services = await getSalonServices(salonData.uid);
+            return salonData;
+        }));
+
+        setSalons(fetchedSalons);
+        setLoading(false);
+    }, (error) => {
+        console.error("Failed to fetch featured salons:", error);
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   const startBooking = (salon: Salon) => {
     setBooking({

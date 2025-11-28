@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -8,9 +7,8 @@ import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
-import { collection, query, where, getDocs, orderBy } from "firebase/firestore";
+import { collection, query, where, onSnapshot, orderBy, type Timestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
-import type { Timestamp } from "firebase/firestore";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ReviewForm } from "@/components/styflex/review-form";
 
@@ -33,28 +31,35 @@ export default function BookingsPage() {
 
   const fetchBookings = async () => {
     if (user) {
-      try {
         setIsLoadingBookings(true);
         const q = query(
-          collection(db, "bookings"), 
+          collection(db, "bookings"),
           where("userId", "==", user.uid),
           orderBy("date", "desc")
         );
-        const querySnapshot = await getDocs(q);
-        const userBookings = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
-        setBookings(userBookings);
-      } catch (error) {
-        console.error("Error fetching bookings: ", error);
-      } finally {
-        setIsLoadingBookings(false);
-      }
+        
+        const unsubscribe = onSnapshot(q, (querySnapshot) => {
+            const userBookings = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
+            setBookings(userBookings);
+            setIsLoadingBookings(false);
+        }, (error) => {
+            console.error("Error fetching bookings: ", error);
+            setIsLoadingBookings(false);
+        });
+
+        return unsubscribe;
     } else if (!loading) {
       setIsLoadingBookings(false);
     }
   };
-
+  
   useEffect(() => {
-    fetchBookings();
+    const unsubscribe = fetchBookings();
+    
+    return () => {
+        // This is a Promise<() => void | undefined>, so we handle it like this
+        unsubscribe?.then(unsub => unsub?.());
+    };
   }, [user, loading]);
 
   const handleReviewClick = (booking: Booking) => {
@@ -64,7 +69,7 @@ export default function BookingsPage() {
 
   const handleReviewSuccess = () => {
     setIsReviewFormOpen(false);
-    fetchBookings(); // Refresh bookings to update the button state
+    // No need to call fetchBookings, onSnapshot will handle it
   }
 
   if (loading || isLoadingBookings) {

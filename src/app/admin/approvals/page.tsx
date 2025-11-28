@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { getPendingProfileApprovals, setProfileStatus } from "@/lib/firebase/admin-service";
+import { setProfileStatus } from "@/lib/firebase/admin-service";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Check, X } from "lucide-react";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 interface SalonProfile {
     id: string;
@@ -58,27 +60,33 @@ export default function AdminApprovalsPage() {
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
-    const fetchProfiles = async () => {
-        try {
-            setLoading(true);
-            const pendingProfiles = await getPendingProfileApprovals();
-            setProfiles(pendingProfiles);
-        } catch (error) {
-            toast({ title: "Fehler", description: "Profile konnten nicht geladen werden.", variant: "destructive" });
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        fetchProfiles();
-    }, []);
+        const q = query(collection(db, "users"), where("role", "==", "salon"), where("profileStatus", "==", "pending_changes"));
+        
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const pendingProfiles = snapshot.docs.map(doc => {
+                const data = doc.data();
+                return { 
+                    id: doc.id,
+                    salonName: data.salonName,
+                    email: data.email,
+                    ...data.pendingProfileData
+                };
+            });
+            setProfiles(pendingProfiles);
+            setLoading(false);
+        }, (error) => {
+            toast({ title: "Fehler", description: "Profile konnten nicht geladen werden.", variant: "destructive" });
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [toast]);
 
     const handleApproval = async (uid: string, status: 'approved' | 'rejected') => {
         try {
             await setProfileStatus(uid, status);
             toast({ title: "Erfolg", description: `Profil wurde ${status === 'approved' ? 'genehmigt' : 'abgelehnt'}.` });
-            fetchProfiles(); // Refresh the list
         } catch (error) {
             toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
         }

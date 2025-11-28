@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useLanguage } from "@/context/language-context";
@@ -7,11 +6,11 @@ import { Star } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
-import { getHomepageImages } from "@/lib/firebase/homepage-service";
-import type { ImageType } from "@/app/admin/homepage-images/page";
 import { Skeleton } from "../ui/skeleton";
 import type { Salon } from "@/lib/types/salon";
-import { getFeaturedSalonsFromDB } from "@/lib/firebase/salon-service";
+import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { getSalonServices } from "@/lib/firebase/salon-service";
 
 type SalonCardProps = {
     name: string;
@@ -52,7 +51,6 @@ function SalonCard({ salon }: { salon: SalonCardProps }) {
 
 function SalonSection({ title, dbSalons }: { title: string, dbSalons: Salon[] }) {
     
-    // Convert Salon type to SalonCardProps type
     const salonsForDisplay: SalonCardProps[] = dbSalons.map(s => ({
         name: s.salonName,
         location: s.address || 'N/A',
@@ -120,24 +118,58 @@ export function TrendingAndNewSection() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchAllSalons() {
-        try {
-            const [newSalonsData, trendingSalonsData] = await Promise.all([
-                getFeaturedSalonsFromDB('new_on_styflex', 4),
-                getFeaturedSalonsFromDB('trending', 4),
-            ]);
-            setNewSalons(newSalonsData);
-            setTrendingSalons(trendingSalonsData);
-        } catch (error) {
-            console.error("Failed to fetch salons for Trending/New section:", error);
-        } finally {
+    const fetchSalons = (section: string, setter: React.Dispatch<React.SetStateAction<Salon[]>>) => {
+        const requestsRef = collection(db, "featureRequests");
+        const q = query(
+            requestsRef,
+            where("status", "==", "approved"),
+            where("sections", "array-contains", section),
+            orderBy("createdAt", "desc"),
+            limit(4)
+        );
+
+        return onSnapshot(q, async (requestSnapshot) => {
+            if (requestSnapshot.empty) {
+                setter([]);
+                setLoading(false); // Make sure to stop loading even if empty
+                return;
+            }
+
+            const salonIds = requestSnapshot.docs.map(doc => doc.data().salonId);
+            if (salonIds.length === 0) {
+                setter([]);
+                setLoading(false);
+                return;
+            }
+
+            const salonsRef = collection(db, "users");
+            const salonsQuery = query(salonsRef, where("uid", "in", salonIds));
+
+            const salonSnapshot = await getDocs(salonsQuery);
+            const fetchedSalons = await Promise.all(salonSnapshot.docs.map(async (doc) => {
+                const salonData = { uid: doc.id, ...doc.data() } as Salon;
+                salonData.services = await getSalonServices(salonData.uid);
+                return salonData;
+            }));
+            
+            setter(fetchedSalons);
             setLoading(false);
-        }
-    }
-    fetchAllSalons();
+        }, (error) => {
+            console.error(`Failed to fetch salons for ${section}:`, error);
+            setLoading(false);
+        });
+    };
+
+    const unsubNew = fetchSalons('new_on_styflex', setNewSalons);
+    const unsubTrending = fetchSalons('trending', setTrendingSalons);
+
+    return () => {
+        unsubNew();
+        unsubTrending();
+    };
   }, []);
 
-  if (loading) {
+  if (loading && newSalons.length === 0 && trendingSalons.length === 0) {
     return (
         <section className="py-16 bg-background">
             <div className="container mx-auto px-4">
@@ -151,8 +183,8 @@ export function TrendingAndNewSection() {
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4 space-y-16">
-        <SalonSection title={t('newOnStyflex')} dbSalons={newSalons} />
-        <SalonSection title={t('trending')} dbSalons={trendingSalons} />
+        {newSalons.length > 0 && <SalonSection title={t('newOnStyflex')} dbSalons={newSalons} />}
+        {trendingSalons.length > 0 && <SalonSection title={t('trending')} dbSalons={trendingSalons} />}
       </div>
     </section>
   );

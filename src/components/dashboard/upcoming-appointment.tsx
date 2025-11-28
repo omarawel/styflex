@@ -1,13 +1,11 @@
-
-
 'use client'
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, Scissors } from "lucide-react";
+import { Calendar, Clock } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useEffect, useState } from "react";
-import { collection, query, where, getDocs, orderBy, limit, Timestamp } from "firebase/firestore";
+import { collection, query, where, orderBy, limit, Timestamp, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import Link from "next/link";
 import { Skeleton } from "../ui/skeleton";
@@ -26,31 +24,32 @@ export function UpcomingAppointment() {
   const [isLoadingBooking, setIsLoadingBooking] = useState(true);
 
   useEffect(() => {
-    const fetchNextBooking = async () => {
-      if (user) {
-        try {
-          const q = query(
-            collection(db, "bookings"),
-            where("userId", "==", user.uid),
-            where("date", ">=", new Date()),
-            orderBy("date", "asc"),
-            limit(1)
-          );
-          const querySnapshot = await getDocs(q);
-          if (!querySnapshot.empty) {
-            setNextBooking({ id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() } as Booking);
-          }
-        } catch (error) {
-          console.error("Error fetching next booking:", error);
-        } finally {
-          setIsLoadingBooking(false);
-        }
-      } else if (!loading) {
-        setIsLoadingBooking(false);
-      }
-    };
+    if (!user) {
+        if (!loading) setIsLoadingBooking(false);
+        return;
+    }
 
-    fetchNextBooking();
+    const q = query(
+      collection(db, "bookings"),
+      where("userId", "==", user.uid),
+      where("date", ">=", new Date()),
+      orderBy("date", "asc"),
+      limit(1)
+    );
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        if (!querySnapshot.empty) {
+            setNextBooking({ id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() } as Booking);
+        } else {
+            setNextBooking(null);
+        }
+        setIsLoadingBooking(false);
+    }, (error) => {
+        console.error("Error fetching next booking:", error);
+        setIsLoadingBooking(false);
+    });
+
+    return () => unsubscribe();
   }, [user, loading]);
 
   if (isLoadingBooking) {

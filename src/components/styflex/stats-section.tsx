@@ -1,9 +1,9 @@
-
 'use client';
 
 import { useEffect, useState } from "react";
 import { Building, Users, Euro } from "lucide-react";
-import { getPublicStats, type PublicStats } from "@/lib/firebase/admin-service";
+import { collection, onSnapshot, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 const StatCard = ({ icon, value, label }: { icon: React.ReactNode, value: number, label: string }) => (
     <div className="bg-card rounded-2xl shadow-md p-6 flex flex-col items-center justify-center text-center border-2 border-primary/20">
@@ -14,11 +14,25 @@ const StatCard = ({ icon, value, label }: { icon: React.ReactNode, value: number
 );
 
 export function StatsSection() {
-    const [stats, setStats] = useState<PublicStats | null>(null);
+    const [stats, setStats] = useState({ totalCustomers: 0, totalSalons: 0 });
 
     useEffect(() => {
-        // Fetch stats once on component mount
-        getPublicStats().then(setStats).catch(console.error);
+        const usersRef = collection(db, "users");
+
+        const customersQuery = query(usersRef, where("role", "==", "customer"));
+        const unsubCustomers = onSnapshot(customersQuery, (snapshot) => {
+            setStats(prev => ({ ...prev, totalCustomers: snapshot.size }));
+        });
+
+        const salonsQuery = query(usersRef, where("role", "==", "salon"), where("approved", "==", true));
+        const unsubSalons = onSnapshot(salonsQuery, (snapshot) => {
+            setStats(prev => ({ ...prev, totalSalons: snapshot.size }));
+        });
+
+        return () => {
+            unsubCustomers();
+            unsubSalons();
+        };
     }, []);
 
     return (
@@ -27,17 +41,17 @@ export function StatsSection() {
                  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <StatCard 
                         icon={<Users className="w-10 h-10" />}
-                        value={stats?.totalCustomers ?? 0}
+                        value={stats.totalCustomers}
                         label="Zufriedene Kunden"
                     />
                      <StatCard 
                         icon={<Building className="w-10 h-10" />}
-                        value={stats?.totalSalons ?? 0}
+                        value={stats.totalSalons}
                         label="Partner-Salons"
                     />
                      <StatCard 
                         icon={<Euro className="w-10 h-10" />}
-                        value={stats?.totalRevenue ?? 0}
+                        value={0}
                         label="Gesamtumsatz (Platzhalter)"
                     />
                 </div>

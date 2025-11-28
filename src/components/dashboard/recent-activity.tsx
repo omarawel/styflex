@@ -1,11 +1,10 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useAuth } from "@/context/auth-context";
 import { useEffect, useState } from "react";
-import { collection, query, where, getDocs, orderBy, limit, Timestamp } from "firebase/firestore";
+import { collection, query, where, orderBy, limit, Timestamp, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { Skeleton } from "../ui/skeleton";
 import { differenceInDays, formatDistanceToNow } from "date-fns";
@@ -50,30 +49,29 @@ export function RecentActivity() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchRecentBookings = async () => {
-      if (user) {
-        try {
-          const q = query(
-            collection(db, "bookings"),
-            where("userId", "==", user.uid),
-            where("date", "<", new Date()),
-            orderBy("date", "desc"),
-            limit(3)
-          );
-          const querySnapshot = await getDocs(q);
-          const bookings = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
-          setRecentBookings(bookings);
-        } catch (error) {
-          console.error("Error fetching recent bookings:", error);
-        } finally {
-          setIsLoading(false);
-        }
-      } else if (!loading) {
-        setIsLoading(false);
-      }
-    };
+    if (!user) {
+        if (!loading) setIsLoading(false);
+        return;
+    }
 
-    fetchRecentBookings();
+    const q = query(
+      collection(db, "bookings"),
+      where("userId", "==", user.uid),
+      where("date", "<", new Date()),
+      orderBy("date", "desc"),
+      limit(3)
+    );
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+        const bookings = querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
+        setRecentBookings(bookings);
+        setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching recent bookings:", error);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [user, loading]);
 
   if (isLoading) {

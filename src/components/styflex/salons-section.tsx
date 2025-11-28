@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Button } from "@/components/ui/button";
@@ -11,9 +10,11 @@ import { Badge } from "../ui/badge";
 import { BookingFlow, BookingState } from "./booking-flow";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { Skeleton } from "../ui/skeleton";
-import { getAllApprovedSalons } from "@/lib/firebase/salon-service";
 import type { Salon } from "@/lib/types/salon";
 import { useSearchParams } from "next/navigation";
+import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
+import { getSalonServices } from "@/lib/firebase/salon-service";
 
 function SalonsContent() {
     const { t } = useLanguage();
@@ -31,17 +32,29 @@ function SalonsContent() {
     }, [searchParams]);
 
     useEffect(() => {
-        async function fetchSalons() {
-            try {
-                const fetchedSalons = await getAllApprovedSalons(6);
-                setSalons(fetchedSalons);
-            } catch (error) {
-                console.error("Failed to fetch approved salons:", error);
-            } finally {
-                setLoading(false);
-            }
-        }
-        fetchSalons();
+        const salonsRef = collection(db, "users");
+        const q = query(
+            salonsRef,
+            where("role", "==", "salon"),
+            where("approved", "==", true),
+            orderBy("createdAt", "desc"),
+            limit(6)
+        );
+
+        const unsubscribe = onSnapshot(q, async (snapshot) => {
+            const fetchedSalons = await Promise.all(snapshot.docs.map(async (doc) => {
+                const salonData = { uid: doc.id, ...doc.data() } as Salon;
+                salonData.services = await getSalonServices(salonData.uid);
+                return salonData;
+            }));
+            setSalons(fetchedSalons);
+            setLoading(false);
+        }, (error) => {
+            console.error("Failed to fetch approved salons:", error);
+            setLoading(false);
+        });
+        
+        return () => unsubscribe();
     }, []);
 
     const filteredSalons = salons.filter(salon =>

@@ -1,11 +1,10 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Calendar, ShoppingBag } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useEffect, useState } from "react";
-import { collection, query, where, getDocs, getCountFromServer } from "firebase/firestore";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { Skeleton } from "../ui/skeleton";
 
@@ -18,38 +17,40 @@ export function StatsCards() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      if (!user) {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
+    
+    // Upcoming bookings listener
+    const upcomingQuery = query(
+      collection(db, "bookings"),
+      where("userId", "==", user.uid),
+      where("date", ">=", new Date())
+    );
+    const unsubscribeUpcoming = onSnapshot(upcomingQuery, (snapshot) => {
+      setStats(prev => ({ ...prev, upcomingBookings: snapshot.size }));
+      setLoading(false);
+    }, (error) => {
+      console.error("Error fetching upcoming bookings stats:", error);
+      setLoading(false);
+    });
+
+    // Total bookings listener
+    const totalQuery = query(collection(db, "bookings"), where("userId", "==", user.uid));
+    const unsubscribeTotal = onSnapshot(totalQuery, (snapshot) => {
+        setStats(prev => ({ ...prev, totalBookings: snapshot.size }));
         setLoading(false);
-        return;
-      }
-      try {
-        const bookingsRef = collection(db, "bookings");
-
-        // Upcoming bookings
-        const upcomingQuery = query(
-          bookingsRef,
-          where("userId", "==", user.uid),
-          where("date", ">=", new Date())
-        );
-        const upcomingSnapshot = await getCountFromServer(upcomingQuery);
-        
-        // Total bookings
-        const totalQuery = query(bookingsRef, where("userId", "==", user.uid));
-        const totalSnapshot = await getCountFromServer(totalQuery);
-
-        setStats({
-          upcomingBookings: upcomingSnapshot.data().count,
-          totalBookings: totalSnapshot.data().count,
-        });
-
-      } catch (error) {
-        console.error("Error fetching user stats:", error);
-      } finally {
+    }, (error) => {
+        console.error("Error fetching total bookings stats:", error);
         setLoading(false);
-      }
+    });
+
+    return () => {
+        unsubscribeUpcoming();
+        unsubscribeTotal();
     };
-    fetchStats();
+
   }, [user]);
 
   const statsData = [

@@ -1,11 +1,10 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Calendar, Users, DollarSign, Star } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import { useEffect, useState } from "react";
-import { collection, query, where, getDocs, getCountFromServer } from "firebase/firestore";
+import { collection, query, where, onSnapshot } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { startOfDay, endOfDay } from "date-fns";
 
@@ -18,45 +17,46 @@ export function SalonStatsCards() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchStats = async () => {
-      if (!user?.uid) {
-        setLoading(false);
-        return;
-      }
-      
-      try {
-        // 1. Get today's bookings
-        const today = new Date();
-        const startOfToday = startOfDay(today);
-        const endOfToday = endOfDay(today);
-        const bookingsQuery = query(
-          collection(db, "bookings"),
-          where("salonId", "==", user.uid),
-          where("date", ">=", startOfToday),
-          where("date", "<=", endOfToday)
-        );
-        const bookingsSnapshot = await getCountFromServer(bookingsQuery);
-        const todaysBookingsCount = bookingsSnapshot.data().count;
+    if (!user?.uid) {
+      setLoading(false);
+      return;
+    }
 
-        // 2. Get total unique clients
-        const allBookingsQuery = query(collection(db, "bookings"), where("salonId", "==", user.uid));
-        const allBookingsSnapshot = await getDocs(allBookingsQuery);
-        const uniqueClientIds = new Set(allBookingsSnapshot.docs.map(doc => doc.data().userId));
-        const totalClientsCount = uniqueClientIds.size;
-        
-        setStats({
-          todaysBookings: todaysBookingsCount,
-          totalClients: totalClientsCount,
-        });
+    // 1. Listen to today's bookings
+    const today = new Date();
+    const startOfToday = startOfDay(today);
+    const endOfToday = endOfDay(today);
+    const bookingsQuery = query(
+      collection(db, "bookings"),
+      where("salonId", "==", user.uid),
+      where("date", ">=", startOfToday),
+      where("date", "<=", endOfToday)
+    );
+    
+    const unsubscribeBookings = onSnapshot(bookingsQuery, (snapshot) => {
+      setStats(prev => ({ ...prev, todaysBookings: snapshot.size }));
+      setLoading(false);
+    }, (error) => {
+      console.error("Failed to fetch today's bookings stats", error);
+      setLoading(false);
+    });
 
-      } catch (error) {
-        console.error("Failed to fetch salon stats", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchStats();
+    // 2. Listen to all bookings to calculate total unique clients
+    const allBookingsQuery = query(collection(db, "bookings"), where("salonId", "==", user.uid));
+    
+    const unsubscribeAllBookings = onSnapshot(allBookingsQuery, (snapshot) => {
+      const uniqueClientIds = new Set(snapshot.docs.map(doc => doc.data().userId));
+      setStats(prev => ({ ...prev, totalClients: uniqueClientIds.size }));
+      setLoading(false);
+    }, (error) => {
+      console.error("Failed to fetch total clients stats", error);
+       setLoading(false);
+    });
+    
+    return () => {
+      unsubscribeBookings();
+      unsubscribeAllBookings();
+    }
   }, [user]);
   
   const statsCards = [

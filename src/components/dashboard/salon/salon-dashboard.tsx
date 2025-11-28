@@ -1,4 +1,3 @@
-
 'use client';
 
 import { SalonWelcomeHeader } from './salon-welcome-header';
@@ -8,7 +7,7 @@ import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useAuth } from '@/context/auth-context';
 import { useEffect, useState } from 'react';
-import { collection, query, where, getDocs, orderBy, limit, Timestamp } from "firebase/firestore";
+import { collection, query, where, Timestamp, onSnapshot } from "firebase/firestore";
 import { startOfDay, endOfDay } from 'date-fns';
 import { db } from '@/lib/firebase/config';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -62,54 +61,49 @@ export function SalonDashboard() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const fetchTodaysBookings = async () => {
-        if (!user || user.role !== 'salon') {
-             setIsLoading(false);
-            return;
-        };
-
-        try {
-            const today = new Date();
-            const startOfToday = startOfDay(today);
-            const endOfToday = endOfDay(today);
-
-            // Simplified query to avoid complex index
-            const q = query(
-                collection(db, "bookings"),
-                where("salonId", "==", user.uid),
-                where("date", ">=", startOfToday),
-                where("date", "<=", endOfToday)
-            );
-            
-            const querySnapshot = await getDocs(q);
-            const bookings: SalonBooking[] = [];
-            
-            for (const docSnapshot of querySnapshot.docs) {
-                const bookingData = { id: docSnapshot.id, ...docSnapshot.data() } as SalonBooking;
-                
-                // Fetch user data for each booking
-                const userDocQuery = query(collection(db, 'users'), where('uid', '==', bookingData.userId), limit(1));
-                const userDoc = await getDocs(userDocQuery);
-                
-                if (!userDoc.empty) {
-                    const userData = userDoc.docs[0].data();
-                    bookingData.userName = userData.name || userData.email.split('@')[0];
-                    bookingData.userEmail = userData.email;
-                }
-                bookings.push(bookingData);
-            }
-            // Sort by time string client-side
-            bookings.sort((a, b) => a.time.localeCompare(b.time));
-            setTodaysBookings(bookings);
-
-        } catch (error) {
-            console.error("Error fetching today's bookings:", error);
-        } finally {
-            setIsLoading(false);
-        }
+    if (!user || user.role !== 'salon') {
+      setIsLoading(false);
+      return;
     }
-    
-    fetchTodaysBookings();
+
+    const today = new Date();
+    const startOfToday = startOfDay(today);
+    const endOfToday = endOfDay(today);
+
+    const q = query(
+      collection(db, "bookings"),
+      where("salonId", "==", user.uid),
+      where("date", ">=", startOfToday),
+      where("date", "<=", endOfToday)
+    );
+
+    const unsubscribe = onSnapshot(q, async (querySnapshot) => {
+      const bookings: SalonBooking[] = [];
+      
+      for (const docSnapshot of querySnapshot.docs) {
+          const bookingData = { id: docSnapshot.id, ...docSnapshot.data() } as SalonBooking;
+          
+          // Fetch user data for each booking - consider caching or denormalizing for performance
+          const userDocRef = doc(db, 'users', bookingData.userId);
+          const userDocSnap = await getDoc(userDocRef);
+
+          if (userDocSnap.exists()) {
+              const userData = userDocSnap.data();
+              bookingData.userName = userData.name || userData.email.split('@')[0];
+              bookingData.userEmail = userData.email;
+          }
+          bookings.push(bookingData);
+      }
+      
+      bookings.sort((a, b) => a.time.localeCompare(b.time));
+      setTodaysBookings(bookings);
+      setIsLoading(false);
+    }, (error) => {
+        console.error("Error fetching today's bookings:", error);
+        setIsLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [user]);
 
   const showPendingApprovalAlert = user?.approved === false;

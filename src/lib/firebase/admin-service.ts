@@ -1,7 +1,6 @@
-
 'use server';
 
-import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch, onSnapshot } from "firebase/firestore";
 import { db } from "./config";
 
 export interface AdminUser {
@@ -42,19 +41,23 @@ function processUserDoc(doc: DocumentData): AdminUser {
     } as AdminUser;
 }
 
+// NOTE: These functions are now illustrative for onSnapshot usage.
+// In a real server component, you can't use hooks or continuous listeners.
+// You would need to set up a different architecture (e.g., streaming) for realtime updates.
+// For client components, using `onSnapshot` inside `useEffect` is the way.
 
 export async function getRecentUsers(count: number = 5): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"), limit(count));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(processUserDoc);
+    return querySnapshot.docs.map(doc => processUserDoc(doc));
 }
 
 export async function getAllUsers(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, orderBy("createdAt", "desc"));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(processUserDoc);
+    return querySnapshot.docs.map(doc => processUserDoc(doc));
 }
 
 export async function getUserByUid(uid: string): Promise<AdminUser | null> {
@@ -70,12 +73,10 @@ export async function getPendingSalons(): Promise<AdminUser[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("role", "==", "salon"), where("approved", "==", false));
     const querySnapshot = await getDocs(q);
-    return querySnapshot.docs.map(processUserDoc);
+    return querySnapshot.docs.map(doc => processUserDoc(doc));
 }
 
 async function getUserDocRefByUid(uid: string): Promise<DocumentData> {
-    // This function might be problematic if UID doesn't match doc ID.
-    // Assuming UID is the document ID for simplicity in admin actions.
     const docRef = doc(db, "users", uid);
     const docSnap = await getDoc(docRef);
     if (!docSnap.exists()) {
@@ -119,6 +120,7 @@ export async function getActiveSalons(): Promise<number> {
     return snapshot.data().count;
 }
 
+// This function can't be real-time on the server.
 export async function getPublicStats(): Promise<PublicStats> {
     try {
         const usersRef = collection(db, "users");
@@ -131,7 +133,6 @@ export async function getPublicStats(): Promise<PublicStats> {
         const salonsSnapshot = await getCountFromServer(salonsQuery);
         const totalSalons = salonsSnapshot.data().count;
 
-        // Placeholder for revenue calculation, as pricing is not in bookings yet
         const totalRevenue = 0;
 
         return {
@@ -141,16 +142,10 @@ export async function getPublicStats(): Promise<PublicStats> {
         };
     } catch (error) {
         console.error("Error fetching public stats:", error);
-        // Return zeroed stats on error
-        return {
-            totalCustomers: 0,
-            totalSalons: 0,
-            totalRevenue: 0,
-        };
+        return { totalCustomers: 0, totalSalons: 0, totalRevenue: 0 };
     }
 }
 
-// Admin function to get salons with pending profile changes
 export async function getPendingProfileApprovals(): Promise<any[]> {
     const usersRef = collection(db, "users");
     const q = query(usersRef, where("role", "==", "salon"), where("profileStatus", "==", "pending_changes"));
@@ -158,18 +153,15 @@ export async function getPendingProfileApprovals(): Promise<any[]> {
     
     return querySnapshot.docs.map(doc => {
         const data = doc.data();
-        // Return the main salon data but merge the pending data for the admin to review
         return { 
             id: doc.id,
             salonName: data.salonName,
             email: data.email,
-            ...data.pendingProfileData // Spread the pending data here
+            ...data.pendingProfileData
         };
     });
 }
 
-
-// Admin function to approve or reject profile changes
 export async function setProfileStatus(uid: string, status: 'approved' | 'rejected'): Promise<void> {
     const userDocRef = doc(db, "users", uid);
     const docSnap = await getDoc(userDocRef);
@@ -182,15 +174,13 @@ export async function setProfileStatus(uid: string, status: 'approved' | 'reject
     const batch = writeBatch(db);
 
     if (status === 'approved' && userData.pendingProfileData) {
-        // Merge pending data into the main document
         const approvedData = { ...userData.pendingProfileData };
         batch.update(userDocRef, approvedData);
     }
     
-    // Clear pending data and set the new status
     batch.update(userDocRef, {
         profileStatus: status,
-        pendingProfileData: null, // Clear the pending data field
+        pendingProfileData: null,
     });
     
     await batch.commit();

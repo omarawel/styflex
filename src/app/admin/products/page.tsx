@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from "react";
@@ -11,9 +10,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import Image from "next/image";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { getProducts, deleteProduct, type Product } from "@/lib/firebase/product-service";
+import { deleteProduct, type Product } from "@/lib/firebase/product-service";
 import { ProductForm } from "@/components/admin/product-form";
 import { Skeleton } from "@/components/ui/skeleton";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 function AdminProductsPageLoader() {
     return (
@@ -58,21 +59,25 @@ export default function AdminProductsPage() {
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const { toast } = useToast();
 
-    const fetchProducts = async () => {
-        try {
-            setLoading(true);
-            const fetchedProducts = await getProducts();
-            setProducts(fetchedProducts);
-        } catch (error) {
-            toast({ title: "Fehler", description: "Produkte konnten nicht geladen werden.", variant: "destructive" });
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        fetchProducts();
-    }, []);
+        const productsRef = collection(db, "products");
+        const q = query(productsRef, orderBy("createdAt", "desc"));
+        
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const fetchedProducts = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data(),
+                createdAt: doc.data().createdAt?.toDate().toISOString()
+            } as Product));
+            setProducts(fetchedProducts);
+            setLoading(false);
+        }, (error) => {
+            toast({ title: "Fehler", description: "Produkte konnten nicht geladen werden.", variant: "destructive" });
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
+    }, [toast]);
 
     const handleAddClick = () => {
         setSelectedProduct(null);
@@ -94,7 +99,6 @@ export default function AdminProductsPage() {
             try {
                 await deleteProduct(selectedProduct.id);
                 toast({ title: "Erfolg", description: "Produkt wurde gelöscht." });
-                fetchProducts(); // Refresh list
             } catch (error) {
                 toast({ title: "Fehler", description: "Produkt konnte nicht gelöscht werden.", variant: "destructive" });
             } finally {
@@ -106,7 +110,6 @@ export default function AdminProductsPage() {
 
     const handleFormSuccess = () => {
         setIsFormOpen(false);
-        fetchProducts();
     };
 
     if (loading) {

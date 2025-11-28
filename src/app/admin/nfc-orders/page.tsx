@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -6,12 +5,14 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CreditCard, MoreVertical } from "lucide-react";
+import { MoreVertical } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getNfcOrders, type NfcOrder } from '@/lib/firebase/nfc-order-service';
+import { type NfcOrder } from '@/lib/firebase/nfc-order-service';
 import Link from 'next/link';
+import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 
 function AdminNfcOrdersPageLoader() {
     return (
@@ -46,18 +47,23 @@ export default function AdminNfcOrdersPage() {
     const { toast } = useToast();
 
     useEffect(() => {
-        const fetchOrders = async () => {
-            try {
-                setLoading(true);
-                const fetchedOrders = await getNfcOrders();
-                setOrders(fetchedOrders);
-            } catch (error) {
-                toast({ title: "Fehler", description: "Bestellungen konnten nicht geladen werden.", variant: "destructive" });
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchOrders();
+        const ordersRef = collection(db, "nfcOrders");
+        const q = query(ordersRef, orderBy("createdAt", "desc"));
+
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const fetchedOrders = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data(),
+                createdAt: doc.data().createdAt?.toDate().toISOString() || new Date().toISOString(),
+            } as NfcOrder));
+            setOrders(fetchedOrders);
+            setLoading(false);
+        }, (error) => {
+            toast({ title: "Fehler", description: "Bestellungen konnten nicht geladen werden.", variant: "destructive" });
+            setLoading(false);
+        });
+
+        return () => unsubscribe();
     }, [toast]);
 
     if (loading) {

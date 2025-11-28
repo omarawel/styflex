@@ -1,17 +1,17 @@
-
 'use client';
 
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/language-context";
-import { useCart } from "@/context/cart-context";
 import Image from "next/image";
 import { useToast } from "@/hooks/use-toast";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import { useEffect, useState } from "react";
-import { getProducts, type Product } from "@/lib/firebase/product-service";
+import { type Product } from "@/lib/firebase/product-service";
 import { Skeleton } from "../ui/skeleton";
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
+import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 export function ShopSection() {
   const { t } = useLanguage();
@@ -22,23 +22,28 @@ export function ShopSection() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchProducts() {
-        try {
-            setLoading(true);
-            const fetchedProducts = await getProducts();
-            setProducts(fetchedProducts);
-        } catch (error) {
-            console.error("Failed to fetch products:", error);
-            toast({
-                title: "Fehler",
-                description: "Produkte konnten nicht geladen werden.",
-                variant: "destructive"
-            });
-        } finally {
-            setLoading(false);
-        }
-    }
-    fetchProducts();
+    const productsRef = collection(db, "products");
+    const q = query(productsRef, orderBy("createdAt", "desc"));
+    
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        const fetchedProducts = snapshot.docs.map(doc => ({
+            id: doc.id,
+            ...doc.data(),
+            createdAt: doc.data().createdAt?.toDate().toISOString()
+        } as Product));
+        setProducts(fetchedProducts);
+        setLoading(false);
+    }, (error) => {
+        console.error("Failed to fetch products:", error);
+        toast({
+            title: "Fehler",
+            description: "Produkte konnten nicht geladen werden.",
+            variant: "destructive"
+        });
+        setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [toast]);
 
 

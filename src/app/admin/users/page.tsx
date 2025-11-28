@@ -1,18 +1,18 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { AdminHeader } from "@/components/admin/admin-header";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { MoreVertical } from "lucide-react";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { getAllUsers, type AdminUser, toggleUserDisabledStatus } from "@/lib/firebase/admin-service";
+import { toggleUserDisabledStatus, type AdminUser } from "@/lib/firebase/admin-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { collection, onSnapshot, query, orderBy } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 function AdminUsersPageLoader() {
     return (
@@ -52,28 +52,27 @@ export default function AdminUsersPage() {
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
-    const fetchData = async () => {
-        try {
-            setLoading(true);
-            const allUsers = await getAllUsers();
+    useEffect(() => {
+        const usersRef = collection(db, "users");
+        const q = query(usersRef, orderBy("createdAt", "desc"));
+        
+        const unsubscribe = onSnapshot(q, (snapshot) => {
+            const allUsers = snapshot.docs.map(doc => ({...doc.data(), uid: doc.id } as AdminUser));
             setUsers(allUsers);
-        } catch (error) {
+            setLoading(false);
+        }, (error) => {
             console.error("Failed to fetch users:", error);
             toast({ title: "Fehler", description: "Benutzer konnten nicht geladen werden.", variant: "destructive" });
-        } finally {
             setLoading(false);
-        }
-    };
+        });
 
-    useEffect(() => {
-        fetchData();
-    }, []);
+        return () => unsubscribe();
+    }, [toast]);
 
     const handleToggleUserStatus = async (user: AdminUser) => {
         try {
             await toggleUserDisabledStatus(user.uid, !!user.disabled);
             toast({ title: "Erfolg", description: `Benutzerstatus wurde aktualisiert.` });
-            fetchData();
         } catch (error) {
             toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
         }

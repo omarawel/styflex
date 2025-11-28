@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
@@ -13,11 +12,12 @@ import { Input } from "@/components/ui/input";
 import { AdminHeader } from "@/components/admin/admin-header";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { getRecentUsers, getPendingSalons, approveSalon, rejectSalon, getTotalUsers, getActiveSalons, type AdminUser, getPendingProfileApprovals, toggleUserDisabledStatus } from "@/lib/firebase/admin-service";
-import { getRecentContactMessages, type ContactMessage } from "@/lib/firebase/contact-service";
+import { approveSalon, rejectSalon, toggleUserDisabledStatus, type AdminUser } from "@/lib/firebase/admin-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFeatureRequests, updateFeatureRequestStatus, type FeatureRequest } from "@/lib/firebase/feature-request-service";
+import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
+import { db } from "@/lib/firebase/config";
 
 function AdminDashboardPageLoader() {
     return (
@@ -64,50 +64,77 @@ function AdminDashboardPageLoader() {
 export default function AdminDashboardPage() {
     const [recentUsers, setRecentUsers] = useState<AdminUser[]>([]);
     const [pendingSalons, setPendingSalons] = useState<AdminUser[]>([]);
-    const [pendingProfiles, setPendingProfiles] = useState<AdminUser[]>([]);
+    const [pendingProfiles, setPendingProfiles] = useState<any[]>([]);
     const [totalUsers, setTotalUsers] = useState(0);
     const [activeSalons, setActiveSalons] = useState(0);
-    const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
+    const [contactMessages, setContactMessages] = useState<any[]>([]);
     const [featureRequests, setFeatureRequests] = useState<FeatureRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
 
-    const fetchData = async () => {
-        try {
-            setLoading(true);
-            const [users, salons, profiles, totalUsersCount, activeSalonsCount, messages, requests] = await Promise.all([
-                getRecentUsers(3),
-                getPendingSalons(),
-                getPendingProfileApprovals(),
-                getTotalUsers(),
-                getActiveSalons(),
-                getRecentContactMessages(50),
-                getFeatureRequests('pending'),
-            ]);
-            setRecentUsers(users);
-            setPendingSalons(salons);
-            setPendingProfiles(profiles);
-            setTotalUsers(totalUsersCount);
-            setActiveSalons(activeSalonsCount);
-            setContactMessages(messages);
-            setFeatureRequests(requests);
-        } catch (error) {
-            console.error("Failed to fetch admin data:", error);
-            toast({ title: "Fehler", description: "Daten konnten nicht geladen werden.", variant: "destructive" });
-        } finally {
-            setLoading(false);
-        }
-    };
-
     useEffect(() => {
-        fetchData();
-    }, []);
+        const listeners: (() => void)[] = [];
+        
+        const setupListener = (q: any, setter: React.Dispatch<React.SetStateAction<any>>, processor: Function) => {
+            const unsubscribe = onSnapshot(q, (snapshot) => {
+                const data = snapshot.docs.map(doc => processor(doc));
+                setter(data);
+                setLoading(false);
+            }, (error) => {
+                console.error("Failed to fetch data:", error);
+                toast({ title: "Fehler", description: "Daten konnten nicht geladen werden.", variant: "destructive" });
+                setLoading(false);
+            });
+            listeners.push(unsubscribe);
+        };
+
+        const setupCountListener = (q: any, setter: React.Dispatch<React.SetStateAction<any>>) => {
+             const unsubscribe = onSnapshot(q, (snapshot) => {
+                setter(snapshot.size);
+                setLoading(false);
+            }, (error) => {
+                console.error("Failed to fetch count:", error);
+                setLoading(false);
+            });
+            listeners.push(unsubscribe);
+        }
+
+        // Recent Users
+        const recentUsersQuery = query(collection(db, "users"), orderBy("createdAt", "desc"), limit(3));
+        setupListener(recentUsersQuery, setRecentUsers, (doc: any) => ({ ...doc.data(), uid: doc.id }));
+
+        // Pending Salons
+        const pendingSalonsQuery = query(collection(db, "users"), where("role", "==", "salon"), where("approved", "==", false));
+        setupListener(pendingSalonsQuery, setPendingSalons, (doc: any) => ({ ...doc.data(), uid: doc.id }));
+
+        // Pending Profile Approvals
+        const pendingProfilesQuery = query(collection(db, "users"), where("role", "==", "salon"), where("profileStatus", "==", "pending_changes"));
+        setupListener(pendingProfilesQuery, setPendingProfiles, (doc: any) => ({ ...doc.data().pendingProfileData, id: doc.id }));
+
+        // Total Users
+        const totalUsersQuery = collection(db, "users");
+        setupCountListener(totalUsersQuery, setTotalUsers);
+
+        // Active Salons
+        const activeSalonsQuery = query(collection(db, "users"), where("role", "==", "salon"), where("approved", "==", true));
+        setupCountListener(activeSalonsQuery, setActiveSalons);
+
+        // Contact Messages
+        const contactMessagesQuery = query(collection(db, "contactMessages"), orderBy("createdAt", "desc"), limit(50));
+        setupListener(contactMessagesQuery, setContactMessages, (doc: any) => ({ ...doc.data(), id: doc.id }));
+
+        // Feature Requests
+        const featureRequestsQuery = query(collection(db, "featureRequests"), where("status", "==", "pending"));
+        setupListener(featureRequestsQuery, setFeatureRequests, (doc: any) => ({ ...doc.data(), id: doc.id }));
+
+        return () => listeners.forEach(unsub => unsub());
+
+    }, [toast]);
     
     const handleApproveSalon = async (uid: string) => {
         try {
             await approveSalon(uid);
             toast({ title: "Erfolg", description: "Salon wurde genehmigt." });
-            fetchData(); // Refresh data
         } catch (error) {
             toast({ title: "Fehler", description: "Salon konnte nicht genehmigt werden.", variant: "destructive" });
         }
@@ -117,7 +144,6 @@ export default function AdminDashboardPage() {
         try {
             await rejectSalon(uid);
             toast({ title: "Erfolg", description: "Salon wurde abgelehnt." });
-            fetchData(); // Refresh data
         } catch (error) {
             toast({ title: "Fehler", description: "Salon konnte nicht abgelehnt werden.", variant: "destructive" });
         }
@@ -127,7 +153,6 @@ export default function AdminDashboardPage() {
         try {
             await updateFeatureRequestStatus(requestId, status);
             toast({ title: "Erfolg", description: `Anfrage wurde ${status === 'approved' ? 'genehmigt' : 'abgelehnt'}.` });
-            fetchData(); // Refresh data
         } catch (error) {
              toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
         }
@@ -137,7 +162,6 @@ export default function AdminDashboardPage() {
         try {
             await toggleUserDisabledStatus(user.uid, !!user.disabled);
             toast({ title: "Erfolg", description: `Benutzerstatus wurde aktualisiert.` });
-            fetchData();
         } catch (error) {
             toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
         }
@@ -414,7 +438,7 @@ export default function AdminDashboardPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {recentUsers.map(user => (
+                        {recentUsers.map((user: AdminUser) => (
                             <TableRow key={user.uid}>
                                 <TableCell>
                                     <div className="font-medium">{user.salonName || user.name || 'N/A'}</div>
