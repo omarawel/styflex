@@ -1,6 +1,10 @@
 
 export const translations = {
   de: {
+    // General
+    seeMore: 'Mehr sehen',
+    error: 'Fehler',
+
     // Header
     navLinks: [
       { href: '/about-us', label: 'Über Uns', auth: false },
@@ -25,9 +29,40 @@ export const translations = {
 
     // Language Switcher
     changeLanguage: 'Sprache ändern',
+    
+    // Auth Form
+    authLoginTitle: 'Login',
+    authRegisterTitle: 'Registrieren',
+    authForgotPasswordTitle: 'Passwort zurücksetzen',
+    authLoginDescription: 'Melde dich bei deinem Konto an.',
+    authRegisterDescription: 'Erstelle einen neuen Account.',
+    authForgotPasswordDescription: 'Geben Sie Ihre E-Mail-Adresse ein, um einen Link zum Zurücksetzen zu erhalten.',
+    authIAm: 'Ich bin ein',
+    customer: 'Kunde',
+    salon: 'Salon',
+    admin: 'Admin',
+    name: 'Name',
+    email: 'E-Mail',
+    password: 'Passwort',
+    authConfirmPassword: 'Passwort bestätigen',
+    authYourNamePlaceholder: 'Dein Name',
+    authEmailPlaceholder: 'deine@email.com',
+    authShowHidePassword: 'Passwort anzeigen/verbergen',
+    authAccept: 'Ich akzeptiere die',
+    authForgotPasswordLink: 'Passwort vergessen?',
+    authLoading: 'Wird geladen...',
+    authNoAccountLink: 'Noch keinen Account? Registrieren',
+    authHaveAccountLink: 'Bereits einen Account? Login',
+    authBackToLogin: 'Zurück zum Login',
+    authLoginSuccessTitle: 'Login erfolgreich',
+    authLoginSuccessDescription: 'Willkommen zurück!',
+    authRegisterSuccessTitle: 'Registrierung erfolgreich!',
+    authRegisterSuccessDescription: "Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Bitte überprüfen Sie Ihr Postfach (und den Spam-Ordner), um Ihr Konto zu aktivieren.",
+    authResetEmailSentTitle: "E-Mail zum Zurücksetzen gesendet",
+    authResetEmailSentDescription: "Bitte überprüfen Sie Ihr Postfach und auch Ihren Spam-Ordner.",
+    authPasswordMismatch: "Die Passwörter stimmen nicht überein.",
+    authAcceptTerms: "Bitte akzeptiere die AGB.",
 
-    // General
-    seeMore: 'Mehr sehen',
 
     // Hero Section
     heroTitle: 'Die innovative Software für Salons und Spas',
@@ -391,9 +426,6 @@ export const translations = {
     bookWithBinding: "Jetzt verbindlich buchen",
     bookingSuccessful: "Buchung erfolgreich!",
     bookingThanks: "Vielen Dank! Dein Termin ist bestätigt. Du erhältst in Kürze eine Bestätigungs-E-Mail.",
-    salon: "Salon",
-    service: "Dienstleistung",
-    date: "Datum",
     time: "Uhrzeit",
     newBooking: "Neue Buchung",
     cancelBooking: "Buchung abbrechen",
@@ -432,11 +464,9 @@ export const translations = {
     contactUs: 'Kontaktieren Sie uns',
     contactSubtitle: 'Hast du Fragen oder möchtest du mehr über StyFlex erfahren? Wir sind hier, um dir zu helfen!',
     contactDetails: 'Kontaktdaten',
-    email: 'E-Mail',
     phone: 'Telefon',
     address: 'Adresse',
     sendMessage: 'Sende uns eine Nachricht',
-    name: 'Name',
     message: 'Nachricht',
     send: 'Senden',
     
@@ -514,6 +544,10 @@ export const translations = {
 
   },
   en: {
+    // General
+    seeMore: 'See More',
+    error: 'Error',
+
     // Header
     navLinks: [
       { href: '/about-us', label: 'About Us', auth: false },
@@ -539,8 +573,38 @@ export const translations = {
     // Language Switcher
     changeLanguage: 'Change language',
     
-    // General
-    seeMore: 'See More',
+    // Auth Form
+    authLoginTitle: 'Login',
+    authRegisterTitle: 'Register',
+    authForgotPasswordTitle: 'Reset Password',
+    authLoginDescription: 'Log in to your account.',
+    authRegisterDescription: 'Create a new account.',
+    authForgotPasswordDescription: 'Enter your email address to receive a reset link.',
+    authIAm: 'I am a',
+    customer: 'Customer',
+    salon: 'Salon',
+    admin: 'Admin',
+    name: 'Name',
+    email: 'Email',
+    password: 'Password',
+    authConfirmPassword: 'Confirm Password',
+    authYourNamePlaceholder: 'Your Name',
+    authEmailPlaceholder: 'your@email.com',
+    authShowHidePassword: 'Show/Hide Password',
+    authAccept: 'I accept the',
+    authForgotPasswordLink: 'Forgot password?',
+    authLoading: 'Loading...',
+    authNoAccountLink: 'No account yet? Register',
+    authHaveAccountLink: 'Already have an account? Login',
+    authBackToLogin: 'Back to Login',
+    authLoginSuccessTitle: 'Login Successful',
+    authLoginSuccessDescription: 'Welcome back!',
+    authRegisterSuccessTitle: 'Registration Successful!',
+    authRegisterSuccessDescription: "We've sent you a confirmation email. Please check your inbox (and spam folder) to activate your account.",
+    authResetEmailSentTitle: "Reset email sent",
+    authResetEmailSentDescription: "Please check your inbox and also your spam folder.",
+    authPasswordMismatch: "The passwords do not match.",
+    authAcceptTerms: "Please accept the terms and conditions.",
 
     // Hero Section
     heroTitle: 'The Innovative Software for Salons and Spas',
@@ -903,9 +967,6 @@ export const translations = {
     bookWithBinding: "Book with obligation to pay",
     bookingSuccessful: "Booking successful!",
     bookingThanks: "Thank you! Your appointment is confirmed. You will receive a confirmation email shortly.",
-    salon: "Salon",
-    service: "Service",
-    date: "Date",
     time: "Time",
     newBooking: "New Booking",
     cancelBooking: "Cancel Booking",
@@ -944,11 +1005,9 @@ export const translations = {
     contactUs: 'Contact Us',
     contactSubtitle: 'Do you have questions or want to learn more about StyFlex? We are here to help you!',
     contactDetails: 'Contact Details',
-    email: 'Email',
     phone: 'Phone',
     address: 'Address',
     sendMessage: 'Send us a message',
-    name: 'Name',
     message: 'Message',
     send: 'Send',
     
@@ -1026,7 +1085,3 @@ export const translations = {
 };
 
 export type TranslationKey = keyof typeof translations.de;
-
-    
-
-    

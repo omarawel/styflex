@@ -13,6 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
+import { useLanguage } from '@/context/language-context';
 
 export function AuthForm() {
   const [authFlow, setAuthFlow] = useState<'login' | 'register' | 'forgotPassword'>('login');
@@ -28,6 +29,7 @@ export function AuthForm() {
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
+  const { t } = useLanguage();
 
   const redirectToDashboard = (userRole: string | undefined) => {
     if (userRole === 'admin') {
@@ -50,38 +52,38 @@ export function AuthForm() {
     try {
         if (authFlow === 'login') {
             const loggedInUser = await signIn(email, password);
-            toast({ title: "Login erfolgreich", description: "Willkommen zurück!" });
+            toast({ title: t('authLoginSuccessTitle'), description: t('authLoginSuccessDescription') });
             redirectToDashboard(loggedInUser.role);
         } else if (authFlow === 'register') {
             if (password !== confirmPassword) {
-                toast({ title: "Fehler", description: "Die Passwörter stimmen nicht überein.", variant: 'destructive' });
+                toast({ title: t('error'), description: t('authPasswordMismatch'), variant: 'destructive' });
                 setIsLoading(false);
                 return;
             }
             if (!agbAccepted) {
-                toast({ title: "Fehler", description: "Bitte akzeptiere die AGB.", variant: 'destructive' });
+                toast({ title: t('error'), description: t('authAcceptTerms'), variant: 'destructive' });
                 setIsLoading(false);
                 return;
             }
             await signUp(email, password, role, name);
             toast({ 
-                title: "Registrierung erfolgreich!", 
-                description: "Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Bitte überprüfen Sie Ihr Postfach (und den Spam-Ordner), um Ihr Konto zu aktivieren.",
+                title: t('authRegisterSuccessTitle'), 
+                description: t('authRegisterSuccessDescription'),
                 duration: 8000,
             });
             setAuthFlow('login'); // Switch to login view
         } else if (authFlow === 'forgotPassword') {
             await sendPasswordReset(email);
             toast({ 
-                title: "E-Mail zum Zurücksetzen gesendet", 
-                description: "Bitte überprüfen Sie Ihr Postfach und auch Ihren Spam-Ordner.",
+                title: t('authResetEmailSentTitle'), 
+                description: t('authResetEmailSentDescription'),
                 duration: 8000,
             });
             setAuthFlow('login');
         }
     } catch (error: any) {
       toast({
-        title: "Fehler",
+        title: t('error'),
         description: error.message,
         variant: 'destructive',
       });
@@ -95,15 +97,15 @@ export function AuthForm() {
   }
 
   const getTitle = () => {
-    if (authFlow === 'register') return 'Registrieren';
-    if (authFlow === 'forgotPassword') return 'Passwort zurücksetzen';
-    return 'Login';
+    if (authFlow === 'register') return t('authRegisterTitle');
+    if (authFlow === 'forgotPassword') return t('authForgotPasswordTitle');
+    return t('authLoginTitle');
   }
   
   const getDescription = () => {
-    if (authFlow === 'register') return 'Erstelle einen neuen Account.';
-    if (authFlow === 'forgotPassword') return 'Geben Sie Ihre E-Mail-Adresse ein, um einen Link zum Zurücksetzen zu erhalten.';
-    return 'Melde dich bei deinem Konto an.';
+    if (authFlow === 'register') return t('authRegisterDescription');
+    if (authFlow === 'forgotPassword') return t('authForgotPasswordDescription');
+    return t('authLoginDescription');
   }
 
   return (
@@ -119,28 +121,28 @@ export function AuthForm() {
           {authFlow === 'register' && (
             <>
                 <div className="space-y-2">
-                <Label>Ich bin ein</Label>
+                <Label>{t('authIAm')}</Label>
                 <RadioGroup defaultValue="customer" onValueChange={setRole} className="flex gap-4">
                     <div className="flex items-center space-x-2">
                     <RadioGroupItem value="customer" id="customer" />
-                    <Label htmlFor="customer">Kunde</Label>
+                    <Label htmlFor="customer">{t('customer')}</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                     <RadioGroupItem value="salon" id="salon" />
-                    <Label htmlFor="salon">Salon</Label>
+                    <Label htmlFor="salon">{t('salon')}</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                     <RadioGroupItem value="admin" id="admin" />
-                    <Label htmlFor="admin">Admin</Label>
+                    <Label htmlFor="admin">{t('admin')}</Label>
                     </div>
                 </RadioGroup>
                 </div>
                 <div className="space-y-2">
-                    <Label htmlFor="name">Name</Label>
+                    <Label htmlFor="name">{t('name')}</Label>
                     <Input
                     id="name"
                     type="text"
-                    placeholder="Dein Name"
+                    placeholder={t('authYourNamePlaceholder')}
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
@@ -149,11 +151,11 @@ export function AuthForm() {
             </>
           )}
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">{t('email')}</Label>
             <Input
               id="email"
               type="email"
-              placeholder="deine@email.com"
+              placeholder={t('authEmailPlaceholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -161,7 +163,7 @@ export function AuthForm() {
           </div>
           {authFlow !== 'forgotPassword' && (
             <div className="space-y-2 relative">
-                <Label htmlFor="password">Passwort</Label>
+                <Label htmlFor="password">{t('password')}</Label>
                 <Input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
@@ -178,7 +180,7 @@ export function AuthForm() {
                     onClick={() => setShowPassword(!showPassword)}
                 >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    <span className="sr-only">Passwort anzeigen/verbergen</span>
+                    <span className="sr-only">{t('authShowHidePassword')}</span>
                 </Button>
             </div>
           )}
@@ -186,7 +188,7 @@ export function AuthForm() {
           {authFlow === 'register' && (
             <>
               <div className="space-y-2 relative">
-                <Label htmlFor="confirm-password">Passwort bestätigen</Label>
+                <Label htmlFor="confirm-password">{t('authConfirmPassword')}</Label>
                 <Input
                   id="confirm-password"
                   type={showPassword ? 'text' : 'password'}
@@ -203,13 +205,13 @@ export function AuthForm() {
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                     <span className="sr-only">Passwort anzeigen/verbergen</span>
+                     <span className="sr-only">{t('authShowHidePassword')}</span>
                   </Button>
               </div>
               <div className="flex items-center space-x-2">
                 <Checkbox id="agb" checked={agbAccepted} onCheckedChange={(checked) => setAgbAccepted(!!checked)} />
                 <Label htmlFor="agb" className="text-sm font-normal">
-                  Ich akzeptiere die <Link href="/terms" className="underline hover:text-primary">AGB</Link>.
+                  {t('authAccept')} <Link href="/terms" className="underline hover:text-primary">{t('terms')}</Link>.
                 </Label>
               </div>
             </>
@@ -218,17 +220,14 @@ export function AuthForm() {
           {authFlow === 'login' && (
               <div className="text-right">
                   <Button type="button" variant="link" size="sm" className="p-0 h-auto" onClick={() => setAuthFlow('forgotPassword')}>
-                      Passwort vergessen?
+                      {t('authForgotPasswordLink')}
                   </Button>
               </div>
           )}
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading && 'Wird geladen...'}
-            {!isLoading && authFlow === 'login' && 'Login'}
-            {!isLoading && authFlow === 'register' && 'Registrieren'}
-            {!isLoading && authFlow === 'forgotPassword' && 'Link zum Zurücksetzen senden'}
+            {isLoading ? t('authLoading') : getTitle()}
           </Button>
           {authFlow === 'login' && (
             <Button
@@ -236,7 +235,7 @@ export function AuthForm() {
                 variant="link"
                 onClick={() => setAuthFlow('register')}
             >
-                Noch keinen Account? Registrieren
+                {t('authNoAccountLink')}
             </Button>
           )}
            {authFlow === 'register' && (
@@ -245,7 +244,7 @@ export function AuthForm() {
                 variant="link"
                 onClick={() => setAuthFlow('login')}
             >
-                Bereits einen Account? Login
+                {t('authHaveAccountLink')}
             </Button>
           )}
            {authFlow === 'forgotPassword' && (
@@ -254,7 +253,7 @@ export function AuthForm() {
                 variant="link"
                 onClick={() => setAuthFlow('login')}
             >
-                Zurück zum Login
+                {t('authBackToLogin')}
             </Button>
           )}
         </CardFooter>
@@ -262,5 +261,3 @@ export function AuthForm() {
     </Card>
   );
 }
-
-    
