@@ -1,4 +1,6 @@
 
+'use client';
+
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,8 +8,35 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { BadgePercent, Mail, Share2, Star, PlusCircle } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function MarketingPage() {
+  const [isSaving, setIsSaving] = useState(false);
+  const { toast } = useToast();
+
+  const handleSave = async (campaignName: string) => {
+    setIsSaving(true);
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    toast({
+      title: "Kampagne gespeichert!",
+      description: `Ihre "${campaignName}"-Kampagne wurde aktualisiert.`
+    });
+    setIsSaving(false);
+  };
+
+  const handleSendNewsletter = async () => {
+     setIsSaving(true);
+    // Simulate API call
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    toast({
+      title: "Newsletter versendet!",
+      description: "Ihr Newsletter wird an Ihre Abonnenten gesendet."
+    });
+    setIsSaving(false);
+  }
+
   return (
     <div className="p-4 md:p-8 space-y-8">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -15,7 +44,7 @@ export default function MarketingPage() {
             <h1 className="text-3xl font-bold">Marketing-Tools</h1>
             <p className="text-muted-foreground">Steigern Sie Ihre Reichweite und Kundenbindung.</p>
         </div>
-        <Button>
+        <Button onClick={() => toast({ title: "In Kürze verfügbar", description: "Die Erstellung neuer Kampagnen wird bald möglich sein."})}>
             <PlusCircle className="mr-2 h-4 w-4" /> Neue Kampagne erstellen
         </Button>
       </div>
@@ -50,7 +79,9 @@ export default function MarketingPage() {
                 <Switch id="discount-active" />
                 <Label htmlFor="discount-active">Aktion aktivieren</Label>
             </div>
-            <Button>Speichern</Button>
+            <Button onClick={() => handleSave("Rabattaktion")} disabled={isSaving}>
+                {isSaving ? "Speichern..." : "Speichern"}
+            </Button>
           </CardFooter>
         </Card>
 
@@ -73,7 +104,9 @@ export default function MarketingPage() {
             </div>
           </CardContent>
            <CardFooter>
-            <Button className="w-full">Newsletter versenden</Button>
+            <Button className="w-full" onClick={handleSendNewsletter} disabled={isSaving}>
+                {isSaving ? "Wird gesendet..." : "Newsletter versenden"}
+            </Button>
           </CardFooter>
         </Card>
       </div>
@@ -109,6 +142,11 @@ export default function MarketingPage() {
                         <Label htmlFor="loyalty-active">Aktiviert</Label>
                     </div>
                 </CardContent>
+                 <CardFooter className="pt-4 flex justify-end">
+                    <Button onClick={() => handleSave("Treueprogramm")} disabled={isSaving}>
+                        {isSaving ? "Speichern..." : "Speichern"}
+                    </Button>
+                </CardFooter>
             </Card>
        </div>
     </div>

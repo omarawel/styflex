@@ -9,7 +9,7 @@ import { MoreVertical } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { type NfcOrder } from '@/lib/firebase/nfc-order-service';
+import { type NfcOrder, updateNfcOrderStatus, deleteNfcOrder } from '@/lib/firebase/nfc-order-service';
 import Link from 'next/link';
 import { collection, onSnapshot, query, orderBy } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
@@ -65,6 +65,24 @@ export default function AdminNfcOrdersPage() {
 
         return () => unsubscribe();
     }, [toast]);
+    
+    const handleUpdateStatus = async (orderId: string, status: 'pending' | 'completed') => {
+        try {
+            await updateNfcOrderStatus(orderId, status);
+            toast({ title: "Erfolg", description: "Bestellstatus wurde aktualisiert." });
+        } catch (error) {
+            toast({ title: "Fehler", description: "Status konnte nicht aktualisiert werden.", variant: "destructive" });
+        }
+    };
+    
+    const handleDeleteOrder = async (orderId: string) => {
+        try {
+            await deleteNfcOrder(orderId);
+            toast({ title: "Erfolg", description: "Bestellung wurde gelöscht." });
+        } catch (error) {
+            toast({ title: "Fehler", description: "Bestellung konnte nicht gelöscht werden.", variant: "destructive" });
+        }
+    };
 
     if (loading) {
         return <AdminNfcOrdersPageLoader />;
@@ -127,11 +145,18 @@ export default function AdminNfcOrdersPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
-                        <DropdownMenuItem>Als abgeschlossen markieren</DropdownMenuItem>
+                        <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'completed')} disabled={order.status === 'completed'}>
+                          Als abgeschlossen markieren
+                        </DropdownMenuItem>
+                         <DropdownMenuItem onClick={() => handleUpdateStatus(order.id, 'pending')} disabled={order.status === 'pending'}>
+                          Als ausstehend markieren
+                        </DropdownMenuItem>
                         <DropdownMenuItem asChild>
                             <Link href={`/admin/users/${order.userId}`}>Kundenprofil ansehen</Link>
                         </DropdownMenuItem>
-                         <DropdownMenuItem className="text-destructive">Bestellung löschen</DropdownMenuItem>
+                         <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteOrder(order.id)}>
+                            Bestellung löschen
+                        </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </TableCell>

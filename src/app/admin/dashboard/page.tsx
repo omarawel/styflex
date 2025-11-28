@@ -18,6 +18,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { getFeatureRequests, updateFeatureRequestStatus, type FeatureRequest } from "@/lib/firebase/feature-request-service";
 import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
+import { getSettings, updateSettings } from "@/lib/firebase/settings-service";
 
 function AdminDashboardPageLoader() {
     return (
@@ -71,6 +72,10 @@ export default function AdminDashboardPage() {
     const [featureRequests, setFeatureRequests] = useState<FeatureRequest[]>([]);
     const [loading, setLoading] = useState(true);
     const { toast } = useToast();
+    const [maintenanceMode, setMaintenanceMode] = useState(false);
+    const [announcement, setAnnouncement] = useState('');
+    const [isSavingSettings, setIsSavingSettings] = useState(false);
+
 
     useEffect(() => {
         const listeners: (() => void)[] = [];
@@ -126,6 +131,19 @@ export default function AdminDashboardPage() {
         // Feature Requests
         const featureRequestsQuery = query(collection(db, "featureRequests"), where("status", "==", "pending"));
         setupListener(featureRequestsQuery, setFeatureRequests, (doc: any) => ({ ...doc.data(), id: doc.id }));
+        
+        // Settings
+        const settingsRef = collection(db, "settings");
+        const generalSettingsQuery = query(settingsRef, where("id", "==", "general"));
+        const unsubSettings = onSnapshot(generalSettingsQuery, (snapshot) => {
+            if (!snapshot.empty) {
+                const settingsData = snapshot.docs[0].data();
+                setMaintenanceMode(settingsData.maintenanceMode || false);
+                setAnnouncement(settingsData.announcement || '');
+            }
+        });
+        listeners.push(unsubSettings);
+
 
         return () => listeners.forEach(unsub => unsub());
 
@@ -166,6 +184,29 @@ export default function AdminDashboardPage() {
             toast({ title: "Fehler", description: "Aktion konnte nicht ausgeführt werden.", variant: "destructive" });
         }
     }
+    
+    const handleSaveSettings = async () => {
+        setIsSavingSettings(true);
+        try {
+            await updateSettings({
+                maintenanceMode,
+                announcement,
+            });
+            toast({
+                title: "Gespeichert!",
+                description: "Die Plattform-Einstellungen wurden aktualisiert.",
+            });
+        } catch (error) {
+            toast({
+                title: "Fehler",
+                description: "Einstellungen konnten nicht gespeichert werden.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsSavingSettings(false);
+        }
+    };
+
 
     if (loading) {
         return <AdminDashboardPageLoader />;
@@ -327,15 +368,26 @@ export default function AdminDashboardPage() {
                         Schaltet die Seite für Benutzer vorübergehend ab.
                     </span>
                 </Label>
-                <Switch id="maintenance-mode" />
+                <Switch 
+                    id="maintenance-mode" 
+                    checked={maintenanceMode}
+                    onCheckedChange={setMaintenanceMode}
+                />
             </div>
              <div className="space-y-2">
               <Label htmlFor="announcement">Globale Ankündigung (optional)</Label>
-              <Input id="announcement" placeholder="z.B. Geplante Wartung am Sonntag um 2 Uhr." />
+              <Input 
+                id="announcement"
+                placeholder="z.B. Geplante Wartung am Sonntag um 2 Uhr."
+                value={announcement}
+                onChange={(e) => setAnnouncement(e.target.value)}
+              />
             </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full">Einstellungen speichern</Button>
+            <Button className="w-full" onClick={handleSaveSettings} disabled={isSavingSettings}>
+              {isSavingSettings ? 'Wird gespeichert...' : 'Einstellungen speichern'}
+            </Button>
           </CardFooter>
         </Card>
 

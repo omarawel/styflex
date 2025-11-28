@@ -2,15 +2,17 @@
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Calendar, Clock, Tag, Star } from "lucide-react";
+import { Calendar, Clock, Tag, Star, Trash2 } from "lucide-react";
 import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
-import { collection, query, where, onSnapshot, orderBy, type Timestamp } from "firebase/firestore";
+import { collection, query, where, onSnapshot, orderBy, type Timestamp, doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ReviewForm } from "@/components/styflex/review-form";
+import { useToast } from "@/hooks/use-toast";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 interface Booking {
   id: string;
@@ -20,14 +22,16 @@ interface Booking {
   date: Timestamp;
   time: string;
   isReviewed?: boolean;
+  status: 'confirmed' | 'cancelled';
 }
 
 export default function BookingsPage() {
-  const { user, loading } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoadingBookings, setIsLoadingBookings] = useState(true);
   const [isReviewFormOpen, setIsReviewFormOpen] = useState(false);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+  const { toast } = useToast();
 
   const fetchBookings = async () => {
     if (user) {
@@ -57,7 +61,6 @@ export default function BookingsPage() {
     const unsubscribe = fetchBookings();
     
     return () => {
-        // This is a Promise<() => void | undefined>, so we handle it like this
         unsubscribe?.then(unsub => unsub?.());
     };
   }, [user, loading]);
@@ -71,6 +74,26 @@ export default function BookingsPage() {
     setIsReviewFormOpen(false);
     // No need to call fetchBookings, onSnapshot will handle it
   }
+
+  const handleCancelBooking = async (bookingId: string) => {
+    try {
+      const bookingRef = doc(db, "bookings", bookingId);
+      await updateDoc(bookingRef, { status: 'cancelled' });
+      
+      const userSub = user?.subscription;
+      if (user && userSub) {
+          const userRef = doc(db, 'users', user.uid);
+          await updateDoc(userRef, {
+              'subscription.remainingServices': userSub.remainingServices + 1
+          });
+          await refreshUser();
+      }
+
+      toast({ title: "Erfolg", description: "Ihr Termin wurde storniert." });
+    } catch (error) {
+      toast({ title: "Fehler", description: "Ihr Termin konnte nicht storniert werden.", variant: "destructive" });
+    }
+  };
 
   if (loading || isLoadingBookings) {
      return (
@@ -136,11 +159,15 @@ export default function BookingsPage() {
                 {bookings.map(booking => {
                   const bookingDate = new Date(booking.date.seconds * 1000);
                   const isPast = bookingDate < new Date();
+                  const isCancelled = booking.status === 'cancelled';
                   
                   return (
-                    <Card key={booking.id}>
+                    <Card key={booking.id} className={isCancelled ? "opacity-60" : ""}>
                       <CardHeader>
-                        <h2 className="text-xl font-bold">{booking.salon}</h2>
+                        <div className="flex justify-between items-center">
+                            <h2 className="text-xl font-bold">{booking.salon}</h2>
+                            {isCancelled && <Badge variant="destructive">Storniert</Badge>}
+                        </div>
                         <p className="text-muted-foreground">
                             {bookingDate.toLocaleDateString('de-DE', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
                         </p>
@@ -155,7 +182,7 @@ export default function BookingsPage() {
                               <span>{booking.time}</span>
                           </div>
                           <div className="flex justify-end gap-2 mt-4">
-                              {isPast && (
+                              {isPast && !isCancelled && (
                                 booking.isReviewed ? (
                                     <Button variant="outline" disabled>Bewertet</Button>
                                 ) : (
@@ -165,7 +192,25 @@ export default function BookingsPage() {
                                     </Button>
                                 )
                               )}
-                              <Button variant="destructive">Stornieren</Button>
+                              {!isPast && !isCancelled && (
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button variant="destructive">Stornieren</Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Termin stornieren?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                Sind Sie sicher, dass Sie diesen Termin stornieren möchten? Eine Basisleistung wird Ihrem Konto wieder gutgeschrieben.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Abbrechen</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleCancelBooking(booking.id)}>Stornierung bestätigen</AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                              )}
                           </div>
                       </CardContent>
                     </Card>

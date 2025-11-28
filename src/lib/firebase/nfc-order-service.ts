@@ -1,7 +1,7 @@
 
 'use server';
 
-import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, DocumentData, Timestamp } from "firebase/firestore";
+import { collection, addDoc, serverTimestamp, getDocs, query, orderBy, DocumentData, Timestamp, doc, updateDoc, deleteDoc } from "firebase/firestore";
 import { db } from "./config";
 
 interface ShippingAddress {
@@ -59,4 +59,14 @@ export async function getNfcOrders(): Promise<NfcOrder[]> {
         console.error("Error fetching NFC orders:", error);
         return [];
     }
+}
+
+export async function updateNfcOrderStatus(orderId: string, status: 'pending' | 'completed'): Promise<void> {
+    const orderRef = doc(db, "nfcOrders", orderId);
+    await updateDoc(orderRef, { status });
+}
+
+export async function deleteNfcOrder(orderId: string): Promise<void> {
+    const orderRef = doc(db, "nfcOrders", orderId);
+    await deleteDoc(orderRef);
 }
