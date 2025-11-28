@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -18,6 +19,7 @@ export function AuthForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [name, setName] = useState('');
   const [role, setRole] = useState('customer');
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -61,7 +63,7 @@ export function AuthForm() {
                 setIsLoading(false);
                 return;
             }
-            await signUp(email, password, role);
+            await signUp(email, password, role, name);
             toast({ 
                 title: "Registrierung erfolgreich!", 
                 description: "Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Bitte überprüfen Sie Ihr Postfach (und den Spam-Ordner), um Ihr Konto zu aktivieren.",
@@ -115,23 +117,36 @@ export function AuthForm() {
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-4">
           {authFlow === 'register' && (
-            <div className="space-y-2">
-              <Label>Ich bin ein</Label>
-              <RadioGroup defaultValue="customer" onValueChange={setRole} className="flex gap-4">
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="customer" id="customer" />
-                  <Label htmlFor="customer">Kunde</Label>
+            <>
+                <div className="space-y-2">
+                <Label>Ich bin ein</Label>
+                <RadioGroup defaultValue="customer" onValueChange={setRole} className="flex gap-4">
+                    <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="customer" id="customer" />
+                    <Label htmlFor="customer">Kunde</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="salon" id="salon" />
+                    <Label htmlFor="salon">Salon</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="admin" id="admin" />
+                    <Label htmlFor="admin">Admin</Label>
+                    </div>
+                </RadioGroup>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="salon" id="salon" />
-                  <Label htmlFor="salon">Salon</Label>
+                <div className="space-y-2">
+                    <Label htmlFor="name">Name</Label>
+                    <Input
+                    id="name"
+                    type="text"
+                    placeholder="Dein Name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    required
+                    />
                 </div>
-                 <div className="flex items-center space-x-2">
-                  <RadioGroupItem value="admin" id="admin" />
-                  <Label htmlFor="admin">Admin</Label>
-                </div>
-              </RadioGroup>
-            </div>
+            </>
           )}
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
@@ -247,3 +262,5 @@ export function AuthForm() {
     </Card>
   );
 }
+
+    

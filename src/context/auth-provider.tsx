@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, ReactNode } from 'react';
@@ -64,7 +65,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [setUser, setLoading]);
 
 
-  const signUp = async (email: string, pass: string, role: string) => {
+  const signUp = async (email: string, pass: string, role: string, name: string) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
     const firebaseUser = userCredential.user;
     
@@ -72,6 +73,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     let userData: any = {
       uid: firebaseUser.uid,
       email: firebaseUser.email,
+      name: name,
       role: role,
       createdAt: serverTimestamp(),
     };
@@ -114,48 +116,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const currentUser = useAuthStore.getState().user;
     if (!currentUser) throw new Error("User not authenticated");
     
-    let updateData: any = {
-      onboardingCompleted: true,
-    };
-    
-    // For customers, structure the profile data correctly
-    if (currentUser.role === 'customer') {
-      const { selectedPlan, ...profileInfo } = data;
-      updateData = { ...updateData, ...profileInfo };
-
-      // If a plan was selected during customer onboarding, set up the subscription object
-      if (selectedPlan) {
-          const plan = selectedPlan.toLowerCase();
-          let remainingServices = 0;
-          if (plan === 'basic') remainingServices = 1;
-          if (plan === 'premium') remainingServices = 2;
-          if (plan === 'pro') remainingServices = 3;
-
-          const renewalDate = new Date();
-          renewalDate.setMonth(renewalDate.getMonth() + 1);
-
-          updateData.subscription = {
-              plan: plan,
-              remainingServices: remainingServices,
-              renewalDate: renewalDate.toISOString(),
-              stripeSubscriptionId: `sub_mock_${Date.now()}` // Mock ID
-          }
-      }
-    }
-    // For salons, structure the data differently
-    else if (currentUser.role === 'salon') {
-        const { services, ...profileData } = data;
-        updateData = { ...updateData, ...profileData };
-    }
+    const { services, ...profileData } = data;
+    const updateData = { ...profileData, onboardingCompleted: true };
     
     const userDocRef = doc(db, "users", currentUser.uid);
 
-    // If it's a salon, also handle the services subcollection in a batch
-    if (currentUser.role === 'salon' && data.services) {
+    if (currentUser.role === 'salon' && services) {
         const batch = writeBatch(db);
         batch.update(userDocRef, updateData);
 
-        const serviceNames = data.services.split(',').map((s: string) => s.trim()).filter(Boolean);
+        const serviceNames = services.split(',').map((s: string) => s.trim()).filter(Boolean);
         for (const name of serviceNames) {
             const serviceDocRef = doc(collection(db, "users", currentUser.uid, "services"));
             batch.set(serviceDocRef, {
@@ -168,7 +138,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await batch.commit();
 
     } else {
-        // For customers or salons without services in onboarding
         await updateDoc(userDocRef, updateData);
     }
 
@@ -196,3 +165,5 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     </AuthContext.Provider>
   );
 };
+
+    

@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useContext, useEffect } from 'react';
@@ -79,7 +80,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 export interface AuthContextType {
   user: AuthUser | null;
   loading: boolean;
-  signUp: (email: string, pass: string, role: string) => Promise<any>;
+  signUp: (email: string, pass: string, role: string, name: string) => Promise<any>;
   signIn: (email: string, pass: string) => Promise<AuthUser>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
@@ -101,3 +102,5 @@ export const useAuth = () => {
 
 // Expose the store's getState method for direct, non-reactive access.
 useAuth.getState = useAuthStore.getState;
+
+    
