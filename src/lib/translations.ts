@@ -242,7 +242,7 @@ export const translations = {
       {
         title: "Barber",
         description: "Für Barbershops, die moderne Buchungslösungen suchen.",
-        imgSrc: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxCYXJiZXJzaG9wJTIwfGVufDB8fHx8MTc2NDMzMjQ0OXww&ixlib=rb-4.1.0&q=80&w=1080",
+        imgSrc: "https://images.unsplash.com/photo-1621605815971-fbc58d6e1093?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxCYXJiZXJzaG9wfGVufDB8fHx8MTc2NDMzMjU1NHww&ixlib=rb-4.1.0&q=80&w=1080",
         hint: "barber shop",
         href: "/for-barbers"
       },
@@ -784,7 +784,7 @@ export const translations = {
       {
         title: "Barber",
         description: "For barbershops looking for modern booking solutions.",
-        imgSrc: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxCYXJiZXJzaG9wJTIwfGVufDB8fHx8MTc2NDMzMjQ0OXww&ixlib=rb-4.1.0&q=80&w=1080",
+        imgSrc: "https://images.unsplash.com/photo-1621605815971-fbc58d6e1093?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxCYXJiZXJzaG9wfGVufDB8fHx8MTc2NDMzMjU1NHww&ixlib=rb-4.1.0&q=80&w=1080",
         hint: "barber shop",
         href: "/for-barbers"
       },
