@@ -8,6 +8,7 @@ import {
   signInWithEmailAndPassword,
   signOut,
   sendPasswordResetEmail,
+  sendEmailVerification,
   type User,
 } from 'firebase/auth';
 import { app, db } from '@/lib/firebase/config';
@@ -77,7 +78,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     if (role === 'admin') {
       userDocRef = doc(db, 'admins', firebaseUser.uid);
-      // specific admin data if any
     } else {
       userDocRef = doc(db, 'users', firebaseUser.uid);
       userData.onboardingCompleted = false;
@@ -88,15 +88,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     await setDoc(userDocRef, userData);
+    await sendEmailVerification(firebaseUser);
 
-    const userWithData: AuthUser = { ...firebaseUser, ...userData };
-    setUser(userWithData);
+    // Sign out the user immediately so they have to log in after verification
+    await signOut(auth);
+    setUser(null);
 
     return userCredential;
   };
 
   const signIn = async (email: string, pass: string): Promise<AuthUser> => {
     const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+    if (!userCredential.user.emailVerified) {
+        throw new Error("Bitte bestätigen Sie Ihre E-Mail-Adresse, bevor Sie sich anmelden.");
+    }
     const userWithData = await fetchUserData(userCredential.user);
     return userWithData;
   };

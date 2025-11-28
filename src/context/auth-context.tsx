@@ -52,6 +52,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     refreshUser: async () => {
         const currentUser = auth.currentUser;
         if (currentUser) {
+            await currentUser.reload(); // Reload user to get latest emailVerified status
+            if (!currentUser.emailVerified) {
+                set({ user: null, loading: false });
+                return;
+            }
             set({ loading: true });
             const userDocRef = doc(db, 'users', currentUser.uid);
             const userDoc = await getDoc(userDocRef);

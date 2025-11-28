@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -37,7 +36,7 @@ export function AuthForm() {
   };
 
   useEffect(() => {
-    if (user && pathname.startsWith('/auth')) {
+    if (user && user.emailVerified && pathname.startsWith('/auth')) {
       redirectToDashboard(user.role);
     }
   }, [user, router, pathname]);
@@ -63,8 +62,12 @@ export function AuthForm() {
                 return;
             }
             await signUp(email, password, role);
-            toast({ title: "Registrierung erfolgreich", description: "Willkommen! Lass uns dein Profil einrichten." });
-            router.push('/dashboard');
+            toast({ 
+                title: "Registrierung erfolgreich!", 
+                description: "Wir haben Ihnen eine Bestätigungs-E-Mail gesendet. Bitte überprüfen Sie Ihr Postfach (und den Spam-Ordner), um Ihr Konto zu aktivieren.",
+                duration: 8000,
+            });
+            setAuthFlow('login'); // Switch to login view
         } else if (authFlow === 'forgotPassword') {
             await sendPasswordReset(email);
             toast({ 
@@ -84,7 +87,7 @@ export function AuthForm() {
     }
   };
   
-  if (user && pathname.startsWith('/auth')) {
+  if (user && user.emailVerified && pathname.startsWith('/auth')) {
     return null;
   }
 
