@@ -16,15 +16,24 @@ export function ServiceCategories() {
 
   useEffect(() => {
     async function fetchCategories() {
-      const imagesData = await getHomepageImages();
-      const fetchedCategories = imagesData?.serviceCategories?.images || t('serviceCategoriesList');
-      setCategories(fetchedCategories);
-      setLoading(false);
+      try {
+        const imagesData = await getHomepageImages();
+        // Fallback to translations if DB is empty for this section
+        const fetchedCategories = imagesData?.serviceCategories?.images || t('serviceCategoriesList');
+        setCategories(fetchedCategories);
+      } catch (error) {
+        console.error("Failed to fetch service categories, using fallback.", error);
+        // Ensure fallback on error
+        setCategories(t('serviceCategoriesList'));
+      } finally {
+        setLoading(false);
+      }
     }
     fetchCategories();
   }, [t]);
 
   const allCategories = categories.map(cat => ({
+    id: cat.id || cat.title, // Use id if available, otherwise title as key
     name: cat.title,
     imgSrc: cat.imgSrc,
     hint: cat.hint,
@@ -54,8 +63,8 @@ export function ServiceCategories() {
           {loading ? (
             [...Array(4)].map((_, i) => <Skeleton key={i} className="w-full h-48 rounded-2xl" />)
           ) : (
-            filteredCategories.map((category: {name: string, imgSrc: string, hint: string}) => (
-              <Link href={`/#salons?search=${encodeURIComponent(category.name)}`} key={category.name} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
+            filteredCategories.map((category: {id: string, name: string, imgSrc: string, hint: string}) => (
+              <Link href={`/#salons?search=${encodeURIComponent(category.name)}`} key={category.id} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
                 <Image src={category.imgSrc} alt={category.name} width={300} height={250} data-ai-hint={category.hint} className="w-full h-48 object-cover" />
                 <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
                   <p className="text-white text-xl font-bold">{category.name}</p>
