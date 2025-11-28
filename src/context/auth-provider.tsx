@@ -22,9 +22,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { user, loading, setUser, setLoading, refreshUser } = useAuthStore();
 
   const fetchUserData = async (firebaseUser: User): Promise<AuthUser> => {
-    const userDocRef = doc(db, 'users', firebaseUser.uid);
-    const userDoc = await getDoc(userDocRef);
+    let userDocRef = doc(db, 'users', firebaseUser.uid);
+    let userDoc = await getDoc(userDocRef);
     let userWithData: AuthUser;
+
     if (userDoc.exists()) {
         const userData = userDoc.data();
         userWithData = { 
@@ -33,7 +34,19 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             role: userData.role || 'customer',
         };
     } else {
-        userWithData = { ...firebaseUser, role: 'customer' };
+        // If not in 'users', check 'admins'
+        userDocRef = doc(db, 'admins', firebaseUser.uid);
+        userDoc = await getDoc(userDocRef);
+        if (userDoc.exists()) {
+            const adminData = userDoc.data();
+            userWithData = {
+                ...firebaseUser,
+                ...adminData,
+                role: 'admin',
+            }
+        } else {
+            userWithData = { ...firebaseUser, role: 'customer' };
+        }
     }
     setUser(userWithData);
     return userWithData;
@@ -56,17 +69,24 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
     const firebaseUser = userCredential.user;
     
-    const userDocRef = doc(db, 'users', firebaseUser.uid);
-    const userData: any = {
+    let userDocRef;
+    let userData: any = {
       uid: firebaseUser.uid,
       email: firebaseUser.email,
       role: role,
-      onboardingCompleted: false,
       createdAt: serverTimestamp(),
     };
-    if (role === 'salon') {
-      userData.approved = false;
-      userData.profileStatus = 'approved'; // Start with an approved (empty) profile
+
+    if (role === 'admin') {
+      userDocRef = doc(db, 'admins', firebaseUser.uid);
+      // specific admin data if any
+    } else {
+      userDocRef = doc(db, 'users', firebaseUser.uid);
+      userData.onboardingCompleted = false;
+      if (role === 'salon') {
+        userData.approved = false;
+        userData.profileStatus = 'approved';
+      }
     }
 
     setDoc(userDocRef, userData).catch(error => {
