@@ -122,6 +122,10 @@ export function AuthForm() {
                   <RadioGroupItem value="salon" id="salon" />
                   <Label htmlFor="salon">Salon</Label>
                 </div>
+                 <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="admin" id="admin" />
+                  <Label htmlFor="admin">Admin</Label>
+                </div>
               </RadioGroup>
             </div>
           )}
