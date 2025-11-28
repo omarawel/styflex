@@ -12,7 +12,41 @@ import { getHomepageImages, updateHomepageImages } from "@/lib/firebase/homepage
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
 
-const initialSectionsData = {
+export type ImageType = { id: string; title: string; alt?: string; imgSrc: string; hint: string };
+
+type ImageSection = {
+    title: string;
+    images: ImageType[];
+    description?: undefined;
+    groups?: undefined;
+}
+
+type GroupedImageSection = {
+    title: string;
+    description: string;
+    groups: {
+        title: string;
+        images: ImageType[];
+    }[];
+    images?: undefined;
+}
+
+type SectionsType = {
+    logo: ImageSection;
+    hero: ImageSection;
+    serviceCategories: ImageSection;
+    featuredSalons: ImageSection;
+    trendingAndNew: GroupedImageSection;
+    platform: ImageSection;
+    industryChoice: ImageSection;
+    payments: ImageSection;
+    vip: ImageSection;
+    shop: ImageSection;
+    premierSalons: ImageSection;
+};
+
+
+const initialSectionsData: SectionsType = {
   logo: {
     title: "Logo",
     images: [
@@ -109,9 +143,6 @@ const initialSectionsData = {
       ]
   }
 };
-
-export type ImageType = { id: string; title: string; alt?: string; imgSrc: string; hint: string };
-type SectionsType = typeof initialSectionsData;
 
 
 function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => void; }) {
@@ -214,7 +245,7 @@ export default function AdminHomepageImagesPage() {
         const data = await getHomepageImages();
         // A simple merge to ensure new sections from code are added if not in DB
         if (data) {
-            const mergedData = { ...initialSectionsData, ...data };
+            const mergedData = { ...initialSectionsData, ...data as Partial<SectionsType> };
             setSections(mergedData);
         } else {
             setSections(initialSectionsData);
@@ -234,7 +265,7 @@ export default function AdminHomepageImagesPage() {
       handleStateChange(prevSections => {
           const newSections = JSON.parse(JSON.stringify(prevSections));
           for (const key in newSections) {
-              const section = newSections[key as keyof SectionsType];
+              const section = newSections[key as keyof SectionsType] as ImageSection | GroupedImageSection;
               if (section.images) {
                   const imageIndex = section.images.findIndex((img: ImageType) => img.id === id);
                   if (imageIndex > -1) { (section.images[imageIndex] as any)[field] = value; return newSections; }
@@ -269,7 +300,7 @@ export default function AdminHomepageImagesPage() {
         // Reload data from firebase to get the new URLs
         const updatedData = await getHomepageImages();
          if (updatedData) {
-            const mergedData = { ...initialSectionsData, ...updatedData };
+            const mergedData = { ...sections, ...updatedData as Partial<SectionsType> };
             setSections(mergedData);
         }
 
@@ -300,27 +331,27 @@ export default function AdminHomepageImagesPage() {
 
       <div className="space-y-8">
 
-        <SectionCard section={sections.logo} onSave={() => handleSave('logo')} isSaving={isSaving.logo}>
+        <SectionCard section={sections.logo} onSave={() => handleSave('logo')} isSaving={isSaving.logo || false}>
             <ImageCard image={sections.logo.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
 
-        <SectionCard section={sections.hero} onSave={() => handleSave('hero')} isSaving={isSaving.hero}>
+        <SectionCard section={sections.hero} onSave={() => handleSave('hero')} isSaving={isSaving.hero || false}>
             <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
         
-        <SectionCard section={sections.serviceCategories} onSave={() => handleSave('serviceCategories')} isSaving={isSaving.serviceCategories}>
+        <SectionCard section={sections.serviceCategories} onSave={() => handleSave('serviceCategories')} isSaving={isSaving.serviceCategories || false}>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
         
-        <SectionCard section={sections.featuredSalons} onSave={() => handleSave('featuredSalons')} isSaving={isSaving.featuredSalons}>
+        <SectionCard section={sections.featuredSalons} onSave={() => handleSave('featuredSalons')} isSaving={isSaving.featuredSalons || false}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
         
-        <SectionCard section={sections.trendingAndNew} onSave={() => handleSave('trendingAndNew')} isSaving={isSaving.trendingAndNew}>
+        <SectionCard section={sections.trendingAndNew} onSave={() => handleSave('trendingAndNew')} isSaving={isSaving.trendingAndNew || false}>
             {sections.trendingAndNew.groups.map(group => (
                 <div key={group.title} className="mb-8 last:mb-0">
                     <h3 className="text-lg font-semibold mb-4 border-b pb-2">{group.title}</h3>
@@ -331,31 +362,31 @@ export default function AdminHomepageImagesPage() {
             ))}
         </SectionCard>
         
-        <SectionCard section={sections.platform} onSave={() => handleSave('platform')} isSaving={isSaving.platform}>
+        <SectionCard section={sections.platform} onSave={() => handleSave('platform')} isSaving={isSaving.platform || false}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
         
-        <SectionCard section={sections.industryChoice} onSave={() => handleSave('industryChoice')} isSaving={isSaving.industryChoice}>
+        <SectionCard section={sections.industryChoice} onSave={() => handleSave('industryChoice')} isSaving={isSaving.industryChoice || false}>
              <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
 
-        <SectionCard section={sections.payments} onSave={() => handleSave('payments')} isSaving={isSaving.payments}>
+        <SectionCard section={sections.payments} onSave={() => handleSave('payments')} isSaving={isSaving.payments || false}>
              <ImageCard image={sections.payments.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
 
-        <SectionCard section={sections.vip} onSave={() => handleSave('vip')} isSaving={isSaving.vip}>
+        <SectionCard section={sections.vip} onSave={() => handleSave('vip')} isSaving={isSaving.vip || false}>
              <ImageCard image={sections.vip.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
         
-        <SectionCard section={sections.shop} onSave={() => handleSave('shop')} isSaving={isSaving.shop}>
+        <SectionCard section={sections.shop} onSave={() => handleSave('shop')} isSaving={isSaving.shop || false}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
         </SectionCard>
 
-        <SectionCard section={sections.premierSalons} onSave={() => handleSave('premierSalons')} isSaving={isSaving.premierSalons}>
+        <SectionCard section={sections.premierSalons} onSave={() => handleSave('premierSalons')} isSaving={isSaving.premierSalons || false}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
             </div>
@@ -365,5 +396,3 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
-
-    

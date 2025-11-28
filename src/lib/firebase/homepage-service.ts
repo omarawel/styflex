@@ -27,6 +27,7 @@ export async function getHomepageImages() {
 
 // Helper to convert shareable URLs to direct image links
 function convertToDirectUrl(url: string): string {
+    if (!url || typeof url !== 'string') return url;
     try {
         const urlObject = new URL(url);
 
@@ -41,12 +42,15 @@ function convertToDirectUrl(url: string): string {
         if (urlObject.hostname === 'unsplash.com' && urlObject.pathname.includes('/photos/')) {
              // Correctly format for images.unsplash.com
             const photoId = urlObject.pathname.split('/').pop();
+            if (photoId?.startsWith('photo-')) {
+                 return `https://images.unsplash.com/${photoId}`;
+            }
             return `https://images.unsplash.com/photo-${photoId}`;
         }
 
     } catch (e) {
-        console.error("Invalid URL for conversion:", url, e);
-        return url; // return original url if parsing fails
+        // Not a valid URL, return as is (could be a data URI or placeholder)
+        return url;
     }
     return url;
 }
@@ -54,8 +58,9 @@ function convertToDirectUrl(url: string): string {
 
 // Helper function to process an image. If it's a data URI, it's kept as is. If it's a known shareable URL, it's converted.
 function processImage(image: ImageType): ImageType {
-    if (image.imgSrc.startsWith('data:')) {
-        return image; // Keep data URI as is
+    // Check if imgSrc is a string, otherwise return the image as is
+    if (typeof image.imgSrc !== 'string' || image.imgSrc.startsWith('data:')) {
+        return image; // Keep data URI as is or if not a string
     }
     const processedUrl = convertToDirectUrl(image.imgSrc);
     return { ...image, imgSrc: processedUrl };
@@ -71,13 +76,13 @@ export async function updateHomepageImages(data: object) {
             const section = processedData[sectionKey];
             
             if (section.images && Array.isArray(section.images)) {
-                section.images = section.images.map(processImage);
+                section.images = section.images.map((img: ImageType) => img ? processImage(img) : null).filter(Boolean);
             }
 
             if (section.groups && Array.isArray(section.groups)) {
                 for (const group of section.groups) {
                      if (group.images && Array.isArray(group.images)) {
-                        group.images = group.images.map(processImage);
+                        group.images = group.images.map((img: ImageType) => img ? processImage(img) : null).filter(Boolean);
                     }
                 }
             }
