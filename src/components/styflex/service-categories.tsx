@@ -1,79 +1,35 @@
 'use client';
 import { Input } from "@/components/ui/input";
-import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
-import React, { useEffect, useState } from "react";
-import { getHomepageImages } from "@/lib/firebase/homepage-service";
-import { Skeleton } from "../ui/skeleton";
-import type { ImageType } from "@/app/admin/homepage-images/page";
+import React from "react";
 import Link from "next/link";
+
+const staticCategories = [
+    { id: 'salon', title: "Salon", imgSrc: "https://placehold.co/300x250", hint: "salon chair", alt: "Salon" },
+    { id: 'barber', title: "Barber", imgSrc: "https://placehold.co/300x251", hint: "barber tools", alt: "Barber" },
+    { id: 'haircolor', title: "Haarfarbe", imgSrc: "https://placehold.co/300x252", hint: "hair dye", alt: "Haarfarbe" },
+    { id: 'styling', title: "Styling", imgSrc: "https://placehold.co/300x253", hint: "hairstyle", alt: "Styling" },
+];
 
 export function ServiceCategories() {
   const [searchTerm, setSearchTerm] = React.useState('');
-  const { t } = useLanguage();
-  const [categories, setCategories] = useState<ImageType[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function fetchCategories() {
-      setLoading(true);
-      try {
-        const imagesData = await getHomepageImages();
-        const dbCategories = imagesData?.serviceCategories?.images;
-        
-        if (dbCategories && dbCategories.length > 0) {
-          setCategories(dbCategories);
-        } else {
-          setCategories([]); // Set to empty if nothing in DB
-        }
-      } catch (error) {
-        console.error("Failed to fetch service categories.", error);
-        setCategories([]);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchCategories();
-  }, []);
-
-  const filteredCategories = categories.filter((category) =>
-    category.title && category.title.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredCategories = staticCategories.filter((category) =>
+    category.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  if (loading) {
-     return (
-       <section className="py-16 bg-background">
-        <div className="container mx-auto px-4">
-            <h2 className="text-3xl md:text-5xl font-bold text-center mb-6 text-foreground">
-              <Skeleton className="h-12 w-2/3 mx-auto" />
-            </h2>
-            <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
-              <Skeleton className="h-6 w-1/2 mx-auto" />
-            </p>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {[...Array(4)].map((_, i) => <Skeleton key={i} className="w-full h-48 rounded-2xl" />)}
-            </div>
-        </div>
-      </section>
-     )
-  }
-  
-  if (categories.length === 0) {
-      return null; // Don't render the section if there are no categories
-  }
 
   return (
     <section className="py-16 bg-background">
       <div className="container mx-auto px-4">
         <h2 className="text-3xl md:text-5xl font-bold text-center mb-6 text-foreground">
-          {t('serviceCategoriesTitle')}
+          Entdecken Sie Top-Beauty-Dienstleistungen
         </h2>
         <p className="text-lg text-muted-foreground text-center mb-12 max-w-3xl mx-auto">
-          {t('serviceCategoriesSubtitle')}
+          Finden Sie die perfekte Dienstleistung für sich, von Haarschnitten bis hin zu Wellness-Behandlungen.
         </p>
         <Input
           type="text"
-          placeholder={t('searchServicesPlaceholder')}
+          placeholder="Dienstleistungen suchen..."
           className="w-full max-w-md mx-auto block p-3 mb-8 rounded-full focus:ring-primary"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
@@ -93,5 +49,3 @@ export function ServiceCategories() {
     </section>
   );
 }
-
-    
