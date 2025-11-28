@@ -64,7 +64,7 @@ export function IndustryChoice() {
             </p>
           </div>
           <div className="bg-card rounded-2xl p-6 shadow-md flex flex-col lg:w-1/2 border-2 border-primary/20">
-             {loading ? <Skeleton className="w-full h-64" /> : (
+             {loading ? <Skeleton className="w-full h-48" /> : (
                 <Carousel 
                     opts={{ loop: true }}
                     plugins={[
@@ -77,21 +77,11 @@ export function IndustryChoice() {
                     <CarouselContent>
                         {testimonials.map((testimonial, index) => (
                             <CarouselItem key={index}>
-                                <div className="flex flex-col h-full">
-                                    <div className="relative w-full h-48 mb-4">
-                                        <Image 
-                                            src={testimonial.imgSrc}
-                                            alt={t('testimonialAlt')}
-                                            layout="fill"
-                                            objectFit="cover"
-                                            data-ai-hint={testimonial.hint}
-                                            className="rounded-lg"
-                                        />
-                                    </div>
-                                    <blockquote className="text-muted-foreground italic flex-grow">
+                                <div className="flex flex-col h-full justify-center">
+                                    <blockquote className="text-muted-foreground italic text-lg text-center">
                                     "{testimonial.quote}"
                                     </blockquote>
-                                    <p className="text-foreground font-medium mt-2">{testimonial.author}</p>
+                                    <p className="text-foreground font-medium mt-4 text-center">{testimonial.author}</p>
                                 </div>
                             </CarouselItem>
                         ))}
