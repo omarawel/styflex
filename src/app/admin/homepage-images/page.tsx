@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
-import { Upload } from "lucide-react";
+import { Upload, X, PlusCircle } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import { getHomepageImages, updateHomepageImages } from "@/lib/firebase/homepage-service";
 import { useToast } from "@/hooks/use-toast";
@@ -103,9 +103,9 @@ const initialSectionsData: SectionsType = {
   platform: {
     title: "Eine Plattform für alle",
     images: [
-      { id: "platform-salon", title: "Platform - Salon", alt: "Platform - Salon Alt", imgSrc: "https://placehold.co/400x300", hint: "salon interior" },
-      { id: "platform-barber", title: "Platform - Barber", alt: "Platform - Barber Alt", imgSrc: "https://placehold.co/400x300", hint: "barber shop" },
-      { id: "platform-customer", title: "Platform - Customer", alt: "Platform - Customer Alt", imgSrc: "https://placehold.co/400x300", hint: "customer smiling" },
+      { id: "platform-salon", title: "Salon", alt: "Platform - Salon Alt", imgSrc: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxCZWF1dHklMjBzYWxvbnN8ZW58MHx8fHwxNzY0MzMyMjc1fDA&ixlib=rb-4.1.0&q=80&w=1080", hint: "salon interior" },
+      { id: "platform-barber", title: "Barber", alt: "Platform - Barber Alt", imgSrc: "https://images.unsplash.com/photo-1536520002442-39764a41e987?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxCYXJiZXJ8ZW58MHx8fHwxNzY0MzMzMDI0fDA&ixlib=rb-4.1.0&q=80&w=1080", hint: "barber shop" },
+      { id: "platform-customer", title: "Kunden", alt: "Platform - Customer Alt", imgSrc: "https://images.unsplash.com/photo-1647140655214-e4a2d914971f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxCYXJiZXJzaG9wJTIwfGVufDB8fHx8MTc2NDMzMjQ0OXww&ixlib=rb-4.1.0&q=80&w=1080", hint: "customer smiling" },
     ]
   },
   industryChoice: {
@@ -117,13 +117,13 @@ const initialSectionsData: SectionsType = {
   payments: {
     title: "Zahlungen Section",
     images: [
-        { id: "payments-main", title: "Payments Image", alt: "Payments Image Alt", imgSrc: "https://placehold.co/800x600", hint: "payment terminal" }
+        { id: "payments-main", title: "Payments Image", alt: "Payments Image Alt", imgSrc: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxQYXltZW50JTIwfGVufDB8fHx8MTc2NDMzMzM5OHww&ixlib=rb-4.1.0&q=80&w=1080", hint: "payment terminal" }
     ]
   },
   vip: {
     title: "VIP Service Section",
     images: [
-        { id: "vip-main", title: "VIP Image", alt: "VIP Image Alt", imgSrc: "https://placehold.co/800x600", hint: "luxury beauty" }
+        { id: "vip-main", title: "VIP Image", alt: "VIP Image Alt", imgSrc: "https://images.unsplash.com/photo-1633681138600-295fcd688876?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxWaXAlMjBCZWF1dHklMjBzZXJ2aWNlJTIwfGVufDB8fHx8MTc2NDMzMzUxMHww&ixlib=rb-4.1.0&q=80&w=1080", hint: "luxury beauty" }
     ]
   },
   shop: {
@@ -145,7 +145,7 @@ const initialSectionsData: SectionsType = {
 };
 
 
-function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => void; }) {
+function ImageCard({ image, onImageChange, onHintChange, onFieldChange, onRemove }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => void; onRemove?: (id: string) => void; }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleButtonClick = () => {
@@ -166,7 +166,12 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { imag
     };
 
     return (
-        <div className="space-y-4 p-4 border rounded-lg">
+        <div className="space-y-4 p-4 border rounded-lg relative">
+            {onRemove && (
+                 <Button variant="ghost" size="icon" className="absolute top-2 right-2 z-10 h-6 w-6" onClick={() => onRemove(image.id)}>
+                    <X className="h-4 w-4" />
+                </Button>
+            )}
             <Image src={image.imgSrc.trim() || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-contain" />
             <div className="space-y-2">
                 <Label htmlFor={`url-${image.id}`}>Bild-URL</Label>
@@ -193,12 +198,20 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange }: { imag
     );
 }
 
-function SectionCard({ section, children, onSave, isSaving }: { section: { title: string, description?: string }, children: React.ReactNode, onSave: () => void, isSaving: boolean }) {
+function SectionCard({ section, children, onSave, isSaving, onAdd, addLabel }: { section: { title: string, description?: string }, children: React.ReactNode, onSave: () => void, isSaving: boolean, onAdd?: () => void, addLabel?: string }) {
     return (
         <Card>
-            <CardHeader>
-                <CardTitle>{section.title}</CardTitle>
-                {section.description && <CardDescription>{section.description}</CardDescription>}
+            <CardHeader className="flex flex-row justify-between items-start">
+                <div>
+                    <CardTitle>{section.title}</CardTitle>
+                    {section.description && <CardDescription>{section.description}</CardDescription>}
+                </div>
+                {onAdd && (
+                    <Button variant="outline" onClick={onAdd}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        {addLabel || "Hinzufügen"}
+                    </Button>
+                )}
             </CardHeader>
             <CardContent>
                 {children}
@@ -243,7 +256,6 @@ export default function AdminHomepageImagesPage() {
   useEffect(() => {
     async function loadData() {
         const data = await getHomepageImages();
-        // A simple merge to ensure new sections from code are added if not in DB
         if (data) {
             const mergedData = { ...initialSectionsData, ...data as Partial<SectionsType> };
             setSections(mergedData);
@@ -261,7 +273,7 @@ export default function AdminHomepageImagesPage() {
     });
   };
 
-  const updateImageField = (id: string, field: keyof ImageType, value: string) => {
+  const updateImageField = (id: string, field: keyof ImageType | 'imgSrc', value: string) => {
       handleStateChange(prevSections => {
           const newSections = JSON.parse(JSON.stringify(prevSections));
           for (const key in newSections) {
@@ -285,6 +297,30 @@ export default function AdminHomepageImagesPage() {
   const handleHintChange = (id: string, newHint: string) => updateImageField(id, 'hint', newHint);
   const handleFieldChange = (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => updateImageField(id, field, value);
 
+  const handleAddImage = (sectionKey: keyof SectionsType) => {
+      handleStateChange(prev => {
+          const newSections = JSON.parse(JSON.stringify(prev));
+          const newImage: ImageType = {
+              id: `cat-${Date.now()}`,
+              title: "Neue Kategorie",
+              alt: "Neue Kategorie",
+              imgSrc: "https://placehold.co/300x250",
+              hint: "new category"
+          };
+          (newSections[sectionKey] as ImageSection).images.push(newImage);
+          return newSections;
+      });
+  };
+
+  const handleRemoveImage = (sectionKey: keyof SectionsType, imageId: string) => {
+      handleStateChange(prev => {
+          const newSections = JSON.parse(JSON.stringify(prev));
+          const section = newSections[sectionKey] as ImageSection;
+          section.images = section.images.filter(img => img.id !== imageId);
+          return newSections;
+      });
+  };
+
   const handleSave = async (sectionKey: keyof SectionsType) => {
     if (!sections) return;
 
@@ -297,7 +333,6 @@ export default function AdminHomepageImagesPage() {
             description: `Die Änderungen für "${sectionData.title}" wurden erfolgreich gespeichert.`,
         });
         
-        // Reload data from firebase to get the new URLs
         const updatedData = await getHomepageImages();
          if (updatedData) {
             const mergedData = { ...sections, ...updatedData as Partial<SectionsType> };
@@ -339,9 +374,24 @@ export default function AdminHomepageImagesPage() {
             <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
         </SectionCard>
         
-        <SectionCard section={sections.serviceCategories} onSave={() => handleSave('serviceCategories')} isSaving={isSaving.serviceCategories || false}>
+        <SectionCard 
+            section={sections.serviceCategories} 
+            onSave={() => handleSave('serviceCategories')} 
+            isSaving={isSaving.serviceCategories || false}
+            onAdd={() => handleAddImage('serviceCategories')}
+            addLabel="Kategorie hinzufügen"
+        >
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {sections.serviceCategories.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
+                {sections.serviceCategories.images.map(image => 
+                    <ImageCard 
+                        key={image.id} 
+                        image={image} 
+                        onImageChange={handleImageChange} 
+                        onHintChange={handleHintChange} 
+                        onFieldChange={handleFieldChange} 
+                        onRemove={(id) => handleRemoveImage('serviceCategories', id)}
+                    />
+                )}
             </div>
         </SectionCard>
         
@@ -396,3 +446,5 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
+
+    
