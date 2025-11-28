@@ -23,7 +23,7 @@ export function VipServiceSection() {
         if (imagesData?.vip?.images?.[0]?.imgSrc) {
             setImageUrl(imagesData.vip.images[0].imgSrc);
         } else {
-            setImageUrl("https://placehold.co/800x600");
+            setImageUrl("https://images.unsplash.com/photo-1633681138600-295fcd688876?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxWaXAlMjBCZWF1dHklMjBzZXJ2aWNlJTIwfGVufDB8fHx8MTc2NDMzMzUxMHww&ixlib=rb-4.1.0&q=80&w=1080");
         }
         setLoading(false);
     }
@@ -81,7 +81,7 @@ export function VipServiceSection() {
             <div className="order-1 md:order-2">
                  {loading ? <Skeleton className="rounded-2xl w-full aspect-[4/3]" /> : (
                     <Image 
-                        src={imageUrl || "https://placehold.co/800x600"}
+                        src={imageUrl || "https://images.unsplash.com/photo-1633681138600-295fcd688876?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxWaXAlMjBCZWF1dHklMjBzZXJ2aWNlJTIwfGVufDB8fHx8MTc2NDMzMzUxMHww&ixlib=rb-4.1.0&q=80&w=1080"}
                         alt={t('vipAlt')}
                         width={800}
                         height={600}
