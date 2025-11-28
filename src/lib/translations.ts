@@ -235,7 +235,7 @@ export const translations = {
       {
         title: "Salon",
         description: "Für Friseursalons, die mehr Kunden erreichen möchten.",
-        imgSrc: "https://placehold.co/400x300",
+        imgSrc: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxCZWF1dHklMjBzYWxvbnN8ZW58MHx8fHwxNzY0MzMyMjc1fDA&ixlib=rb-4.1.0&q=80&w=1080",
         hint: "salon interior",
         href: "/for-salons"
       },
@@ -777,7 +777,7 @@ export const translations = {
       {
         title: "Salon",
         description: "For hair salons that want to reach more customers.",
-        imgSrc: "https://placehold.co/400x300",
+        imgSrc: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxCZWF1dHklMjBzYWxvbnN8ZW58MHx8fHwxNzY0MzMyMjc1fDA&ixlib=rb-4.1.0&q=80&w=1080",
         hint: "salon interior",
         href: "/for-salons"
       },
