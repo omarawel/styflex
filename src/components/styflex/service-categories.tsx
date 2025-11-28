@@ -16,14 +16,19 @@ export function ServiceCategories() {
 
   useEffect(() => {
     async function fetchCategories() {
+      setLoading(true);
       try {
         const imagesData = await getHomepageImages();
-        // Fallback to translations if DB is empty for this section
-        const fetchedCategories = imagesData?.serviceCategories?.images || t('serviceCategoriesList');
-        setCategories(fetchedCategories);
+        const dbCategories = imagesData?.serviceCategories?.images;
+        
+        if (dbCategories && dbCategories.length > 0) {
+          setCategories(dbCategories);
+        } else {
+          // Fallback to translations if DB is empty or fails
+          setCategories(t('serviceCategoriesList'));
+        }
       } catch (error) {
         console.error("Failed to fetch service categories, using fallback.", error);
-        // Ensure fallback on error
         setCategories(t('serviceCategoriesList'));
       } finally {
         setLoading(false);
@@ -32,11 +37,11 @@ export function ServiceCategories() {
     fetchCategories();
   }, [t]);
 
-  const allCategories = categories.map(cat => ({
-    id: cat.id || cat.title, // Use id if available, otherwise title as key
+  const allCategories = (categories || []).map(cat => ({
+    id: cat.id || cat.title,
     name: cat.title,
     imgSrc: cat.imgSrc,
-    hint: cat.hint,
+    hint: cat.hint || cat.title.toLowerCase(),
   }));
   
   const filteredCategories = allCategories.filter((category: {name: string}) =>
@@ -63,7 +68,7 @@ export function ServiceCategories() {
           {loading ? (
             [...Array(4)].map((_, i) => <Skeleton key={i} className="w-full h-48 rounded-2xl" />)
           ) : (
-            filteredCategories.map((category: {id: string, name: string, imgSrc: string, hint: string}) => (
+            filteredCategories.map((category) => (
               <Link href={`/#salons?search=${encodeURIComponent(category.name)}`} key={category.id} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
                 <Image src={category.imgSrc} alt={category.name} width={300} height={250} data-ai-hint={category.hint} className="w-full h-48 object-cover" />
                 <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
