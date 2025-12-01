@@ -3,7 +3,7 @@
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { PlusCircle, Settings, Calendar, Users, LineChart, Megaphone, UsersRound, Star } from "lucide-react";
+import { PlusCircle, Settings, Calendar, Users, LineChart, Megaphone, UsersRound, Star, QrCode } from "lucide-react";
 import Link from "next/link";
 
 export function SalonQuickActions() {
@@ -15,6 +15,11 @@ export function SalonQuickActions() {
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <Button asChild variant="default">
+          <Link href="/salon/scanner">
+            <QrCode className="mr-2 h-4 w-4" /> Kunden-Code scannen
+          </Link>
+        </Button>
+        <Button asChild variant="outline">
           <Link href="/feature-request">
             <Star className="mr-2 h-4 w-4" /> Auf Startseite werben
           </Link>
@@ -58,5 +63,3 @@ export function SalonQuickActions() {
     </Card>
   );
 }
-
-    
