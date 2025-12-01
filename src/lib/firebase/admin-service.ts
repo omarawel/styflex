@@ -1,7 +1,9 @@
 'use server';
 
-import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch, onSnapshot } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch, onSnapshot, setDoc } from "firebase/firestore";
 import { db } from "./config";
+import { mockSalons } from "../mock-data";
+import { Salon } from "../types/salon";
 
 export interface AdminUser {
     uid: string;
@@ -184,4 +186,44 @@ export async function setProfileStatus(uid: string, status: 'approved' | 'reject
     });
     
     await batch.commit();
+}
+
+
+export async function saveMockSalonsToDb(): Promise<{ saved: number; skipped: number }> {
+    const batch = writeBatch(db);
+    let savedCount = 0;
+    let skippedCount = 0;
+
+    for (const salon of mockSalons) {
+        const salonRef = doc(db, "users", salon.uid);
+        const docSnap = await getDoc(salonRef);
+
+        if (docSnap.exists()) {
+            skippedCount++;
+            continue; // Skip if salon already exists
+        }
+
+        const { services, ...salonData } = salon;
+
+        const salonDbData = {
+            ...salonData,
+            approved: true, // Mock salons are pre-approved
+            onboardingCompleted: true,
+            createdAt: serverTimestamp()
+        };
+
+        batch.set(salonRef, salonDbData);
+
+        // Add services to subcollection
+        if (services && services.length > 0) {
+            for (const service of services) {
+                const serviceRef = doc(collection(salonRef, "services"));
+                batch.set(serviceRef, service);
+            }
+        }
+        savedCount++;
+    }
+
+    await batch.commit();
+    return { saved: savedCount, skipped: skippedCount };
 }

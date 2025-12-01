@@ -4,7 +4,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2, Star, CheckCircle } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2, Star, CheckCircle, TestTube2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
@@ -346,6 +346,23 @@ export default function AdminDashboardPage() {
                 <CardContent>
                     <Button asChild className="w-full">
                         <Link href="/admin/social-media">Links verwalten</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+        </div>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <Card>
+                 <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <TestTube2 className="w-5 h-5" />
+                        Mock-Daten
+                    </CardTitle>
+                    <CardDescription>Verwalten und importieren Sie Demo-Salons.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild className="w-full">
+                        <Link href="/admin/mock-salons">Mock-Salons verwalten</Link>
                     </Button>
                 </CardContent>
             </Card>
