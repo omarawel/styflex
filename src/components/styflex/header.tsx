@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Menu, ShoppingCart, LogIn, LogOut } from 'lucide-react';
+import { Menu, ShoppingCart, LogIn, LogOut, User } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../ui/sheet';
 import { LanguageSwitcher } from '../language-switcher';
 import { ThemeToggle } from '../theme-toggle';
@@ -89,10 +89,18 @@ export function Header() {
               <span className="sr-only">Warenkorb öffnen</span>
             </Button>
             {isLoggedIn ? (
-              <Button variant="ghost" size="icon" onClick={handleSignOut}>
-                <LogOut className="h-[1.2rem] w-[1.2rem]" />
-                <span className="sr-only">Logout</span>
-              </Button>
+              <>
+                <Button asChild variant="ghost" size="icon">
+                  <Link href="/identity-card">
+                    <User className="h-[1.2rem] w-[1.2rem]" />
+                    <span className="sr-only">Ausweis</span>
+                  </Link>
+                </Button>
+                <Button variant="ghost" size="icon" onClick={handleSignOut}>
+                  <LogOut className="h-[1.2rem] w-[1.2rem]" />
+                  <span className="sr-only">Logout</span>
+                </Button>
+              </>
             ) : (
               <Button asChild variant="ghost" size="icon">
                 <Link href="/auth">
@@ -134,10 +142,18 @@ export function Header() {
                   <span className="sr-only">Warenkorb öffnen</span>
                 </Button>
                  {isLoggedIn ? (
+                  <>
+                    <Button asChild variant="ghost" size="icon">
+                      <Link href="/identity-card" onClick={() => setIsSheetOpen(false)}>
+                        <User className="h-[1.2rem] w-[1.2rem]" />
+                        <span className="sr-only">Ausweis</span>
+                      </Link>
+                    </Button>
                     <Button variant="ghost" size="icon" onClick={() => { setIsSheetOpen(false); handleSignOut(); }}>
                       <LogOut className="h-[1.2rem] w-[1.2rem]" />
                       <span className="sr-only">Logout</span>
                     </Button>
+                  </>
                   ) : (
                     <Button asChild variant="ghost" size="icon">
                       <Link href="/auth" onClick={() => setIsSheetOpen(false)}>
@@ -156,4 +172,3 @@ export function Header() {
   );
 }
 
-    
