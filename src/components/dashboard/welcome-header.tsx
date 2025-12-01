@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useAuth } from "@/context/auth-context";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut, Home, Gem } from "lucide-react";
+import { LogOut, Home, Gem, User } from "lucide-react";
 import { Badge } from "../ui/badge";
 
 export function WelcomeHeader() {
@@ -42,6 +42,12 @@ export function WelcomeHeader() {
       <div className="flex items-center gap-2 flex-wrap">
         <Button asChild>
           <Link href="/#salons">Neuen Termin buchen</Link>
+        </Button>
+        <Button asChild variant="outline">
+            <Link href="/identity-card">
+                <User className="mr-2 h-4 w-4" />
+                Mein Ausweis
+            </Link>
         </Button>
         <Button asChild variant="outline">
             <Link href="/">
