@@ -11,9 +11,54 @@ import React, { useState, useEffect } from "react";
 import { BookingFlow, BookingState } from "./booking-flow";
 import { Skeleton } from "../ui/skeleton";
 import type { Salon } from "@/lib/types/salon";
-import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-import { getSalonServices } from "@/lib/firebase/salon-service";
+
+const mockFeaturedSalons: Salon[] = [
+    {
+        uid: 'feat-1',
+        salonName: "Luxury Cuts",
+        email: 'contact@luxurycuts.de',
+        role: 'salon',
+        address: "Stadtzentrum",
+        profilePictureUrl: "https://placehold.co/400x250",
+        averageRating: 5.0,
+        reviewCount: 215,
+        services: [
+            { name: "Exklusiver Haarschnitt", type: "base", price: 0 },
+            { name: "Farbkorrektur", type: "extra", price: 150 },
+            { name: "Keratin-Behandlung", type: "extra", price: 200 }
+        ]
+      },
+      {
+        uid: 'feat-2',
+        salonName: "The Modern Barber",
+        email: 'contact@modernbarber.de',
+        role: 'salon',
+        address: "Kreativviertel",
+        profilePictureUrl: "https://placehold.co/400x250",
+        averageRating: 4.9,
+        reviewCount: 189,
+        services: [
+            { name: "Klassischer Haarschnitt", type: "base", price: 0 },
+            { name: "Premium Bartpflege", type: "base", price: 0 },
+            { name: "Gesichtsbehandlung", type: "extra", price: 45 }
+        ]
+      },
+      {
+        uid: 'feat-3',
+        salonName: "Colorista Studio",
+        email: 'contact@colorista.de',
+        role: 'salon',
+        address: "Altstadt",
+        profilePictureUrl: "https://placehold.co/400x250",
+        averageRating: 4.9,
+        reviewCount: 150,
+        services: [
+            { name: "Haarschnitt & Styling", type: "base", price: 0 },
+            { name: "Balayage", type: "extra", price: 120 },
+            { name: "Olaplex-Behandlung", type: "extra", price: 50 }
+        ]
+      },
+];
 
 
 export function FeaturedSalonsSection() {
@@ -23,47 +68,9 @@ export function FeaturedSalonsSection() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const requestsRef = collection(db, "featureRequests");
-    const q = query(
-        requestsRef,
-        where("status", "==", "approved"),
-        where("sections", "array-contains", "featured_salons"),
-        orderBy("createdAt", "desc"),
-        limit(3)
-    );
-
-    const unsubscribe = onSnapshot(q, async (requestSnapshot) => {
-        if (requestSnapshot.empty) {
-            setSalons([]);
-            setLoading(false);
-            return;
-        }
-
-        const salonIds = requestSnapshot.docs.map(doc => doc.data().salonId);
-        if (salonIds.length === 0) {
-            setSalons([]);
-            setLoading(false);
-            return;
-        }
-
-        const salonsRef = collection(db, "users");
-        const salonsQuery = query(salonsRef, where("uid", "in", salonIds));
-
-        const salonSnapshot = await getDocs(salonsQuery);
-        const fetchedSalons = await Promise.all(salonSnapshot.docs.map(async (doc) => {
-            const salonData = { uid: doc.id, ...doc.data() } as Salon;
-            salonData.services = await getSalonServices(salonData.uid);
-            return salonData;
-        }));
-
-        setSalons(fetchedSalons);
-        setLoading(false);
-    }, (error) => {
-        console.error("Failed to fetch featured salons:", error);
-        setLoading(false);
-    });
-
-    return () => unsubscribe();
+    // Use mock data instead of fetching from Firestore
+    setSalons(mockFeaturedSalons);
+    setLoading(false);
   }, []);
 
   const startBooking = (salon: Salon) => {
