@@ -12,9 +12,103 @@ import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious
 import { Skeleton } from "../ui/skeleton";
 import type { Salon } from "@/lib/types/salon";
 import { useSearchParams } from "next/navigation";
-import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
-import { db } from "@/lib/firebase/config";
-import { getSalonServices } from "@/lib/firebase/salon-service";
+
+const mockSalons: Salon[] = [
+    {
+        uid: '1',
+        salonName: 'Schnittkunst Flingern',
+        email: 'info@schnittkunst.de',
+        role: 'salon',
+        address: 'Ackerstraße 14, 40233 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon1/400/250',
+        averageRating: 4.8,
+        reviewCount: 124,
+        services: [{ name: 'Herrenschnitt', type: 'base', price: 0 }, { name: 'Damen-Styling', type: 'base', price: 0 }, { name: 'Balayage', type: 'extra', price: 120 }],
+    },
+    {
+        uid: '2',
+        salonName: 'Barberia Pempelfort',
+        email: 'contact@barberia-pempelfort.de',
+        role: 'salon',
+        address: 'Jülicher Str. 25, 40477 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon2/400/250',
+        averageRating: 4.9,
+        reviewCount: 210,
+        specialties: 'Klassische Rasuren, Moderne Haarschnitte',
+        services: [{ name: 'Klassischer Haarschnitt', type: 'base', price: 0 }, { name: 'Bartpflege', type: 'base', price: 0 }],
+    },
+    {
+        uid: '3',
+        salonName: 'Elegance Beauty Lounge',
+        email: 'termine@elegance-lounge.de',
+        role: 'salon',
+        address: 'Königsallee 60, 40212 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon3/400/250',
+        averageRating: 5.0,
+        reviewCount: 350,
+        featuredSections: ['premier_salons'],
+        services: [{ name: 'Maniküre', type: 'base', price: 0 }, { name: 'Gesichtsbehandlung', type: 'extra', price: 80 }],
+    },
+    {
+        uid: '4',
+        salonName: 'Hafen-Schnitt',
+        email: 'hallo@hafenschnitt.de',
+        role: 'salon',
+        address: 'Speditionstraße 1, 40221 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon4/400/250',
+        averageRating: 4.7,
+        reviewCount: 95,
+        services: [{ name: 'Moderner Haarschnitt', type: 'base', price: 0 }, { name: 'Grauhaarkaschierung', type: 'extra', price: 40 }],
+    },
+    {
+        uid: '5',
+        salonName: 'Lockenwerkstatt Bilk',
+        email: 'info@lockenwerkstatt.de',
+        role: 'salon',
+        address: 'Bilker Allee 50, 40219 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon5/400/250',
+        averageRating: 4.8,
+        reviewCount: 150,
+        specialties: 'Lockenschnitte, Naturkrause',
+        services: [{ name: 'Lockenschnitt', type: 'base', price: 0 }, { name: 'Tiefenpflege', type: 'extra', price: 35 }],
+    },
+    {
+        uid: '6',
+        salonName: 'Kaiserswerth Coiffeur',
+        email: 'service@k-coiffeur.de',
+        role: 'salon',
+        address: 'Kaiserswerther Markt 10, 40489 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon6/400/250',
+        averageRating: 4.9,
+        reviewCount: 180,
+        services: [{ name: 'Damen Haarschnitt', type: 'base', price: 0 }, { name: 'Strähnchen', type: 'extra', price: 90 }],
+    },
+     {
+        uid: '7',
+        salonName: 'Oberkassel Barber',
+        email: 'team@oberkassel-barber.de',
+        role: 'salon',
+        address: 'Luegallee 7, 40545 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon7/400/250',
+        averageRating: 4.9,
+        reviewCount: 250,
+        specialties: 'Bartrasur, Herrenschnitte',
+        services: [{ name: 'Herren Haarschnitt', type: 'base', price: 0 }, { name: 'Nassrasur', type: 'base', price: 0 }],
+    },
+    {
+        uid: '8',
+        salonName: 'Derendorf Color Studio',
+        email: 'color@derendorf-studio.de',
+        role: 'salon',
+        address: 'Tussmannstraße 70, 40477 Düsseldorf',
+        profilePictureUrl: 'https://picsum.photos/seed/salon8/400/250',
+        averageRating: 4.8,
+        reviewCount: 110,
+        specialties: 'Haarfarben, Balayage',
+        services: [{ name: 'Ansatzfärbung', type: 'base', price: 0 }, { name: 'Balayage', type: 'extra', price: 150 }],
+    }
+];
+
 
 function SalonsContent() {
     const { t } = useLanguage();
@@ -29,33 +123,9 @@ function SalonsContent() {
         if (searchFromQuery) {
             setSearchTerm(searchFromQuery);
         }
+        setSalons(mockSalons);
+        setLoading(false);
     }, [searchParams]);
-
-    useEffect(() => {
-        const salonsRef = collection(db, "users");
-        const q = query(
-            salonsRef,
-            where("role", "==", "salon"),
-            where("approved", "==", true),
-            orderBy("createdAt", "desc"),
-            limit(6)
-        );
-
-        const unsubscribe = onSnapshot(q, async (snapshot) => {
-            const fetchedSalons = await Promise.all(snapshot.docs.map(async (doc) => {
-                const salonData = { uid: doc.id, ...doc.data() } as Salon;
-                salonData.services = await getSalonServices(salonData.uid);
-                return salonData;
-            }));
-            setSalons(fetchedSalons);
-            setLoading(false);
-        }, (error) => {
-            console.error("Failed to fetch approved salons:", error);
-            setLoading(false);
-        });
-        
-        return () => unsubscribe();
-    }, []);
 
     const filteredSalons = salons.filter(salon =>
         salon.salonName.toLowerCase().includes(searchTerm.toLowerCase()) ||
