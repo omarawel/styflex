@@ -16,8 +16,16 @@ export interface SocialLinks {
     youtube: string;
 }
 
+export interface ApiKeys {
+    stripeSecretKey?: string;
+    stripeWebhookSecret?: string;
+    vapidPublicKey?: string;
+    vapidPrivateKey?: string;
+}
+
 interface Settings {
     socialLinks?: SocialLinks;
+    apiKeys?: ApiKeys;
     [key: string]: any;
 }
 
