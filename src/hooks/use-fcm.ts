@@ -25,7 +25,7 @@ const useFcm = () => {
 
           // Get the token
           const currentToken = await getToken(messaging, {
-            vapidKey: 'YOUR_VAPID_KEY_FROM_FIREBASE_CONSOLE_SETTINGS', // IMPORTANT: Replace this
+            vapidKey: 'BKKiztwJ9Uu2Gr47ITl90CxdxrZGhum0prlksfz6-TFna5mBe1thMyM8p-VQDREsbpbSba6aIRCpzTDnNsC_JZ4',
           });
           
           if (currentToken) {
