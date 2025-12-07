@@ -10,6 +10,7 @@ import { Header } from '@/components/styflex/header';
 import { Footer } from '@/components/styflex/footer';
 import { FirebaseClientProvider } from '@/firebase';
 import { AuthProvider } from '@/context/auth-provider';
+import FcmListener from '@/components/pwa/fcm-listener';
 
 // You can't use metadata in a client component.
 // export const metadata: Metadata = {
@@ -31,6 +32,9 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+        <link rel="manifest" href="/manifest.json" />
+        <link rel="apple-touch-icon" href="/icon.png"></link>
+        <meta name="theme-color" content="#fff" />
       </head>
       <body className="font-body antialiased">
         <FirebaseClientProvider>
@@ -49,6 +53,7 @@ export default function RootLayout({
                     <Footer />
                   </div>
                   <Toaster />
+                  <FcmListener />
                 </ThemeProvider>
               </CartProvider>
             </LanguageProvider>
