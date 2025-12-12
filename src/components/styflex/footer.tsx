@@ -17,15 +17,6 @@ export function Footer() {
   const { t } = useLanguage();
   const [socialLinks, setSocialLinks] = useState<SocialLinks | null>(null);
 
-  const footerLinks = [
-    { href: "/about-us", label: t('aboutUs') },
-    { href: "#", label: t('careers') },
-    { href: "#", label: t('blog') },
-    { href: "#", label: t('privacy') },
-    { href: "#", label: t('terms') },
-    { href: "#", label: t('imprint') },
-  ];
-
   useEffect(() => {
     async function fetchLinks() {
       const settings = await getSettings();
@@ -52,16 +43,6 @@ export function Footer() {
         <p className="text-muted-foreground mb-8">
           {t('footerSlogan')}
         </p>
-
-        <nav className="flex justify-center flex-wrap gap-x-6 gap-y-2 mb-8">
-          {footerLinks.map(link => (
-            <Link key={link.label} href={link.href} className="text-muted-foreground hover:text-primary transition-colors">
-              {link.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="border-t border-border w-1/4 mx-auto my-8"></div>
         
         <div className="flex justify-center space-x-6 mb-8">
           {socialIcons.map(social => social.href && (
@@ -71,10 +52,17 @@ export function Footer() {
           ))}
         </div>
 
+        <nav className="flex justify-center flex-wrap gap-x-6 gap-y-2 mb-8">
+            <Link href="/impressum" className="text-muted-foreground hover:text-primary transition-colors">Impressum</Link>
+            <Link href="/datenschutz" className="text-muted-foreground hover:text-primary transition-colors">Datenschutz</Link>
+            <Link href="/agb" className="text-muted-foreground hover:text-primary transition-colors">AGB</Link>
+            <Link href="/widerruf" className="text-muted-foreground hover:text-primary transition-colors">Widerruf</Link>
+        </nav>
+
         <div className="text-center text-muted-foreground/80 text-sm">
             <p>&copy; {new Date().getFullYear()} StyFlex. Alle Rechte vorbehalten.</p>
             <p className="mt-1">
-                Powered by <a href="https://www.majesty-developers.com/en" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline underline-offset-2">Majesty</a>
+                Ein Projekt von <a href="https://majesty-developers.com" target="_blank" rel="noopener noreferrer" className="hover:text-primary underline underline-offset-2">Majesty Developers</a>
             </p>
         </div>
       </div>
