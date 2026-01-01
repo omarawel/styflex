@@ -55,9 +55,9 @@ export function ContactSection() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
           <div>
             <h3 className="text-2xl font-bold text-foreground mb-4">{t('contactDetails')}</h3>
-            <p className="text-muted-foreground mb-2"><strong>{t('email')}:</strong> support@styflex.de</p>
-            <p className="text-muted-foreground mb-2"><strong>{t('phone')}:</strong> +49 211 12345678</p>
-            <p className="text-muted-foreground mb-2"><strong>{t('address')}:</strong> Musterstraße 1, 40213 Düsseldorf, Deutschland</p>
+            <p className="text-muted-foreground mb-2"><strong>{t('email')}:</strong> info@majesty-developers.com</p>
+            <p className="text-muted-foreground mb-2"><strong>{t('phone')}:</strong> +49 1590 6467215</p>
+            <p className="text-muted-foreground mb-2"><strong>{t('address')}:</strong> Irenenstraße 66, 40468 Düsseldorf, Deutschland</p>
           </div>
           <div>
             <h3 className="text-2xl font-bold text-foreground mb-4">{t('sendMessage')}</h3>
