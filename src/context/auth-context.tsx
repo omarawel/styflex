@@ -82,6 +82,7 @@ export interface AuthContextType {
   loading: boolean;
   signUp: (email: string, pass: string, role: string, name: string) => Promise<any>;
   signIn: (email: string, pass: string) => Promise<AuthUser>;
+  signInWithGoogle: () => Promise<AuthUser>;
   signOut: () => Promise<void>;
   sendPasswordReset: (email: string) => Promise<void>;
   updateUserOnboarding: (data: any) => Promise<void>;
@@ -102,5 +103,3 @@ export const useAuth = () => {
 
 // Expose the store's getState method for direct, non-reactive access.
 useAuth.getState = useAuthStore.getState;
-
-    

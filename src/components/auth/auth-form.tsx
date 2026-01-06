@@ -14,6 +14,14 @@ import { Checkbox } from '@/components/ui/checkbox';
 import Link from 'next/link';
 import { Eye, EyeOff } from 'lucide-react';
 import { useLanguage } from '@/context/language-context';
+import { Separator } from '../ui/separator';
+
+const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
+    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
+        <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.02-2.36 1.84-4.48 1.84-5.4 0-9.75-4.35-9.75-9.75s4.35-9.75 9.75-9.75c3.03 0 5.11 1.22 6.36 2.36l2.12-2.12C18.42 1.52 15.66 0 12.48 0 5.6 0 0 5.6 0 12.5S5.6 25 12.48 25c7.02 0 12.02-4.92 12.02-12.02 0-.8-.08-1.58-.2-2.36h-12z" />
+    </svg>
+);
+
 
 export function AuthForm() {
   const [authFlow, setAuthFlow] = useState<'login' | 'register' | 'forgotPassword'>('login');
@@ -25,7 +33,7 @@ export function AuthForm() {
   const [agbAccepted, setAgbAccepted] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const { signUp, signIn, sendPasswordReset, user } = useAuth();
+  const { signUp, signIn, signInWithGoogle, sendPasswordReset, user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -44,6 +52,23 @@ export function AuthForm() {
       redirectToDashboard(user.role);
     }
   }, [user, router, pathname]);
+
+  const handleGoogleSignIn = async () => {
+    setIsLoading(true);
+    try {
+        const loggedInUser = await signInWithGoogle();
+        toast({ title: t('authLoginSuccessTitle'), description: t('authLoginSuccessDescription') });
+        redirectToDashboard(loggedInUser.role);
+    } catch (error: any) {
+         toast({
+            title: t('error'),
+            description: error.message,
+            variant: 'destructive',
+        });
+    } finally {
+        setIsLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -116,8 +141,24 @@ export function AuthForm() {
           {getDescription()}
         </CardDescription>
       </CardHeader>
-      <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
+      <CardContent className="space-y-4">
+          <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={isLoading}>
+            <GoogleIcon className="mr-2 h-4 w-4" />
+            Mit Google anmelden
+          </Button>
+
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">
+                Oder fahre fort mit
+              </span>
+            </div>
+          </div>
+          
+        <form onSubmit={handleSubmit} className="space-y-4">
           {authFlow === 'register' && (
             <>
                 <div className="space-y-2">
@@ -224,40 +265,40 @@ export function AuthForm() {
                   </Button>
               </div>
           )}
-        </CardContent>
-        <CardFooter className="flex flex-col gap-4">
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? t('authLoading') : getTitle()}
-          </Button>
-          {authFlow === 'login' && (
-            <Button
-                type="button"
-                variant="link"
-                onClick={() => setAuthFlow('register')}
-            >
-                {t('authNoAccountLink')}
-            </Button>
-          )}
-           {authFlow === 'register' && (
-            <Button
-                type="button"
-                variant="link"
-                onClick={() => setAuthFlow('login')}
-            >
-                {t('authHaveAccountLink')}
-            </Button>
-          )}
-           {authFlow === 'forgotPassword' && (
-            <Button
-                type="button"
-                variant="link"
-                onClick={() => setAuthFlow('login')}
-            >
-                {t('authBackToLogin')}
-            </Button>
-          )}
-        </CardFooter>
-      </form>
+           <CardFooter className="flex flex-col gap-4 px-0 pb-0">
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading ? t('authLoading') : getTitle()}
+              </Button>
+              {authFlow === 'login' && (
+                <Button
+                    type="button"
+                    variant="link"
+                    onClick={() => setAuthFlow('register')}
+                >
+                    {t('authNoAccountLink')}
+                </Button>
+              )}
+               {authFlow === 'register' && (
+                <Button
+                    type="button"
+                    variant="link"
+                    onClick={() => setAuthFlow('login')}
+                >
+                    {t('authHaveAccountLink')}
+                </Button>
+              )}
+               {authFlow === 'forgotPassword' && (
+                <Button
+                    type="button"
+                    variant="link"
+                    onClick={() => setAuthFlow('login')}
+                >
+                    {t('authBackToLogin')}
+                </Button>
+              )}
+            </CardFooter>
+        </form>
+      </CardContent>
     </Card>
   );
 }

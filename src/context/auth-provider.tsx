@@ -10,6 +10,8 @@ import {
   signOut,
   sendPasswordResetEmail,
   sendEmailVerification,
+  signInWithPopup,
+  GoogleAuthProvider,
   type User,
 } from 'firebase/auth';
 import { app, db } from '@/lib/firebase/config';
@@ -17,6 +19,7 @@ import { doc, setDoc, getDoc, updateDoc, serverTimestamp, getFirestore, collecti
 import { useAuthStore, AuthContext, type AuthUser, type AuthContextType } from './auth-context';
 
 const auth = getAuth(app);
+const googleProvider = new GoogleAuthProvider();
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { user, loading, setUser, setLoading, refreshUser } = useAuthStore();
@@ -45,7 +48,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 role: 'admin',
             }
         } else {
-            userWithData = { ...firebaseUser, role: 'customer' };
+            // This is a new user, create their document.
+            const newUserDocRef = doc(db, 'users', firebaseUser.uid);
+            const newUserData = {
+                uid: firebaseUser.uid,
+                email: firebaseUser.email,
+                name: firebaseUser.displayName,
+                role: 'customer',
+                onboardingCompleted: false,
+                createdAt: serverTimestamp(),
+            };
+            await setDoc(newUserDocRef, newUserData);
+            userWithData = { ...firebaseUser, ...newUserData };
         }
     }
     setUser(userWithData);
@@ -55,12 +69,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (firebaseUser) {
-        // Fetch user data only if email is verified
-        if (firebaseUser.emailVerified) {
-          await fetchUserData(firebaseUser);
-        } else {
-          setUser(null); // Or a user object with an `emailVerified: false` flag
-        }
+        // With Google Sign-In, email is always verified.
+        await fetchUserData(firebaseUser);
       } else {
         setUser(null);
       }
@@ -114,6 +124,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return userWithData;
   };
 
+  const signInWithGoogle = async (): Promise<AuthUser> => {
+    const userCredential = await signInWithPopup(auth, googleProvider);
+    const userWithData = await fetchUserData(userCredential.user);
+    return userWithData;
+  };
+
   const sendPasswordReset = (email: string) => {
     return sendPasswordResetEmail(auth, email);
   };
@@ -159,6 +175,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     loading,
     signUp,
     signIn,
+    signInWithGoogle,
     signOut: firebaseSignOut,
     sendPasswordReset,
     updateUserOnboarding,
