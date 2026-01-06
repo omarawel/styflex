@@ -24,7 +24,7 @@ const googleProvider = new GoogleAuthProvider();
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { user, loading, setUser, setLoading, refreshUser } = useAuthStore();
 
-  const fetchUserData = async (firebaseUser: User): Promise<AuthUser> => {
+  const fetchUserData = async (firebaseUser: User, isNewUser: boolean = false): Promise<AuthUser> => {
     let userDocRef = doc(db, 'users', firebaseUser.uid);
     let userDoc = await getDoc(userDocRef);
     let userWithData: AuthUser;
@@ -49,12 +49,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             }
         } else {
             // This is a new user, create their document.
+            // For Google Sign-In, we leave the role undefined so they are forced into role selection.
             const newUserDocRef = doc(db, 'users', firebaseUser.uid);
             const newUserData = {
                 uid: firebaseUser.uid,
                 email: firebaseUser.email,
                 name: firebaseUser.displayName,
-                role: 'customer',
+                role: undefined, // Explicitly set role to undefined for new Google users
                 onboardingCompleted: false,
                 createdAt: serverTimestamp(),
             };
@@ -126,7 +127,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const signInWithGoogle = async (): Promise<AuthUser> => {
     const userCredential = await signInWithPopup(auth, googleProvider);
-    const userWithData = await fetchUserData(userCredential.user);
+    // Check if it's a new user by checking for the creation time in metadata
+    const isNewUser = userCredential.user.metadata.creationTime === userCredential.user.metadata.lastSignInTime;
+    const userWithData = await fetchUserData(userCredential.user, isNewUser);
     return userWithData;
   };
 

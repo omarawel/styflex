@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -12,7 +11,7 @@ import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { addSalonService } from '@/lib/firebase/salon-service';
-import { writeBatch, doc } from 'firebase/firestore';
+import { writeBatch, doc, collection } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 
 const totalSteps = 4;
@@ -130,7 +129,7 @@ export function SalonOnboardingForm() {
     }));
   };
   
-  const salonOwnerName = user?.email?.split('@')[0] || 'Besitzer';
+  const salonOwnerName = user?.name || user?.email?.split('@')[0] || 'Besitzer';
   const capitalizedOwnerName = salonOwnerName.charAt(0).toUpperCase() + salonOwnerName.slice(1);
 
   const timeOptions = [
@@ -182,7 +181,7 @@ export function SalonOnboardingForm() {
                     />
                 </div>
                  <div className="space-y-2">
-                    <Label htmlFor="specialties">Spezialgebiete</Label>
+                    <Label htmlFor="specialties">Spezialgebiete (durch Komma getrennt)</Label>
                     <Input 
                         id="specialties"
                         value={formData.specialties}

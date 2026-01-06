@@ -19,13 +19,17 @@ export default function DashboardPage() {
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && user?.role === 'admin') {
-      router.push('/admin/dashboard');
+    if (!loading && user) {
+      if (user.role === 'admin') {
+        router.push('/admin/dashboard');
+      } else if (!user.onboardingCompleted) {
+        router.push('/onboarding');
+      }
     }
   }, [user, loading, router]);
 
 
-  if (loading || !user || user.role === 'admin') {
+  if (loading || !user || user.role === 'admin' || !user.onboardingCompleted) {
     return (
        <div className="flex flex-col gap-8 p-4 md:p-8">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -47,14 +51,6 @@ export default function DashboardPage() {
     );
   }
   
-  if (!user.onboardingCompleted) {
-     return (
-        <div className="container mx-auto max-w-3xl py-12">
-            {user.role === 'salon' ? <SalonOnboardingForm /> : <OnboardingForm />}
-        </div>
-     )
-  }
-
   if (user.role === 'salon') {
     return <SalonDashboard />;
   }
