@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -13,6 +12,7 @@ import { Check, Star, Gem, Leaf } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { Checkbox } from '../ui/checkbox';
+import { useRouter } from 'next/navigation';
 
 const totalSteps = 4;
 
@@ -39,6 +39,7 @@ export function OnboardingForm() {
   const { updateUserOnboarding } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleNextStep = () => {
     if (step < totalSteps) {
@@ -83,6 +84,7 @@ export function OnboardingForm() {
             title: "Profil abgeschlossen!",
             description: "Willkommen an Bord. Dein Dashboard ist jetzt bereit."
         });
+        router.push('/dashboard');
     } catch(error: any) {
         toast({
             title: "Fehler",

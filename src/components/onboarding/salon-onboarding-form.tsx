@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { addSalonService } from '@/lib/firebase/salon-service';
 import { writeBatch, doc, collection } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
+import { useRouter } from 'next/navigation';
 
 const totalSteps = 4;
 
@@ -58,6 +59,7 @@ export function SalonOnboardingForm() {
   const { user, updateUserOnboarding } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleNextStep = async () => {
     if (!user) return;
@@ -95,6 +97,8 @@ export function SalonOnboardingForm() {
           title: "Salon-Profil abgeschlossen!",
           description: "Willkommen an Bord. Ihr Dashboard ist jetzt bereit."
         });
+        
+        router.push('/dashboard');
 
       } catch (error: any) {
          toast({
