@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -17,8 +16,9 @@ import { useAuth } from '@/context/auth-context';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { getHomepageImages } from '@/lib/firebase/homepage-service';
+import { SidebarTrigger } from '../ui/sidebar';
 
-export function Header() {
+export function Header({ isAppPage = false }: { isAppPage?: boolean }) {
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const { t } = useLanguage();
   const { cartItems, setIsCartOpen } = useCart();
@@ -56,6 +56,7 @@ export function Header() {
     <header className="bg-white dark:bg-white dark:text-black shadow-sm sticky top-0 z-50">
       <div className="container mx-auto px-4 py-4 flex justify-between items-center">
         <div className="flex items-center gap-4">
+           {isAppPage && <div className='hidden md:block'><SidebarTrigger/></div>}
            <Link href="/" className="flex items-center gap-2">
               <Image 
                 src={logoUrl}
@@ -66,7 +67,8 @@ export function Header() {
                 priority
               />
            </Link>
-           <nav className="hidden md:flex gap-2">
+           {!isAppPage && (
+            <nav className="hidden md:flex gap-2">
                {navLinks.map((link: { href: string; label: string }) => (
                 <Button asChild variant={pathname.startsWith(link.href) && link.href !== '/' ? 'secondary' : 'ghost'} key={link.href}>
                   <Link href={link.href} className="text-sm font-medium">
@@ -75,6 +77,7 @@ export function Header() {
                 </Button>
               ))}
             </nav>
+           )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -113,62 +116,67 @@ export function Header() {
         </div>
 
         <div className="md:hidden">
-          <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
-                <Menu />
-              </Button>
-            </SheetTrigger>
-            <SheetContent>
-              <SheetHeader>
-                <SheetTitle>Menü</SheetTitle>
-                <SheetDescription className="sr-only">Hauptnavigation und Einstellungen</SheetDescription>
-              </SheetHeader>
-              <nav className="flex flex-col space-y-4 mt-8">
-                  {navLinks.map((link: { href: string, label: string }) => (
-                  <Link key={link.href} href={link.href} onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
-                    {link.label}
-                  </Link>
-                ))}
-              </nav>
-              <div className="mt-8 flex items-center gap-4">
-                <LanguageSwitcher />
-                <ThemeToggle />
-                <Button variant="ghost" size="icon" className="relative" onClick={() => { setIsSheetOpen(false); setIsCartOpen(true); }}>
-                  <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
-                    {cartItems.length > 0 && (
-                      <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{cartItems.length}</Badge>
-                    )}
-                  <span className="sr-only">Warenkorb öffnen</span>
-                </Button>
-                 {isLoggedIn ? (
-                  <>
-                    <Button asChild variant="ghost" size="icon">
-                      <Link href="/identity-card" onClick={() => setIsSheetOpen(false)}>
-                        <User className="h-[1.2rem] w-[1.2rem]" />
-                        <span className="sr-only">Ausweis</span>
+          {isAppPage ? (
+              <SidebarTrigger asChild>
+                <Button variant="ghost" size="icon"><Menu /></Button>
+              </SidebarTrigger>
+            ) : (
+              <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon">
+                    <Menu />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent>
+                  <SheetHeader>
+                    <SheetTitle>Menü</SheetTitle>
+                    <SheetDescription className="sr-only">Hauptnavigation und Einstellungen</SheetDescription>
+                  </SheetHeader>
+                  <nav className="flex flex-col space-y-4 mt-8">
+                      {navLinks.map((link: { href: string, label: string }) => (
+                      <Link key={link.href} href={link.href} onClick={() => setIsSheetOpen(false)} className="text-lg text-muted-foreground hover:text-primary font-medium transition">
+                        {link.label}
                       </Link>
+                    ))}
+                  </nav>
+                  <div className="mt-8 flex items-center gap-4">
+                    <LanguageSwitcher />
+                    <ThemeToggle />
+                    <Button variant="ghost" size="icon" className="relative" onClick={() => { setIsSheetOpen(false); setIsCartOpen(true); }}>
+                      <ShoppingCart className="h-[1.2rem] w-[1.2rem]" />
+                        {cartItems.length > 0 && (
+                          <Badge variant="destructive" className="absolute -top-2 -right-2 h-5 w-5 justify-center p-0">{cartItems.length}</Badge>
+                        )}
+                      <span className="sr-only">Warenkorb öffnen</span>
                     </Button>
-                    <Button variant="ghost" size="icon" onClick={() => { setIsSheetOpen(false); handleSignOut(); }}>
-                      <LogOut className="h-[1.2rem] w-[1.2rem]" />
-                      <span className="sr-only">Logout</span>
-                    </Button>
-                  </>
-                  ) : (
-                    <Button asChild variant="ghost" size="icon">
-                      <Link href="/auth" onClick={() => setIsSheetOpen(false)}>
-                        <LogIn className="h-[1.2rem] w-[1.2rem]" />
-                        <span className="sr-only">Login</span>
-                      </Link>
-                    </Button>
-                  )}
-              </div>
-            </SheetContent>
-          </Sheet>
+                     {isLoggedIn ? (
+                      <>
+                        <Button asChild variant="ghost" size="icon">
+                          <Link href="/identity-card" onClick={() => setIsSheetOpen(false)}>
+                            <User className="h-[1.2rem] w-[1.2rem]" />
+                            <span className="sr-only">Ausweis</span>
+                          </Link>
+                        </Button>
+                        <Button variant="ghost" size="icon" onClick={() => { setIsSheetOpen(false); handleSignOut(); }}>
+                          <LogOut className="h-[1.2rem] w-[1.2rem]" />
+                          <span className="sr-only">Logout</span>
+                        </Button>
+                      </>
+                      ) : (
+                        <Button asChild variant="ghost" size="icon">
+                          <Link href="/auth" onClick={() => setIsSheetOpen(false)}>
+                            <LogIn className="h-[1.2rem] w-[1.2rem]" />
+                            <span className="sr-only">Login</span>
+                          </Link>
+                        </Button>
+                      )}
+                  </div>
+                </SheetContent>
+              </Sheet>
+            )}
         </div>
       </div>
       <CartSheet />
     </header>
   );
 }
-

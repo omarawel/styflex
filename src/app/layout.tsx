@@ -11,6 +11,9 @@ import { Footer } from '@/components/styflex/footer';
 import { FirebaseClientProvider } from '@/firebase';
 import { AuthProvider } from '@/context/auth-provider';
 import FcmListener from '@/components/pwa/fcm-listener';
+import { usePathname } from 'next/navigation';
+import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
+import { AppSidebar } from '@/components/styflex/app-sidebar';
 
 // You can't use metadata in a client component.
 // export const metadata: Metadata = {
@@ -24,6 +27,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = usePathname();
+  const appRoutes = ['/dashboard', '/bookings', '/identity-card', '/settings', '/admin', '/salon', '/add-service', '/feature-request', '/analytics', '/clients', '/manage-calendar', '/marketing', '/staff', '/notifications'];
+  const isAppPage = appRoutes.some(p => pathname.startsWith(p)) && !pathname.startsWith('/onboarding');
+
+
   return (
     <html lang="de" suppressHydrationWarning>
       <head>
@@ -47,11 +55,21 @@ export default function RootLayout({
                   enableSystem
                   disableTransitionOnChange
                 >
-                  <div className="flex min-h-screen flex-col bg-background">
-                    <Header />
-                    <main className="flex-1">{children}</main>
-                    <Footer />
-                  </div>
+                  {isAppPage ? (
+                    <SidebarProvider>
+                      <AppSidebar />
+                      <SidebarInset>
+                        <Header isAppPage={true} />
+                        <main className="p-4 sm:px-6 sm:py-0">{children}</main>
+                      </SidebarInset>
+                    </SidebarProvider>
+                  ) : (
+                    <div className="flex min-h-screen flex-col bg-background">
+                      <Header isAppPage={false} />
+                      <main className="flex-1">{children}</main>
+                      <Footer />
+                    </div>
+                  )}
                   <Toaster />
                   <FcmListener />
                 </ThemeProvider>
