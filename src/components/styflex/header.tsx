@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -117,8 +118,8 @@ export function Header({ isAppPage = false }: { isAppPage?: boolean }) {
 
         <div className="md:hidden">
           {isAppPage ? (
-              <SidebarTrigger asChild>
-                <Button variant="ghost" size="icon"><Menu /></Button>
+              <SidebarTrigger>
+                <Menu />
               </SidebarTrigger>
             ) : (
               <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
