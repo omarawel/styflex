@@ -13,6 +13,7 @@ export const serviceSchema = z.object({
         (val) => (typeof val === 'string' ? parseInt(val, 10) : val),
         z.number().int().min(5, "Dauer muss mindestens 5 Minuten betragen.")
     ),
+    type: z.enum(['base', 'extra']).default('extra'),
 });
 
 export type ServiceSchemaType = z.infer<typeof serviceSchema>;

@@ -11,9 +11,9 @@ export const mockFeaturedSalons: Salon[] = [
         averageRating: 5.0,
         reviewCount: 215,
         services: [
-            { name: "Exklusiver Haarschnitt", type: "base", price: 0 },
-            { name: "Farbkorrektur", type: "extra", price: 150 },
-            { name: "Keratin-Behandlung", type: "extra", price: 200 }
+            { name: "Exklusiver Haarschnitt", type: "base", price: 0, duration: 60, description: "Ein exklusiver Haarschnitt von unseren Top-Stylisten." },
+            { name: "Farbkorrektur", type: "extra", price: 150, duration: 120, description: "Professionelle Farbkorrektur für ein perfektes Ergebnis." },
+            { name: "Keratin-Behandlung", type: "extra", price: 200, duration: 180, description: "Glättet und pflegt das Haar nachhaltig." }
         ]
       },
       {
@@ -26,9 +26,9 @@ export const mockFeaturedSalons: Salon[] = [
         averageRating: 4.9,
         reviewCount: 189,
         services: [
-            { name: "Klassischer Haarschnitt", type: "base", price: 0 },
-            { name: "Premium Bartpflege", type: "base", price: 0 },
-            { name: "Gesichtsbehandlung", type: "extra", price: 45 }
+            { name: "Klassischer Haarschnitt", type: "base", price: 0, duration: 45, description: "Ein klassischer Herrenschnitt." },
+            { name: "Premium Bartpflege", type: "base", price: 0, duration: 30, description: "Bart trimmen, formen und pflegen." },
+            { name: "Gesichtsbehandlung", type: "extra", price: 45, duration: 45, description: "Entspannende Gesichtsbehandlung für Männer." }
         ]
       },
       {
@@ -41,9 +41,9 @@ export const mockFeaturedSalons: Salon[] = [
         averageRating: 4.9,
         reviewCount: 150,
         services: [
-            { name: "Haarschnitt & Styling", type: "base", price: 0 },
-            { name: "Balayage", type: "extra", price: 120 },
-            { name: "Olaplex-Behandlung", type: "extra", price: 50 }
+            { name: "Haarschnitt & Styling", type: "base", price: 0, duration: 60, description: "Waschen, schneiden, föhnen und stylen." },
+            { name: "Balayage", type: "extra", price: 120, duration: 150, description: "Moderne Freihand-Färbetechnik." },
+            { name: "Olaplex-Behandlung", type: "extra", price: 50, duration: 30, description: "Stärkt das Haar von innen." }
         ]
       },
 ];
@@ -58,7 +58,11 @@ export const mockSalons: Salon[] = [
         profilePictureUrl: 'https://picsum.photos/seed/salon1/400/250',
         averageRating: 4.8,
         reviewCount: 124,
-        services: [{ name: 'Herrenschnitt', type: 'base', price: 0 }, { name: 'Damen-Styling', type: 'base', price: 0 }, { name: 'Balayage', type: 'extra', price: 120 }],
+        services: [
+            { name: 'Herrenschnitt', type: 'base', price: 0, duration: 30, description: "Klassischer Herrenschnitt." }, 
+            { name: 'Damen-Styling', type: 'base', price: 0, duration: 45, description: "Waschen, föhnen und stylen." }, 
+            { name: 'Balayage', type: 'extra', price: 120, duration: 120, description: "Moderne Freihand-Färbetechnik." }
+        ],
     },
     {
         uid: '2',
@@ -70,7 +74,10 @@ export const mockSalons: Salon[] = [
         averageRating: 4.9,
         reviewCount: 210,
         specialties: 'Klassische Rasuren, Moderne Haarschnitte',
-        services: [{ name: 'Klassischer Haarschnitt', type: 'base', price: 0 }, { name: 'Bartpflege', type: 'base', price: 0 }],
+        services: [
+            { name: 'Klassischer Haarschnitt', type: 'base', price: 0, duration: 45, description: "Der perfekte klassische Schnitt." }, 
+            { name: 'Bartpflege', type: 'base', price: 0, duration: 30, description: "Trimmen und pflegen." }
+        ],
     },
     {
         uid: '3',
@@ -82,7 +89,10 @@ export const mockSalons: Salon[] = [
         averageRating: 5.0,
         reviewCount: 350,
         featuredSections: ['premier_salons'],
-        services: [{ name: 'Maniküre', type: 'base', price: 0 }, { name: 'Gesichtsbehandlung', type: 'extra', price: 80 }],
+        services: [
+            { name: 'Maniküre', type: 'base', price: 0, duration: 45, description: "Klassische Maniküre." }, 
+            { name: 'Gesichtsbehandlung', type: 'extra', price: 80, duration: 60, description: "Tiefenreinigung und Pflege." }
+        ],
     },
     {
         uid: '4',
@@ -93,7 +103,10 @@ export const mockSalons: Salon[] = [
         profilePictureUrl: 'https://picsum.photos/seed/salon4/400/250',
         averageRating: 4.7,
         reviewCount: 95,
-        services: [{ name: 'Moderner Haarschnitt', type: 'base', price: 0 }, { name: 'Grauhaarkaschierung', type: 'extra', price: 40 }],
+        services: [
+            { name: 'Moderner Haarschnitt', type: 'base', price: 0, duration: 45, description: "Ein moderner Schnitt nach Wahl." }, 
+            { name: 'Grauhaarkaschierung', type: 'extra', price: 40, duration: 30, description: "Natürliche Abdeckung grauer Haare." }
+        ],
     },
     {
         uid: '5',
@@ -105,7 +118,10 @@ export const mockSalons: Salon[] = [
         averageRating: 4.8,
         reviewCount: 150,
         specialties: 'Lockenschnitte, Naturkrause',
-        services: [{ name: 'Lockenschnitt', type: 'base', price: 0 }, { name: 'Tiefenpflege', type: 'extra', price: 35 }],
+        services: [
+            { name: 'Lockenschnitt', type: 'base', price: 0, duration: 60, description: "Spezieller Schnitt für Locken." }, 
+            { name: 'Tiefenpflege', type: 'extra', price: 35, duration: 30, description: "Intensive Pflege für Locken." }
+        ],
     },
     {
         uid: '6',
@@ -116,7 +132,10 @@ export const mockSalons: Salon[] = [
         profilePictureUrl: 'https://picsum.photos/seed/salon6/400/250',
         averageRating: 4.9,
         reviewCount: 180,
-        services: [{ name: 'Damen Haarschnitt', type: 'base', price: 0 }, { name: 'Strähnchen', type: 'extra', price: 90 }],
+        services: [
+            { name: 'Damen Haarschnitt', type: 'base', price: 0, duration: 60, description: "Waschen, Schneiden, Föhnen." }, 
+            { name: 'Strähnchen', type: 'extra', price: 90, duration: 120, description: "Klassische Foliensträhnen." }
+        ],
     },
      {
         uid: '7',
@@ -128,7 +147,10 @@ export const mockSalons: Salon[] = [
         averageRating: 4.9,
         reviewCount: 250,
         specialties: 'Bartrasur, Herrenschnitte',
-        services: [{ name: 'Herren Haarschnitt', type: 'base', price: 0 }, { name: 'Nassrasur', type: 'base', price: 0 }],
+        services: [
+            { name: 'Herren Haarschnitt', type: 'base', price: 0, duration: 45, description: "Klassisch oder modern." }, 
+            { name: 'Nassrasur', type: 'base', price: 0, duration: 30, description: "Traditionelle Nassrasur." }
+        ],
     },
     {
         uid: '8',
@@ -140,7 +162,10 @@ export const mockSalons: Salon[] = [
         averageRating: 4.8,
         reviewCount: 110,
         specialties: 'Haarfarben, Balayage',
-        services: [{ name: 'Ansatzfärbung', type: 'base', price: 0 }, { name: 'Balayage', type: 'extra', price: 150 }],
+        services: [
+            { name: 'Ansatzfärbung', type: 'base', price: 0, duration: 90, description: "Färben des nachgewachsenen Ansatzes." }, 
+            { name: 'Balayage', type: 'extra', price: 150, duration: 180, description: "Moderne Freihand-Färbetechnik." }
+        ],
     },
     ...mockFeaturedSalons
 ];
