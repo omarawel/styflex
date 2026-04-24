@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from "react";
@@ -12,7 +11,6 @@ import Image from "next/image";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { deleteProduct, type Product } from "@/lib/firebase/product-service";
-import { ProductForm } from "@/components/admin/product-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
@@ -56,7 +54,6 @@ function AdminProductsPageLoader() {
 export default function AdminProductsPage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
-    const [isEditFormOpen, setIsEditFormOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const { toast } = useToast();
@@ -81,11 +78,6 @@ export default function AdminProductsPage() {
         return () => unsubscribe();
     }, [toast]);
 
-    const handleEditClick = (product: Product) => {
-        setSelectedProduct(product);
-        setIsEditFormOpen(true);
-    };
-
     const handleDeleteClick = (product: Product) => {
         setSelectedProduct(product);
         setIsDeleteDialogOpen(true);
@@ -103,10 +95,6 @@ export default function AdminProductsPage() {
                 setSelectedProduct(null);
             }
         }
-    };
-
-    const handleFormSuccess = () => {
-        setIsEditFormOpen(false);
     };
 
     if (loading) {
@@ -185,8 +173,9 @@ export default function AdminProductsPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent>
-                        <DropdownMenuItem onClick={() => handleEditClick(product)}>Produkt bearbeiten</DropdownMenuItem>
-                        <DropdownMenuItem onClick={() => handleEditClick(product)}>Lagerbestand anpassen</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                           <Link href={`/admin/products/edit/${product.id}`}>Produkt bearbeiten</Link>
+                        </DropdownMenuItem>
                          <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClick(product)}>Produkt entfernen</DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -205,15 +194,6 @@ export default function AdminProductsPage() {
         </CardContent>
       </Card>
       
-      {isEditFormOpen && (
-        <ProductForm 
-            isOpen={isEditFormOpen}
-            setIsOpen={setIsEditFormOpen}
-            product={selectedProduct}
-            onSuccess={handleFormSuccess}
-        />
-      )}
-
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <AlertDialogContent>
             <AlertDialogHeader>
