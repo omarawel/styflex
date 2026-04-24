@@ -16,6 +16,7 @@ import { ProductForm } from "@/components/admin/product-form";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collection, onSnapshot, orderBy, query } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
+import Link from "next/link";
 
 function AdminProductsPageLoader() {
     return (
@@ -55,7 +56,7 @@ function AdminProductsPageLoader() {
 export default function AdminProductsPage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
-    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isEditFormOpen, setIsEditFormOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
     const { toast } = useToast();
@@ -80,14 +81,9 @@ export default function AdminProductsPage() {
         return () => unsubscribe();
     }, [toast]);
 
-    const handleAddClick = () => {
-        setSelectedProduct(null);
-        setIsFormOpen(true);
-    };
-
     const handleEditClick = (product: Product) => {
         setSelectedProduct(product);
-        setIsFormOpen(true);
+        setIsEditFormOpen(true);
     };
 
     const handleDeleteClick = (product: Product) => {
@@ -110,7 +106,7 @@ export default function AdminProductsPage() {
     };
 
     const handleFormSuccess = () => {
-        setIsFormOpen(false);
+        setIsEditFormOpen(false);
     };
 
     if (loading) {
@@ -124,9 +120,11 @@ export default function AdminProductsPage() {
               <h1 className="text-3xl font-bold">Shop-Produkte verwalten</h1>
               <p className="text-muted-foreground">Fügen Sie neue Produkte hinzu und bearbeiten Sie den Lagerbestand.</p>
           </div>
-          <Button onClick={handleAddClick}>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Neues Produkt hinzufügen
+          <Button asChild>
+              <Link href="/admin/products/new">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Neues Produkt hinzufügen
+              </Link>
           </Button>
       </div>
       <Card>
@@ -207,10 +205,10 @@ export default function AdminProductsPage() {
         </CardContent>
       </Card>
       
-      {isFormOpen && (
+      {isEditFormOpen && (
         <ProductForm 
-            isOpen={isFormOpen}
-            setIsOpen={setIsFormOpen}
+            isOpen={isEditFormOpen}
+            setIsOpen={setIsEditFormOpen}
             product={selectedProduct}
             onSuccess={handleFormSuccess}
         />
