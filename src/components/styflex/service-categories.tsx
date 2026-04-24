@@ -45,30 +45,8 @@ export function ServiceCategories() {
           onChange={(e) => setSearchTerm(e.target.value)}
         />
         
-        {/* Desktop Grid */}
-        <div className="hidden md:grid grid-cols-2 gap-8 max-w-2xl mx-auto">
+        <div className="grid grid-cols-2 gap-4 md:gap-8 max-w-2xl mx-auto">
             {filteredCategories.map((category) => renderCategoryCard(category))}
-        </div>
-
-        {/* Mobile Carousel */}
-        <div className="md:hidden">
-            <Carousel opts={{ loop: filteredCategories.length > 1 }} className="w-full max-w-xs mx-auto">
-                <CarouselContent>
-                    {filteredCategories.map((category) => (
-                        <CarouselItem key={category.id} className="basis-full">
-                            <div className="p-1 h-full">
-                               {renderCategoryCard(category)}
-                            </div>
-                        </CarouselItem>
-                    ))}
-                </CarouselContent>
-                 {filteredCategories.length > 1 && (
-                    <div className="flex justify-center items-center gap-4 mt-4">
-                        <CarouselPrevious />
-                        <CarouselNext />
-                    </div>
-                 )}
-            </Carousel>
         </div>
 
       </div>
