@@ -46,7 +46,7 @@ export function ServiceCategories() {
         />
         
         {/* Desktop Grid */}
-        <div className="hidden md:grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div className="hidden md:grid grid-cols-2 gap-8 max-w-2xl mx-auto">
             {filteredCategories.map((category) => renderCategoryCard(category))}
         </div>
 
