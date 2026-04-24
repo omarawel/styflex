@@ -1,3 +1,4 @@
+
 'use client';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton } from "@/components/ui/sidebar";
 import { useLanguage } from "@/context/language-context";
@@ -58,7 +59,8 @@ export function AppSidebar() {
         { href: '/admin/products', label: 'Produkte', icon: <ShoppingBag /> },
         { href: '/admin/homepage-images', label: 'Homepage Bilder', icon: <ImageIcon /> },
         { href: '/admin/social-media', label: 'Social Media', icon: <Share2 /> },
-        { href: '/admin/mock-salons', label: 'Mock Daten', icon: <TestTube2 /> },
+        { href: '/admin/mock-salons', label: 'Mock Salons', icon: <TestTube2 /> },
+        { href: '/admin/mock-products', label: 'Mock Produkte', icon: <TestTube2 /> },
         { href: '/admin/keys', label: 'API Keys', icon: <KeyRound /> },
     ];
 

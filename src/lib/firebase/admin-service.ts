@@ -1,8 +1,9 @@
+
 'use server';
 
-import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch, onSnapshot, setDoc } from "firebase/firestore";
+import { collection, query, where, getDocs, limit, orderBy, doc, updateDoc, Timestamp, getCountFromServer, DocumentData, getDoc, writeBatch, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "./config";
-import { mockSalons } from "../mock-data";
+import { mockSalons, mockProducts } from "../mock-data";
 import { Salon } from "../types/salon";
 
 export interface AdminUser {
@@ -221,6 +222,33 @@ export async function saveMockSalonsToDb(): Promise<{ saved: number; skipped: nu
                 batch.set(serviceRef, service);
             }
         }
+        savedCount++;
+    }
+
+    await batch.commit();
+    return { saved: savedCount, skipped: skippedCount };
+}
+
+export async function saveMockProductsToDb(): Promise<{ saved: number; skipped: number }> {
+    const batch = writeBatch(db);
+    const productsRef = collection(db, "products");
+    let savedCount = 0;
+    let skippedCount = 0;
+
+    for (const product of mockProducts) {
+        const q = query(productsRef, where("name", "==", product.name));
+        const querySnapshot = await getDocs(q);
+
+        if (!querySnapshot.empty) {
+            skippedCount++;
+            continue; // Skip if product with same name exists
+        }
+
+        const newProductRef = doc(productsRef);
+        batch.set(newProductRef, {
+            ...product,
+            createdAt: serverTimestamp()
+        });
         savedCount++;
     }
 

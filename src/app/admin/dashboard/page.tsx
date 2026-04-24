@@ -356,13 +356,27 @@ export default function AdminDashboardPage() {
                  <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <TestTube2 className="w-5 h-5" />
-                        Mock-Daten
+                        Mock Salons
                     </CardTitle>
                     <CardDescription>Verwalten und importieren Sie Demo-Salons.</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <Button asChild className="w-full">
                         <Link href="/admin/mock-salons">Mock-Salons verwalten</Link>
+                    </Button>
+                </CardContent>
+            </Card>
+            <Card>
+                 <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <TestTube2 className="w-5 h-5" />
+                        Mock Produkte
+                    </CardTitle>
+                    <CardDescription>Verwalten und importieren Sie Demo-Produkte.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Button asChild className="w-full">
+                        <Link href="/admin/mock-products">Mock-Produkte verwalten</Link>
                     </Button>
                 </CardContent>
             </Card>

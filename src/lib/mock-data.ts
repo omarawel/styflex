@@ -1,4 +1,5 @@
 import type { Salon } from "@/lib/types/salon";
+import type { ProductSchemaType } from "@/lib/types/product";
 
 export const mockFeaturedSalons: Salon[] = [
     {
@@ -168,4 +169,44 @@ export const mockSalons: Salon[] = [
         ],
     },
     ...mockFeaturedSalons
+];
+
+export const mockProducts: ProductSchemaType[] = [
+    {
+        name: "Wella Organic Shampoo",
+        brand: "Wella",
+        price: 24.99,
+        stock: 50,
+        rating: 4.8,
+        description: "Nachhaltiges Shampoo für gesundes und glänzendes Haar. Frei von Sulfaten und Parabenen.",
+        imgSrc: "https://placehold.co/400x500/EFE8D5/8A6F4A?text=Wella",
+    },
+    {
+        name: "Schwarzkopf Styling Gel",
+        brand: "Schwarzkopf",
+        price: 19.99,
+        stock: 100,
+        rating: 4.5,
+        description: "Extra starker Halt für kreative und langanhaltende Styles, ohne zu verkleben.",
+        imgSrc: "https://placehold.co/400x500/333333/FFFFFF?text=SKP",
+    },
+    {
+        name: "Nivea Facial Cleanser",
+        brand: "Nivea",
+        price: 29.99,
+        salePrice: 24.99,
+        stock: 75,
+        rating: 4.7,
+        description: "Sanfte Reinigung für eine sichtbar klarere und strahlende Haut. Für alle Hauttypen geeignet.",
+        imgSrc: "https://placehold.co/400x500/003366/FFFFFF?text=Nivea",
+    },
+     {
+        name: "L'Oréal Elnett Haarspray",
+        brand: "L'Oréal",
+        price: 15.99,
+        stock: 120,
+        rating: 4.9,
+        description: "Legendärer Halt und natürlicher Glanz. Lässt sich leicht ausbürsten.",
+        imgSrc: "https://placehold.co/400x500/D4AF37/000000?text=Elnett",
+    },
 ];
