@@ -1,4 +1,3 @@
-
 'use client';
 
 import React, { useEffect, useState } from "react";
@@ -9,8 +8,8 @@ import { MoreVertical, PlusCircle } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ServiceForm } from "./service-form";
 import { getSalonServices, deleteSalonService, type SalonService } from "@/lib/firebase/salon-service";
+import Link from "next/link";
 
 interface ServiceManagerProps {
     salonId: string;
@@ -46,7 +45,6 @@ function ServiceManagerLoader() {
 export function ServiceManager({ salonId }: ServiceManagerProps) {
     const [services, setServices] = useState<SalonService[]>([]);
     const [loading, setLoading] = useState(true);
-    const [isFormOpen, setIsFormOpen] = useState(false);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
     const [selectedService, setSelectedService] = useState<SalonService | null>(null);
     const { toast } = useToast();
@@ -65,17 +63,7 @@ export function ServiceManager({ salonId }: ServiceManagerProps) {
 
     useEffect(() => {
         fetchServices();
-    }, [salonId]);
-
-    const handleAddClick = () => {
-        setSelectedService(null);
-        setIsFormOpen(true);
-    };
-
-    const handleEditClick = (service: SalonService) => {
-        setSelectedService(service);
-        setIsFormOpen(true);
-    };
+    }, [salonId, toast]);
 
     const handleDeleteClick = (service: SalonService) => {
         setSelectedService(service);
@@ -97,11 +85,6 @@ export function ServiceManager({ salonId }: ServiceManagerProps) {
         }
     };
 
-    const handleFormSuccess = () => {
-        setIsFormOpen(false);
-        fetchServices();
-    };
-
     if (loading) {
         return <ServiceManagerLoader />;
     }
@@ -109,9 +92,11 @@ export function ServiceManager({ salonId }: ServiceManagerProps) {
     return (
         <div className="space-y-4">
             <div className="flex justify-end">
-                <Button onClick={handleAddClick}>
-                    <PlusCircle className="mr-2 h-4 w-4" />
-                    Dienstleistung hinzufügen
+                <Button asChild>
+                    <Link href="/add-service">
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Dienstleistung hinzufügen
+                    </Link>
                 </Button>
             </div>
             <div className="border rounded-md">
@@ -138,7 +123,9 @@ export function ServiceManager({ salonId }: ServiceManagerProps) {
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent>
-                                            <DropdownMenuItem onClick={() => handleEditClick(service)}>Bearbeiten</DropdownMenuItem>
+                                            <DropdownMenuItem asChild>
+                                                <Link href={`/edit-service/${service.id}`}>Bearbeiten</Link>
+                                            </DropdownMenuItem>
                                             <DropdownMenuItem className="text-destructive" onClick={() => handleDeleteClick(service)}>Löschen</DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
@@ -155,16 +142,6 @@ export function ServiceManager({ salonId }: ServiceManagerProps) {
                     </TableBody>
                 </Table>
             </div>
-
-            {isFormOpen && (
-                <ServiceForm
-                    isOpen={isFormOpen}
-                    setIsOpen={setIsFormOpen}
-                    service={selectedService}
-                    salonId={salonId}
-                    onSuccess={handleFormSuccess}
-                />
-            )}
 
             <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
                 <AlertDialogContent>

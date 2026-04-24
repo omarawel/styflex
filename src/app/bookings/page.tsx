@@ -10,7 +10,6 @@ import { useEffect, useState } from "react";
 import { collection, query, where, onSnapshot, orderBy, type Timestamp, doc, deleteDoc, updateDoc } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { ReviewForm } from "@/components/styflex/review-form";
 import { useToast } from "@/hooks/use-toast";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
@@ -29,8 +28,6 @@ export default function BookingsPage() {
   const { user, loading, refreshUser } = useAuth();
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [isLoadingBookings, setIsLoadingBookings] = useState(true);
-  const [isReviewFormOpen, setIsReviewFormOpen] = useState(false);
-  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const { toast } = useToast();
 
   const fetchBookings = async () => {
@@ -58,22 +55,15 @@ export default function BookingsPage() {
   };
   
   useEffect(() => {
-    const unsubscribe = fetchBookings();
+    let unsubscribe: (() => void) | undefined;
+    fetchBookings().then(unsub => {
+      unsubscribe = unsub;
+    });
     
     return () => {
-        unsubscribe?.then(unsub => unsub?.());
+        unsubscribe?.();
     };
   }, [user, loading]);
-
-  const handleReviewClick = (booking: Booking) => {
-    setSelectedBooking(booking);
-    setIsReviewFormOpen(true);
-  }
-
-  const handleReviewSuccess = () => {
-    setIsReviewFormOpen(false);
-    // No need to call fetchBookings, onSnapshot will handle it
-  }
 
   const handleCancelBooking = async (bookingId: string) => {
     try {
@@ -186,9 +176,11 @@ export default function BookingsPage() {
                                 booking.isReviewed ? (
                                     <Button variant="outline" disabled>Bewertet</Button>
                                 ) : (
-                                    <Button variant="outline" onClick={() => handleReviewClick(booking)}>
-                                        <Star className="mr-2 h-4 w-4" />
-                                        Bewerten
+                                    <Button asChild variant="outline">
+                                        <Link href={`/review/${booking.id}`}>
+                                            <Star className="mr-2 h-4 w-4" />
+                                            Bewerten
+                                        </Link>
                                     </Button>
                                 )
                               )}
@@ -219,16 +211,6 @@ export default function BookingsPage() {
               </div>
             )}
         </div>
-        
-        {selectedBooking && user && (
-            <ReviewForm
-                isOpen={isReviewFormOpen}
-                setIsOpen={setIsReviewFormOpen}
-                booking={selectedBooking}
-                user={user}
-                onSuccess={handleReviewSuccess}
-            />
-        )}
     </div>
   );
 }
