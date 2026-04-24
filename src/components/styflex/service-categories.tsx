@@ -3,6 +3,7 @@ import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import React from "react";
 import Link from "next/link";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 
 const staticCategories = [
     { id: 'salon', title: "Salon", imgSrc: "https://placehold.co/300x250", hint: "salon chair", alt: "Salon" },
@@ -16,6 +17,15 @@ export function ServiceCategories() {
 
   const filteredCategories = staticCategories.filter((category) =>
     category.title.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const renderCategoryCard = (category: typeof staticCategories[0]) => (
+      <Link href={`/#salons?search=${encodeURIComponent(category.title)}`} key={category.id} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1 h-full block">
+        <Image src={category.imgSrc} alt={category.alt || category.title} width={300} height={250} data-ai-hint={category.hint} className="w-full h-48 object-cover" />
+        <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
+          <p className="text-white text-xl font-bold">{category.title}</p>
+        </div>
+      </Link>
   );
 
   return (
@@ -34,17 +44,33 @@ export function ServiceCategories() {
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {filteredCategories.map((category) => (
-              <Link href={`/#salons?search=${encodeURIComponent(category.title)}`} key={category.id} className="relative group rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition transform hover:-translate-y-1">
-                <Image src={category.imgSrc} alt={category.alt || category.title} width={300} height={250} data-ai-hint={category.hint} className="w-full h-48 object-cover" />
-                <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center">
-                  <p className="text-white text-xl font-bold">{category.title}</p>
-                </div>
-              </Link>
-            ))
-          }
+        
+        {/* Desktop Grid */}
+        <div className="hidden md:grid grid-cols-2 md:grid-cols-4 gap-6">
+            {filteredCategories.map((category) => renderCategoryCard(category))}
         </div>
+
+        {/* Mobile Carousel */}
+        <div className="md:hidden">
+            <Carousel opts={{ loop: filteredCategories.length > 1 }} className="w-full max-w-xs mx-auto">
+                <CarouselContent>
+                    {filteredCategories.map((category) => (
+                        <CarouselItem key={category.id} className="basis-full">
+                            <div className="p-1 h-full">
+                               {renderCategoryCard(category)}
+                            </div>
+                        </CarouselItem>
+                    ))}
+                </CarouselContent>
+                 {filteredCategories.length > 1 && (
+                    <div className="flex justify-center items-center gap-4 mt-4">
+                        <CarouselPrevious />
+                        <CarouselNext />
+                    </div>
+                 )}
+            </Carousel>
+        </div>
+
       </div>
     </section>
   );
