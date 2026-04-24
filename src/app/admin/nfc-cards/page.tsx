@@ -33,9 +33,9 @@ export default function AdminNfcCardsPage() {
               <TableRow>
                 <TableHead>Karten ID</TableHead>
                 <TableHead>Zugewiesener Salon</TableHead>
-                <TableHead>Typ</TableHead>
+                <TableHead className="hidden md:table-cell">Typ</TableHead>
                 <TableHead>Status</TableHead>
-                <TableHead>Zugewiesen am</TableHead>
+                <TableHead className="hidden md:table-cell">Zugewiesen am</TableHead>
                 <TableHead className="text-right">Aktionen</TableHead>
               </TableRow>
             </TableHeader>
@@ -44,11 +44,11 @@ export default function AdminNfcCardsPage() {
                 <TableRow key={card.id}>
                   <TableCell className="font-medium">{card.id}</TableCell>
                   <TableCell>{card.salon}</TableCell>
-                  <TableCell>{card.type}</TableCell>
+                  <TableCell className="hidden md:table-cell">{card.type}</TableCell>
                   <TableCell>
                     <Badge variant={card.status === 'Active' ? 'default' : 'outline'} className={card.status === 'Active' ? 'bg-green-600' : ''}>{card.status}</Badge>
                   </TableCell>
-                  <TableCell>{card.assignedDate}</TableCell>
+                  <TableCell className="hidden md:table-cell">{card.assignedDate}</TableCell>
                   <TableCell className="text-right">
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>

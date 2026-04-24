@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState } from 'react';
@@ -104,9 +105,9 @@ export default function AdminNfcOrdersPage() {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Bestelldatum</TableHead>
+                <TableHead className="hidden sm:table-cell">Bestelldatum</TableHead>
                 <TableHead>Kunde</TableHead>
-                <TableHead>Lieferadresse</TableHead>
+                <TableHead className="hidden md:table-cell">Lieferadresse</TableHead>
                 <TableHead>Produkt</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Aktionen</TableHead>
@@ -115,12 +116,12 @@ export default function AdminNfcOrdersPage() {
             <TableBody>
               {orders.map((order) => (
                 <TableRow key={order.id}>
-                  <TableCell>{new Date(order.createdAt).toLocaleString('de-DE')}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{new Date(order.createdAt).toLocaleString('de-DE')}</TableCell>
                   <TableCell className="font-medium">
                     <div>{order.userName || 'N/A'}</div>
                     <div className="text-sm text-muted-foreground">{order.userEmail}</div>
                   </TableCell>
-                  <TableCell className="text-sm">
+                  <TableCell className="hidden md:table-cell text-sm">
                     {order.shippingAddress ? (
                         <div>
                             <div>{order.shippingAddress.name}</div>

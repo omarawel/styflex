@@ -102,7 +102,7 @@ export default function AdminUsersPage() {
                                 <TableHead>Name</TableHead>
                                 <TableHead>Rolle</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead>Registriert am</TableHead>
+                                <TableHead className="hidden md:table-cell">Registriert am</TableHead>
                                 <TableHead className="text-right">Aktionen</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -127,7 +127,7 @@ export default function AdminUsersPage() {
                                             </Badge>
                                         )}
                                     </TableCell>
-                                    <TableCell>{user.createdAt ? new Date(user.createdAt).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
+                                    <TableCell className="hidden md:table-cell">{user.createdAt ? new Date(user.createdAt).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
                                     <TableCell className="text-right">
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>

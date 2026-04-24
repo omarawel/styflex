@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useState } from "react";
@@ -136,7 +137,7 @@ export default function AdminProductsPage() {
                 <TableHead>Produkt</TableHead>
                 <TableHead>Preis</TableHead>
                 <TableHead>Lagerbestand</TableHead>
-                <TableHead>Bewertung</TableHead>
+                <TableHead className="hidden sm:table-cell">Bewertung</TableHead>
                 <TableHead className="text-right">Aktionen</TableHead>
               </TableRow>
             </TableHeader>
@@ -172,7 +173,7 @@ export default function AdminProductsPage() {
                   <TableCell>
                     <Badge variant={product.stock > 0 ? 'secondary' : 'destructive'}>{product.stock > 0 ? `${product.stock} im Lager` : 'Ausverkauft'}</Badge>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden sm:table-cell">
                      <div className="flex items-center gap-1">
                         <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                         {product.rating.toFixed(1)}

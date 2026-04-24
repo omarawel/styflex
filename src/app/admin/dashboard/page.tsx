@@ -517,7 +517,7 @@ export default function AdminDashboardPage() {
                             <TableHead>Name</TableHead>
                             <TableHead>Rolle</TableHead>
                              <TableHead>Status</TableHead>
-                            <TableHead>Registriert am</TableHead>
+                            <TableHead className="hidden md:table-cell">Registriert am</TableHead>
                              <TableHead className="text-right">Aktionen</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -536,7 +536,7 @@ export default function AdminDashboardPage() {
                                         {user.disabled ? 'Gesperrt' : 'Aktiv'}
                                      </Badge>
                                 </TableCell>
-                                <TableCell>{user.createdAt ? new Date(user.createdAt).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
+                                <TableCell className="hidden md:table-cell">{user.createdAt ? new Date(user.createdAt).toLocaleDateString('de-DE') : 'N/A'}</TableCell>
                                 <TableCell className="text-right">
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -600,7 +600,7 @@ export default function AdminDashboardPage() {
                                     <TableHead>Name</TableHead>
                                     <TableHead>E-Mail</TableHead>
                                     <TableHead>Nachricht</TableHead>
-                                    <TableHead>Gesendet am</TableHead>
+                                    <TableHead className="hidden md:table-cell">Gesendet am</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -609,7 +609,7 @@ export default function AdminDashboardPage() {
                                         <TableCell className="font-medium">{msg.name}</TableCell>
                                         <TableCell>{msg.email}</TableCell>
                                         <TableCell className="max-w-xs truncate">{msg.message}</TableCell>
-                                        <TableCell>{msg.createdAt ? new Date(msg.createdAt).toLocaleString('de-DE') : 'N/A'}</TableCell>
+                                        <TableCell className="hidden md:table-cell">{msg.createdAt ? new Date(msg.createdAt).toLocaleString('de-DE') : 'N/A'}</TableCell>
                                     </TableRow>
                                 ))}
                             </TableBody>

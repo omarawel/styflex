@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from "react";
@@ -54,9 +55,9 @@ export default function AdminMockSalonsPage() {
                         <TableHeader>
                             <TableRow>
                                 <TableHead>Salon</TableHead>
-                                <TableHead>Adresse</TableHead>
+                                <TableHead className="hidden md:table-cell">Adresse</TableHead>
                                 <TableHead>Bewertung</TableHead>
-                                <TableHead>Besonderheiten</TableHead>
+                                <TableHead className="hidden lg:table-cell">Besonderheiten</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -77,14 +78,14 @@ export default function AdminMockSalonsPage() {
                                             </div>
                                         </div>
                                     </TableCell>
-                                    <TableCell>{salon.address}</TableCell>
+                                    <TableCell className="hidden md:table-cell">{salon.address}</TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-1">
                                             <Star className="w-4 h-4 text-yellow-500 fill-yellow-500" />
                                             {salon.averageRating?.toFixed(1)} ({salon.reviewCount})
                                         </div>
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell className="hidden lg:table-cell">
                                         {salon.specialties?.split(',').map(s => <Badge key={s} variant="secondary">{s.trim()}</Badge>)}
                                     </TableCell>
                                 </TableRow>
