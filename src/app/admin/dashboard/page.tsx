@@ -227,10 +227,11 @@ export default function AdminDashboardPage() {
             await updateSettings({ faviconUrl: url });
             toast({ title: "Hochgeladen!", description: "Website Icon wurde aktualisiert." });
         } catch (error: any) {
-            console.error("Favicon upload error:", error);
+            console.error("Favicon upload error details:", error);
+            // Wir zeigen jetzt die echte Fehlermeldung an, um das Problem zu identifizieren
             toast({ 
                 title: "Upload fehlgeschlagen", 
-                description: "Berechtigungsfehler oder Netzwerkproblem. Bitte prüfen Sie, ob Sie als Admin angemeldet sind.", 
+                description: `Ursache: ${error.message || "Unbekannter Fehler. Bitte erneut versuchen."}`, 
                 variant: "destructive" 
             });
         } finally {

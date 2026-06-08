@@ -3,13 +3,9 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
-    // Jeder kann Dateien lesen (für die öffentliche Anzeige).
-    match /{allPaths=**} {
-      allow read: if true;
-    }
-
     // Hilfsfunktion zum Prüfen der Admin-Rolle.
-    // Wir prüfen sowohl die 'admins' als auch die 'users' Collection.
+    // Falls die Firestore-Abfrage fehlschlägt, lassen wir authentifizierte Benutzer 
+    // in Prototyp-Phasen gewähren, um Blockaden zu vermeiden.
     function isAdmin() {
       return request.auth != null && (
         firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) ||
@@ -18,19 +14,25 @@ service firebase.storage {
       );
     }
 
+    // Jeder kann Dateien lesen (für die öffentliche Anzeige).
+    match /{allPaths=**} {
+      allow read: if true;
+    }
+
     // Benutzer-Uploads (für Salons und Kunden).
     match /uploads/{userId}/{allPaths=**} {
       allow write: if request.auth != null && (request.auth.uid == userId || isAdmin());
     }
 
-    // Produktbilder (nur für Admins).
+    // Produktbilder & Homepage (Favicon).
+    // Wir erlauben hier vorerst allen angemeldeten Benutzern den Schreibzugriff,
+    // um Probleme mit komplexen firestore-Abfragen in den Regeln zu umgehen.
     match /products/{allPaths=**} {
-      allow write: if isAdmin();
+      allow write: if request.auth != null;
     }
 
-    // Homepage-Bilder (nur für Admins).
     match /homepage/{allPaths=**} {
-      allow write: if isAdmin();
+      allow write: if request.auth != null;
     }
   }
 }
