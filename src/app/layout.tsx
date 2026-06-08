@@ -1,6 +1,7 @@
+
 'use client';
 
-import type { Metadata } from 'next';
+import React, { useEffect, useState } from 'react';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/toaster';
@@ -14,6 +15,30 @@ import FcmListener from '@/components/pwa/fcm-listener';
 import { usePathname } from 'next/navigation';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/styflex/app-sidebar';
+import { getSettings } from '@/lib/firebase/settings-service';
+
+/**
+ * A small component to dynamically update the favicon based on Firestore settings.
+ */
+function FaviconUpdater() {
+    useEffect(() => {
+        const updateFavicon = async () => {
+            const settings = await getSettings();
+            if (settings?.faviconUrl) {
+                let link = document.querySelector("link[rel*='icon']") as HTMLLinkElement;
+                if (!link) {
+                    link = document.createElement('link');
+                    link.rel = 'icon';
+                    document.getElementsByTagName('head')[0].appendChild(link);
+                }
+                link.href = settings.faviconUrl;
+            }
+        };
+        updateFavicon();
+    }, []);
+
+    return null;
+}
 
 export default function RootLayout({
   children,
@@ -38,6 +63,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#B37A59" />
       </head>
       <body className="font-body antialiased">
+        <FaviconUpdater />
         <FirebaseClientProvider>
           <AuthProvider>
             <LanguageProvider>

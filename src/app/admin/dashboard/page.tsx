@@ -4,7 +4,7 @@
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Users, Building, LineChart, MoreVertical, Settings, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2, Star, CheckCircle, TestTube2, KeyRound } from "lucide-react";
+import { Users, Building, LineChart, MoreVertical, Settings as SettingsIcon, Bell, DollarSign, Search, FileDown, MessageSquare, CreditCard, ShoppingBag, Image as ImageIcon, Share2, Star, CheckCircle, TestTube2, KeyRound, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { AdminHeader } from "@/components/admin/admin-header";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { approveSalon, rejectSalon, toggleUserDisabledStatus, type AdminUser } from "@/lib/firebase/admin-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,6 +20,8 @@ import { getFeatureRequests, updateFeatureRequestStatus, type FeatureRequest } f
 import { collection, onSnapshot, query, where, orderBy, limit } from "firebase/firestore";
 import { db } from "@/lib/firebase/config";
 import { getSettings, updateSettings } from "@/lib/firebase/settings-service";
+import { uploadImage } from "@/lib/firebase/storage-service";
+import Image from "next/image";
 
 function AdminDashboardPageLoader() {
     return (
@@ -75,7 +77,10 @@ export default function AdminDashboardPage() {
     const { toast } = useToast();
     const [maintenanceMode, setMaintenanceMode] = useState(false);
     const [announcement, setAnnouncement] = useState('');
+    const [faviconUrl, setFaviconUrl] = useState('');
     const [isSavingSettings, setIsSavingSettings] = useState(false);
+    const [isUploadingFavicon, setIsUploadingFavicon] = useState(false);
+    const faviconInputRef = useRef<HTMLInputElement>(null);
 
 
     useEffect(() => {
@@ -141,6 +146,7 @@ export default function AdminDashboardPage() {
                 const settingsData = snapshot.docs[0].data();
                 setMaintenanceMode(settingsData.maintenanceMode || false);
                 setAnnouncement(settingsData.announcement || '');
+                setFaviconUrl(settingsData.faviconUrl || '');
             }
         });
         listeners.push(unsubSettings);
@@ -192,6 +198,7 @@ export default function AdminDashboardPage() {
             await updateSettings({
                 maintenanceMode,
                 announcement,
+                faviconUrl
             });
             toast({
                 title: "Gespeichert!",
@@ -205,6 +212,24 @@ export default function AdminDashboardPage() {
             });
         } finally {
             setIsSavingSettings(false);
+        }
+    };
+
+    const handleFaviconUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        setIsUploadingFavicon(true);
+        try {
+            const url = await uploadImage(`homepage/favicon_${Date.now()}`, file);
+            setFaviconUrl(url);
+            // Save immediately as requested
+            await updateSettings({ faviconUrl: url });
+            toast({ title: "Hochgeladen!", description: "Website Icon wurde aktualisiert." });
+        } catch (error) {
+            toast({ title: "Fehler", description: "Upload fehlgeschlagen.", variant: "destructive" });
+        } finally {
+            setIsUploadingFavicon(false);
         }
     };
 
@@ -401,7 +426,7 @@ export default function AdminDashboardPage() {
         <Card className="lg:col-span-1">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-                <Settings className="w-5 h-5" />
+                <SettingsIcon className="w-5 h-5" />
                 Plattform-Einstellungen
             </CardTitle>
             <CardDescription>Verwalten Sie globale Einstellungen und Ankündigungen.</CardDescription>
@@ -429,6 +454,31 @@ export default function AdminDashboardPage() {
                 onChange={(e) => setAnnouncement(e.target.value)}
               />
             </div>
+
+            {/* NEW FAVICON SECTION */}
+            <div className="space-y-4 pt-4 border-t">
+                <Label>Website Icon (Favicon)</Label>
+                <div className="flex items-center gap-4 p-4 border rounded-lg bg-secondary/30">
+                    <div className="relative w-12 h-12 rounded-md overflow-hidden bg-background border flex items-center justify-center">
+                        {isUploadingFavicon ? (
+                            <Loader2 className="w-5 h-5 animate-spin text-primary" />
+                        ) : faviconUrl ? (
+                            <Image src={faviconUrl} alt="Favicon" width={32} height={32} className="object-contain" />
+                        ) : (
+                            <ImageIcon className="w-6 h-6 text-muted-foreground" />
+                        )}
+                    </div>
+                    <div className="flex-1">
+                        <p className="text-xs text-muted-foreground mb-2">Empfohlen: 32x32 oder 64x64 Pixel (.png oder .ico)</p>
+                        <input type="file" ref={faviconInputRef} className="hidden" accept="image/*" onChange={handleFaviconUpload} />
+                        <Button variant="outline" size="sm" className="w-full" onClick={() => faviconInputRef.current?.click()} disabled={isUploadingFavicon}>
+                            <Upload className="mr-2 h-4 w-4" />
+                            Icon hochladen
+                        </Button>
+                    </div>
+                </div>
+            </div>
+
           </CardContent>
           <CardFooter>
             <Button className="w-full" onClick={handleSaveSettings} disabled={isSavingSettings}>

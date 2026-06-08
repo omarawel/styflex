@@ -1,6 +1,42 @@
 
 {
   "entities": {
+    "SystemSettings": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SystemSettings",
+      "type": "object",
+      "description": "Global settings for the Styflex platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier (e.g., 'general')."
+        },
+        "maintenanceMode": {
+          "type": "boolean",
+          "description": "Whether the platform is in maintenance mode."
+        },
+        "announcement": {
+          "type": "string",
+          "description": "Global announcement text."
+        },
+        "faviconUrl": {
+          "type": "string",
+          "description": "URL of the website favicon.",
+          "format": "uri"
+        },
+        "socialLinks": {
+          "type": "object",
+          "properties": {
+            "facebook": { "type": "string" },
+            "instagram": { "type": "string" },
+            "x": { "type": "string" },
+            "github": { "type": "string" },
+            "tiktok": { "type": "string" },
+            "youtube": { "type": "string" }
+          }
+        }
+      }
+    },
     "UserProfile": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "UserProfile",
@@ -247,6 +283,22 @@
   },
   "firestore": {
     "structure": [
+      {
+        "path": "/settings/{settingId}",
+        "definition": {
+          "entityName": "SystemSettings",
+          "schema": {
+            "$ref": "#/backend/entities/SystemSettings"
+          },
+          "description": "Stores global system configuration.",
+          "params": [
+            {
+              "name": "settingId",
+              "description": "The setting document ID (e.g. 'general')."
+            }
+          ]
+        }
+      },
       {
         "path": "/users/{userId}/userProfile",
         "definition": {

@@ -23,9 +23,12 @@ export interface ApiKeys {
     vapidPrivateKey?: string;
 }
 
-interface Settings {
+export interface Settings {
     socialLinks?: SocialLinks;
     apiKeys?: ApiKeys;
+    maintenanceMode?: boolean;
+    announcement?: string;
+    faviconUrl?: string; // Add faviconUrl to Settings interface
     [key: string]: any;
 }
 
@@ -46,7 +49,7 @@ export async function getSettings(): Promise<Settings | null> {
     }
 }
 
-export async function updateSettings(data: Settings): Promise<void> {
+export async function updateSettings(data: Partial<Settings>): Promise<void> {
     try {
         await setDoc(docRef, data, { merge: true });
     } catch (error) {
