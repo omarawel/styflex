@@ -15,18 +15,7 @@ export function AppSidebar() {
     const pathname = usePathname();
     const { user, signOut } = useAuth();
     const router = useRouter();
-    const [logoUrl, setLogoUrl] = useState("https://dl.dropboxusercontent.com/scl/fi/iufxmg8xfsptkuw16fgc9/1762879327353.jpg?rlkey=kk0rwpldjdu3dophuue2yrohm&dl=1");
     const { setOpenMobile } = useSidebar();
-
-    useEffect(() => {
-        async function fetchLogo() {
-            const settings = await getHomepageImages();
-            if (settings?.logo?.images?.[0]?.imgSrc) {
-                setLogoUrl(settings.logo.images[0].imgSrc);
-            }
-        }
-        fetchLogo();
-    }, []);
 
     const handleNavigate = (href: string) => {
         setOpenMobile(false);
@@ -93,10 +82,8 @@ export function AppSidebar() {
 
     return (
         <Sidebar>
-            <SidebarHeader>
-                 <Link href="/" onClick={() => setOpenMobile(false)} className="flex items-center gap-2">
-                    <Image src={logoUrl} alt="StyFlex Logo" width={120} height={40} className="h-10 w-auto object-contain" priority />
-                 </Link>
+            <SidebarHeader className="h-14 flex items-center px-4">
+                 {/* Logo entfernt per Benutzeranfrage, da es bereits im Header sichtbar ist */}
             </SidebarHeader>
             <SidebarContent>
                 <SidebarMenu>
