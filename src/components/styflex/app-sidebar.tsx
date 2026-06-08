@@ -1,14 +1,11 @@
 'use client';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, useSidebar } from "@/components/ui/sidebar";
 import { useLanguage } from "@/context/language-context";
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { LogIn, LogOut, Home, Calendar, User, Settings, Users, LineChart, Megaphone, UsersRound, Star, QrCode, CheckCircle, CreditCard, ShoppingBag, ImageIcon, Share2, TestTube2, KeyRound } from "lucide-react";
-import Image from "next/image";
-import { useEffect, useState } from "react";
-import { getHomepageImages } from "@/lib/firebase/homepage-service";
+import React, { useEffect, useState } from "react";
 
 export function AppSidebar() {
     const { t } = useLanguage();
@@ -16,6 +13,11 @@ export function AppSidebar() {
     const { user, signOut } = useAuth();
     const router = useRouter();
     const { setOpenMobile } = useSidebar();
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const handleNavigate = (href: string) => {
         setOpenMobile(false);
@@ -27,6 +29,16 @@ export function AppSidebar() {
         setOpenMobile(false);
         router.push('/');
     };
+
+    if (!mounted) {
+        return (
+            <Sidebar>
+                <SidebarHeader className="h-14" />
+                <SidebarContent />
+                <SidebarFooter />
+            </Sidebar>
+        );
+    }
 
     const customerLinks = [
         { href: '/dashboard', label: 'Dashboard', icon: <Home /> },
@@ -58,7 +70,7 @@ export function AppSidebar() {
         { href: '/admin/keys', label: 'API Keys', icon: <KeyRound /> },
     ];
 
-    const guestLinks = t('navLinks').filter((link: { auth: boolean; }) => !link.auth).map((link: { href: string, label: string}) => {
+    const guestLinks = (t('navLinks') || []).filter((link: { auth: boolean; }) => !link.auth).map((link: { href: string, label: string}) => {
         let icon = <Star />;
         if (link.href.includes('salon')) icon = <Home />;
         if (link.href.includes('shop')) icon = <ShoppingBag />;
@@ -83,7 +95,7 @@ export function AppSidebar() {
     return (
         <Sidebar>
             <SidebarHeader className="h-14 flex items-center px-4">
-                 {/* Logo entfernt per Benutzeranfrage, da es bereits im Header sichtbar ist */}
+                 {/* Logo removed per request */}
             </SidebarHeader>
             <SidebarContent>
                 <SidebarMenu>

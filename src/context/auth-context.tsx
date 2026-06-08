@@ -1,18 +1,12 @@
-
 'use client';
 
-import React, { useContext, useEffect } from 'react';
+import React, { useContext } from 'react';
 import {
   getAuth,
-  onAuthStateChanged,
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  signOut,
-  sendPasswordResetEmail,
   type User,
 } from 'firebase/auth';
 import { db, app } from '@/lib/firebase/config';
-import { doc, setDoc, getDoc, updateDoc, serverTimestamp, getFirestore } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 
 // Zustand for immediate state access
 import { create } from 'zustand';
@@ -67,9 +61,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 userWithData = { 
                     ...currentUser, 
                     ...userData,
-                };
+                } as AuthUser;
             } else {
-                userWithData = { ...currentUser, role: 'customer' };
+                userWithData = { ...currentUser, role: 'customer' } as AuthUser;
             }
             set({ user: userWithData, loading: false });
         }
@@ -96,8 +90,11 @@ export const useAuth = () => {
   if (context === undefined) {
     throw new Error('useAuth must be used within an AuthProvider');
   }
-  // Also pull from the store to ensure we have the latest state, especially for non-hook usage.
-  const { user, loading } = useAuthStore.getState();
+  
+  // Use selectors from the store to ensure reactivity and hydration safety
+  const user = useAuthStore((state) => state.user);
+  const loading = useAuthStore((state) => state.loading);
+  
   return { ...context, user, loading };
 };
 
