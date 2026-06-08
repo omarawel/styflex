@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
@@ -8,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from "@/components/ui/badge";
-import { Check, Star, Upload, X } from "lucide-react";
+import { Check, Star, Upload, X, Loader2 } from "lucide-react";
 import { ServiceManager } from "@/components/settings/service-manager";
 import { useAuth } from "@/context/auth-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,6 +17,7 @@ import React, { useEffect, useState, useRef } from "react";
 import { updateSalonProfile } from "@/lib/firebase/salon-service";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
+import { uploadImage } from "@/lib/firebase/storage-service";
 
 const timeOptions = [
     'geschlossen', '08:00 - 17:00', '09:00 - 18:00', '10:00 - 19:00', '11:00 - 20:00',
@@ -44,19 +46,13 @@ type ProfileData = {
 
 type OpeningHours = typeof initialOpeningHours;
 
-function ImageUploader({ label, imageUrl, onImageChange, onImageRemove }: { label: string, imageUrl: string | null, onImageChange: (dataUrl: string) => void, onImageRemove: () => void }) {
+function ImageUploader({ label, imageUrl, onImageChange, onImageRemove, isUploading }: { label: string, imageUrl: string | null, onImageChange: (file: File) => void, onImageRemove: () => void, isUploading?: boolean }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-                if (event.target?.result) {
-                    onImageChange(event.target.result as string);
-                }
-            };
-            reader.readAsDataURL(file);
+            onImageChange(file);
         }
     };
 
@@ -64,20 +60,27 @@ function ImageUploader({ label, imageUrl, onImageChange, onImageRemove }: { labe
         <div className="space-y-2">
             <Label>{label}</Label>
             <div className="flex items-center gap-4 p-2 border rounded-lg">
-                <Image
-                    src={imageUrl || 'https://placehold.co/400x300'}
-                    alt={label}
-                    width={120}
-                    height={90}
-                    className="rounded-md object-cover aspect-[4/3]"
-                />
+                <div className="relative w-[120px] h-[90px] rounded-md overflow-hidden bg-muted flex items-center justify-center">
+                    {isUploading ? (
+                        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                    ) : imageUrl ? (
+                        <Image
+                            src={imageUrl}
+                            alt={label}
+                            fill
+                            className="object-cover"
+                        />
+                    ) : (
+                        <Upload className="w-6 h-6 text-muted-foreground" />
+                    )}
+                </div>
                 <div className="flex-1 space-y-2">
                     <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
-                    <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
+                    <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
                         <Upload className="mr-2 h-4 w-4" />
-                        Bild ändern
+                        {imageUrl ? 'Bild ändern' : 'Bild hochladen'}
                     </Button>
-                     {imageUrl && (
+                     {imageUrl && !isUploading && (
                         <Button type="button" variant="destructive" size="sm" className="w-full" onClick={onImageRemove}>
                             <X className="mr-2 h-4 w-4" />
                             Bild entfernen
@@ -105,7 +108,8 @@ export default function SettingsPage() {
     });
     const [openingHours, setOpeningHours] = useState<OpeningHours>(initialOpeningHours);
     const [isSaving, setIsSaving] = useState(false);
-    const [activeTab, setActiveTab] = useState("public-profile");
+    const [uploadingField, setUploadingField] = useState<string | null>(null);
+    const [activeTab, setActiveTab] = useState("master-data");
 
     useEffect(() => {
         if (user) {
@@ -130,16 +134,36 @@ export default function SettingsPage() {
         setProfileData(prev => ({ ...prev, [id]: value }));
     };
     
-    const handleProfilePictureChange = (dataUrl: string) => {
-        setProfileData(prev => ({ ...prev, profilePictureUrl: dataUrl }));
+    const handleProfilePictureUpload = async (file: File) => {
+        if (!user) return;
+        setUploadingField('profilePicture');
+        try {
+            const url = await uploadImage(`uploads/${user.uid}/profile_${Date.now()}`, file);
+            setProfileData(prev => ({ ...prev, profilePictureUrl: url }));
+            toast({ title: "Hochgeladen!", description: "Profilbild wurde aktualisiert." });
+        } catch (error) {
+            toast({ title: "Fehler", description: "Bild konnte nicht hochgeladen werden.", variant: "destructive" });
+        } finally {
+            setUploadingField(null);
+        }
     };
     
-    const handleGalleryImageChange = (index: number, dataUrl: string) => {
-        setProfileData(prev => {
-            const newGallery = [...prev.galleryImageUrls];
-            newGallery[index] = dataUrl;
-            return { ...prev, galleryImageUrls: newGallery };
-        });
+    const handleGalleryImageUpload = async (index: number, file: File) => {
+        if (!user) return;
+        setUploadingField(`gallery-${index}`);
+        try {
+            const url = await uploadImage(`uploads/${user.uid}/gallery_${index}_${Date.now()}`, file);
+            setProfileData(prev => {
+                const newGallery = [...prev.galleryImageUrls];
+                newGallery[index] = url;
+                return { ...prev, galleryImageUrls: newGallery };
+            });
+            toast({ title: "Hochgeladen!", description: "Galeriebild wurde aktualisiert." });
+        } catch (error) {
+            toast({ title: "Fehler", description: "Bild konnte nicht hochgeladen werden.", variant: "destructive" });
+        } finally {
+            setUploadingField(null);
+        }
     };
 
     const handleGalleryImageRemove = (index: number) => {
@@ -184,7 +208,7 @@ export default function SettingsPage() {
             }
 
             await updateSalonProfile(user.uid, dataToSave, requiresApproval);
-            await refreshUser(); // Refresh user data in context
+            await refreshUser();
 
             toast({
                 title: "Gespeichert!",
@@ -196,7 +220,6 @@ export default function SettingsPage() {
                 description: "Ihre Änderungen konnten nicht gespeichert werden.",
                 variant: "destructive",
             });
-            console.error("Failed to save settings:", error);
         } finally {
             setIsSaving(false);
         }
@@ -236,11 +259,11 @@ export default function SettingsPage() {
         </div>
         <Tabs value={activeTab} onValueChange={setActiveTab} orientation="vertical" className="grid grid-cols-1 md:grid-cols-5 gap-8">
             <TabsList className="md:col-span-1 flex flex-col h-auto items-stretch bg-transparent p-0 border-0">
-                <TabsTrigger value="master-data">Stammdaten</TabsTrigger>
-                <TabsTrigger value="public-profile">Öffentliches Profil</TabsTrigger>
-                <TabsTrigger value="services">Dienstleistungen</TabsTrigger>
-                <TabsTrigger value="hours">Öffnungszeiten</TabsTrigger>
-                <TabsTrigger value="subscription">Abonnement & Badge</TabsTrigger>
+                <TabsTrigger value="master-data" className="justify-start">Stammdaten</TabsTrigger>
+                <TabsTrigger value="public-profile" className="justify-start">Öffentliches Profil</TabsTrigger>
+                <TabsTrigger value="services" className="justify-start">Dienstleistungen</TabsTrigger>
+                <TabsTrigger value="hours" className="justify-start">Öffnungszeiten</TabsTrigger>
+                <TabsTrigger value="subscription" className="justify-start">Abonnement & Badge</TabsTrigger>
             </TabsList>
             <div className="md:col-span-4">
                 <TabsContent value="master-data">
@@ -271,7 +294,8 @@ export default function SettingsPage() {
                     </CardContent>
                      <CardFooter className="flex justify-end">
                         <Button onClick={() => handleSave('master-data')} disabled={isSaving}>
-                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Änderungen speichern
                         </Button>
                     </CardFooter>
                     </Card>
@@ -297,7 +321,13 @@ export default function SettingsPage() {
                             <Input id="specialties" value={profileData.specialties} onChange={handleProfileChange} placeholder="z.B. Balayage, Herrenhaarschnitt" />
                         </div>
                         
-                        <ImageUploader label="Profilbild (für die Salon-Karte)" imageUrl={profileData.profilePictureUrl} onImageChange={handleProfilePictureChange} onImageRemove={() => setProfileData(prev => ({ ...prev, profilePictureUrl: '' }))}/>
+                        <ImageUploader 
+                            label="Profilbild (für die Salon-Karte)" 
+                            imageUrl={profileData.profilePictureUrl} 
+                            onImageChange={handleProfilePictureUpload} 
+                            onImageRemove={() => setProfileData(prev => ({ ...prev, profilePictureUrl: '' }))}
+                            isUploading={uploadingField === 'profilePicture'}
+                        />
 
                         <div className="space-y-2 pt-4">
                             <Label>Galeriebilder (bis zu 3)</Label>
@@ -307,8 +337,9 @@ export default function SettingsPage() {
                                         key={index}
                                         label={`Galeriebild ${index + 1}`}
                                         imageUrl={url}
-                                        onImageChange={(dataUrl) => handleGalleryImageChange(index, dataUrl)}
+                                        onImageChange={(file) => handleGalleryImageUpload(index, file)}
                                         onImageRemove={() => handleGalleryImageRemove(index)}
+                                        isUploading={uploadingField === `gallery-${index}`}
                                     />
                                 ))}
                             </div>
@@ -316,8 +347,9 @@ export default function SettingsPage() {
                         
                     </CardContent>
                      <CardFooter className="flex justify-end">
-                        <Button onClick={() => handleSave('public-profile')} disabled={isSaving}>
-                            {isSaving ? 'Wird gespeichert...' : 'Änderungen zur Prüfung einreichen'}
+                        <Button onClick={() => handleSave('public-profile')} disabled={isSaving || !!uploadingField}>
+                            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Änderungen zur Prüfung einreichen
                         </Button>
                     </CardFooter>
                     </Card>
@@ -363,7 +395,8 @@ export default function SettingsPage() {
                     </CardContent>
                      <CardFooter className="flex justify-end">
                         <Button onClick={() => handleSave('hours')} disabled={isSaving}>
-                            {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Änderungen speichern
                         </Button>
                     </CardFooter>
                     </Card>

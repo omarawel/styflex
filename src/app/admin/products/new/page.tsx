@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState, useRef } from "react";
@@ -11,15 +12,17 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { useToast } from "@/hooks/use-toast";
 import { addProduct } from "@/lib/firebase/product-service";
 import { productSchema, type ProductSchemaType } from "@/lib/types/product";
-import { Upload } from "lucide-react";
+import { Upload, Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { uploadImage } from "@/lib/firebase/storage-service";
 
 export default function NewProductPage() {
     const { toast } = useToast();
     const router = useRouter();
     const [isSaving, setIsSaving] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const form = useForm<ProductSchemaType>({
@@ -38,15 +41,21 @@ export default function NewProductPage() {
 
     const imgSrcValue = form.watch('imgSrc');
 
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                const result = e.target?.result as string;
-                form.setValue('imgSrc', result, { shouldValidate: true });
-            };
-            reader.readAsDataURL(file);
+            setIsUploading(true);
+            try {
+                // Temporary folder for products
+                const fileName = `products/${Date.now()}_${file.name}`;
+                const url = await uploadImage(fileName, file);
+                form.setValue('imgSrc', url, { shouldValidate: true });
+                toast({ title: "Hochgeladen", description: "Produktbild wurde erfolgreich hochgeladen." });
+            } catch (error) {
+                toast({ title: "Fehler", description: "Bild-Upload fehlgeschlagen.", variant: "destructive" });
+            } finally {
+                setIsUploading(false);
+            }
         }
     };
 
@@ -149,13 +158,19 @@ export default function NewProductPage() {
                             <div className="space-y-2">
                                 <Label>Bild</Label>
                                 <div className="flex items-center gap-4 p-2 border rounded-md">
-                                    <div className="relative h-20 w-20 flex-shrink-0">
-                                        <Image 
-                                            src={imgSrcValue || 'https://placehold.co/100x100'} 
-                                            alt="Produktvorschau" 
-                                            fill
-                                            className="rounded-md object-contain"
-                                        />
+                                    <div className="relative h-20 w-20 flex-shrink-0 bg-muted rounded-md flex items-center justify-center overflow-hidden">
+                                        {isUploading ? (
+                                            <Loader2 className="w-6 h-6 animate-spin text-primary" />
+                                        ) : imgSrcValue ? (
+                                            <Image 
+                                                src={imgSrcValue} 
+                                                alt="Produktvorschau" 
+                                                fill
+                                                className="object-contain"
+                                            />
+                                        ) : (
+                                            <Upload className="w-6 h-6 text-muted-foreground" />
+                                        )}
                                     </div>
                                     <div className="flex-1 space-y-2">
                                         <FormField
@@ -165,27 +180,28 @@ export default function NewProductPage() {
                                                 <FormItem>
                                                     <FormLabel className="text-xs">Bild-URL</FormLabel>
                                                     <FormControl>
-                                                        <Input placeholder="https://..." {...field} value={field.value ?? ''} />
+                                                        <Input placeholder="https://..." {...field} value={field.value ?? ''} disabled={isUploading} />
                                                     </FormControl>
                                                     <FormMessage />
                                                 </FormItem>
                                             )}
                                         />
                                         <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
-                                        <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => fileInputRef.current?.click()}>
+                                        <Button type="button" variant="outline" size="sm" className="w-full" onClick={() => fileInputRef.current?.click()} disabled={isUploading}>
                                             <Upload className="mr-2 h-4 w-4" />
-                                            Oder Datei hochladen
+                                            Datei hochladen
                                         </Button>
                                     </div>
                                 </div>
                             </div>
                         </CardContent>
                         <CardFooter className="flex justify-end gap-2">
-                            <Button type="button" variant="ghost" asChild>
+                            <Button type="button" variant="ghost" asChild disabled={isSaving || isUploading}>
                                <Link href="/admin/products">Abbrechen</Link>
                             </Button>
-                            <Button type="submit" disabled={isSaving}>
-                                {isSaving ? "Wird gespeichert..." : "Produkt erstellen"}
+                            <Button type="submit" disabled={isSaving || isUploading}>
+                                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                Produkt erstellen
                             </Button>
                         </CardFooter>
                     </form>

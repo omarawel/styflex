@@ -6,11 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
-import { Upload, X, PlusCircle } from "lucide-react";
+import { Upload, X, PlusCircle, Loader2 } from "lucide-react";
 import React, { useState, useRef, useEffect } from "react";
 import { getHomepageImages, updateHomepageImages } from "@/lib/firebase/homepage-service";
 import { useToast } from "@/hooks/use-toast";
 import { Skeleton } from "@/components/ui/skeleton";
+import { uploadImage } from "@/lib/firebase/storage-service";
 
 export type ImageType = { id: string; title: string; alt?: string; imgSrc: string; hint: string };
 
@@ -56,7 +57,7 @@ const initialSectionsData: SectionsType = {
   hero: {
     title: "Hero Section",
     images: [
-        { id: "hero-main", title: "Hero Image", alt: "Hero Image Alt", imgSrc: "https://unsplash.com/de/fotos/mann-sitzt-auf-friseurstuhl-IvQeAVeJULw", hint: "salon software" }
+        { id: "hero-main", title: "Hero Image", alt: "Hero Image Alt", imgSrc: "https://images.unsplash.com/photo-1675034743339-0b0747047727", hint: "salon software" }
     ]
   },
   serviceCategories: {
@@ -103,9 +104,9 @@ const initialSectionsData: SectionsType = {
   platform: {
     title: "Eine Plattform für alle",
     images: [
-      { id: "platform-salon", title: "Salon", alt: "Platform - Salon Alt", imgSrc: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxCZWF1dHklMjBzYWxvbnN8ZW58MHx8fHwxNzY0MzMyMjc1fDA&ixlib=rb-4.1.0&q=80&w=1080", hint: "salon interior" },
-      { id: "platform-barber", title: "Barber", alt: "Platform - Barber Alt", imgSrc: "https://images.unsplash.com/photo-1536520002442-39764a41e987?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxCYXJiZXJ8ZW58MHx8fHwxNzY0MzMzMDI0fDA&ixlib=rb-4.1.0&q=80&w=1080", hint: "barber shop" },
-      { id: "platform-customer", title: "Kunden", alt: "Platform - Customer Alt", imgSrc: "https://images.unsplash.com/photo-1647140655214-e4a2d914971f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxCYXJiZXJzaG9wJTIwfGVufDB8fHx8MTc2NDMzMjQ0OXww&ixlib=rb-4.1.0&q=80&w=1080", hint: "customer smiling" },
+      { id: "platform-salon", title: "Salon", alt: "Platform - Salon Alt", imgSrc: "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f", hint: "salon interior" },
+      { id: "platform-barber", title: "Barber", alt: "Platform - Barber Alt", imgSrc: "https://images.unsplash.com/photo-1536520002442-39764a41e987", hint: "barber shop" },
+      { id: "platform-customer", title: "Kunden", alt: "Platform - Customer Alt", imgSrc: "https://images.unsplash.com/photo-1647140655214-e4a2d914971f", hint: "customer smiling" },
     ]
   },
   industryChoice: {
@@ -117,13 +118,13 @@ const initialSectionsData: SectionsType = {
   payments: {
     title: "Zahlungen Section",
     images: [
-        { id: "payments-main", title: "Payments Image", alt: "Payments Image Alt", imgSrc: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxQYXltZW50JTIwfGVufDB8fHx8MTc2NDMzMzM5OHww&ixlib=rb-4.1.0&q=80&w=1080", hint: "payment terminal" }
+        { id: "payments-main", title: "Payments Image", alt: "Payments Image Alt", imgSrc: "https://images.unsplash.com/photo-1563013544-824ae1b704d3", hint: "payment terminal" }
     ]
   },
   vip: {
     title: "VIP Service Section",
     images: [
-        { id: "vip-main", title: "VIP Image", alt: "VIP Image Alt", imgSrc: "https://images.unsplash.com/photo-1633681138600-295fcd688876?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHxWaXAlMjBCZWF1dHklMjBzZXJ2aWNlJTIwfGVufDB8fHx8MTc2NDMzMzUxMHww&ixlib=rb-4.1.0&q=80&w=1080", hint: "luxury beauty" }
+        { id: "vip-main", title: "VIP Image", alt: "VIP Image Alt", imgSrc: "https://images.unsplash.com/photo-1633681138600-295fcd688876", hint: "luxury beauty" }
     ]
   },
   shop: {
@@ -145,7 +146,7 @@ const initialSectionsData: SectionsType = {
 };
 
 
-function ImageCard({ image, onImageChange, onHintChange, onFieldChange, onRemove }: { image: ImageType; onImageChange: (id: string, newSrc: string) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => void; onRemove?: (id: string) => void; }) {
+function ImageCard({ image, onImageChange, onHintChange, onFieldChange, onRemove, isUploading }: { image: ImageType; onImageChange: (id: string, file: File) => void; onHintChange: (id: string, newHint: string) => void; onFieldChange: (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => void; onRemove?: (id: string) => void; isUploading?: boolean; }) {
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const handleButtonClick = () => {
@@ -155,13 +156,7 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange, onRemove
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                if (e.target?.result) {
-                    onImageChange(image.id, e.target.result as string);
-                }
-            };
-            reader.readAsDataURL(file);
+            onImageChange(image.id, file);
         }
     };
 
@@ -172,10 +167,16 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange, onRemove
                     <X className="h-4 w-4" />
                 </Button>
             )}
-            <Image src={image.imgSrc.trim() || 'https://placehold.co/400x300'} alt={image.alt || image.title} width={400} height={300} className="rounded-lg shadow-md w-full object-contain" />
+            <div className="relative w-full aspect-video rounded-lg overflow-hidden bg-muted flex items-center justify-center shadow-sm">
+                {isUploading ? (
+                    <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                ) : (
+                    <Image src={image.imgSrc.trim() || 'https://placehold.co/400x300'} alt={image.alt || image.title} fill className="object-contain" />
+                )}
+            </div>
             <div className="space-y-2">
                 <Label htmlFor={`url-${image.id}`}>Bild-URL</Label>
-                <Input id={`url-${image.id}`} value={image.imgSrc.startsWith('data:') ? '' : image.imgSrc} onChange={(e) => onFieldChange(image.id, 'imgSrc', e.target.value)} placeholder="https://example.com/image.png" />
+                <Input id={`url-${image.id}`} value={image.imgSrc} onChange={(e) => onFieldChange(image.id, 'imgSrc', e.target.value)} placeholder="https://example.com/image.png" disabled={isUploading} />
             </div>
             <div className="space-y-2">
                 <Label htmlFor={`title-${image.id}`}>Titel</Label>
@@ -190,7 +191,7 @@ function ImageCard({ image, onImageChange, onHintChange, onFieldChange, onRemove
                 <Input id={`hint-${image.id}`} value={image.hint} onChange={(e) => onHintChange(image.id, e.target.value)} />
             </div>
             <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
-            <Button variant="outline" size="sm" className="w-full" onClick={handleButtonClick}>
+            <Button variant="outline" size="sm" className="w-full" onClick={handleButtonClick} disabled={isUploading}>
                 <Upload className="mr-2 h-4 w-4" />
                 Bild hochladen
             </Button>
@@ -218,7 +219,8 @@ function SectionCard({ section, children, onSave, isSaving, onAdd, addLabel }: {
             </CardContent>
             <CardFooter>
                 <Button onClick={onSave} disabled={isSaving}>
-                    {isSaving ? 'Wird gespeichert...' : 'Änderungen speichern'}
+                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Änderungen speichern
                 </Button>
             </CardFooter>
         </Card>
@@ -251,6 +253,7 @@ function AdminHomepageImagesPageLoader() {
 export default function AdminHomepageImagesPage() {
   const [sections, setSections] = useState<SectionsType | null>(null);
   const [isSaving, setIsSaving] = useState<Record<string, boolean>>({});
+  const [uploadingImageId, setUploadingImageId] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -277,15 +280,15 @@ export default function AdminHomepageImagesPage() {
       handleStateChange(prevSections => {
           const newSections = JSON.parse(JSON.stringify(prevSections));
           for (const key in newSections) {
-              const section = newSections[key as keyof SectionsType] as ImageSection | GroupedImageSection;
+              const section = newSections[key as keyof SectionsType] as any;
               if (section.images) {
                   const imageIndex = section.images.findIndex((img: ImageType) => img.id === id);
-                  if (imageIndex > -1) { (section.images[imageIndex] as any)[field] = value; return newSections; }
+                  if (imageIndex > -1) { section.images[imageIndex][field] = value; return newSections; }
               }
               if (section.groups) {
                   for (const group of section.groups) {
                        const imageIndex = group.images.findIndex((img: ImageType) => img.id === id);
-                       if (imageIndex > -1) { (group.images[imageIndex] as any)[field] = value; return newSections; }
+                       if (imageIndex > -1) { group.images[imageIndex][field] = value; return newSections; }
                   }
               }
           }
@@ -293,7 +296,19 @@ export default function AdminHomepageImagesPage() {
       });
   };
 
-  const handleImageChange = (id: string, newSrc: string) => updateImageField(id, 'imgSrc', newSrc);
+  const handleImageUpload = async (id: string, file: File) => {
+      setUploadingImageId(id);
+      try {
+          const url = await uploadImage(`homepage/${id}_${Date.now()}`, file);
+          updateImageField(id, 'imgSrc', url);
+          toast({ title: "Hochgeladen", description: "Bild wurde erfolgreich hochgeladen." });
+      } catch (error) {
+          toast({ title: "Fehler", description: "Upload fehlgeschlagen.", variant: "destructive" });
+      } finally {
+          setUploadingImageId(null);
+      }
+  };
+
   const handleHintChange = (id: string, newHint: string) => updateImageField(id, 'hint', newHint);
   const handleFieldChange = (id: string, field: 'title' | 'alt' | 'imgSrc', value: string) => updateImageField(id, field, value);
 
@@ -345,7 +360,6 @@ export default function AdminHomepageImagesPage() {
             description: "Die Änderungen konnten nicht gespeichert werden.",
             variant: "destructive",
         });
-        console.error("Failed to save section:", error);
     } finally {
         setIsSaving(prev => ({ ...prev, [sectionKey]: false }));
     }
@@ -367,11 +381,11 @@ export default function AdminHomepageImagesPage() {
       <div className="space-y-8">
 
         <SectionCard section={sections.logo} onSave={() => handleSave('logo')} isSaving={isSaving.logo || false}>
-            <ImageCard image={sections.logo.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
+            <ImageCard image={sections.logo.images[0]} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === sections.logo.images[0].id} />
         </SectionCard>
 
         <SectionCard section={sections.hero} onSave={() => handleSave('hero')} isSaving={isSaving.hero || false}>
-            <ImageCard image={sections.hero.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
+            <ImageCard image={sections.hero.images[0]} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === sections.hero.images[0].id} />
         </SectionCard>
         
         <SectionCard 
@@ -386,10 +400,11 @@ export default function AdminHomepageImagesPage() {
                     <ImageCard 
                         key={image.id} 
                         image={image} 
-                        onImageChange={handleImageChange} 
+                        onImageChange={handleImageUpload} 
                         onHintChange={handleHintChange} 
                         onFieldChange={handleFieldChange} 
                         onRemove={(id) => handleRemoveImage('serviceCategories', id)}
+                        isUploading={uploadingImageId === image.id}
                     />
                 )}
             </div>
@@ -397,7 +412,7 @@ export default function AdminHomepageImagesPage() {
         
         <SectionCard section={sections.featuredSalons} onSave={() => handleSave('featuredSalons')} isSaving={isSaving.featuredSalons || false}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
+                {sections.featuredSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === image.id} />)}
             </div>
         </SectionCard>
         
@@ -406,7 +421,7 @@ export default function AdminHomepageImagesPage() {
                 <div key={group.title} className="mb-8 last:mb-0">
                     <h3 className="text-lg font-semibold mb-4 border-b pb-2">{group.title}</h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {group.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
+                        {group.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === image.id} />)}
                     </div>
                 </div>
             ))}
@@ -414,31 +429,31 @@ export default function AdminHomepageImagesPage() {
         
         <SectionCard section={sections.platform} onSave={() => handleSave('platform')} isSaving={isSaving.platform || false}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
+                {sections.platform.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === image.id} />)}
             </div>
         </SectionCard>
         
         <SectionCard section={sections.industryChoice} onSave={() => handleSave('industryChoice')} isSaving={isSaving.industryChoice || false}>
-             <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
+             <ImageCard image={sections.industryChoice.images[0]} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === sections.industryChoice.images[0].id} />
         </SectionCard>
 
         <SectionCard section={sections.payments} onSave={() => handleSave('payments')} isSaving={isSaving.payments || false}>
-             <ImageCard image={sections.payments.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
+             <ImageCard image={sections.payments.images[0]} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === sections.payments.images[0].id} />
         </SectionCard>
 
         <SectionCard section={sections.vip} onSave={() => handleSave('vip')} isSaving={isSaving.vip || false}>
-             <ImageCard image={sections.vip.images[0]} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />
+             <ImageCard image={sections.vip.images[0]} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === sections.vip.images[0].id} />
         </SectionCard>
         
         <SectionCard section={sections.shop} onSave={() => handleSave('shop')} isSaving={isSaving.shop || false}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
+                {sections.shop.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === image.id} />)}
             </div>
         </SectionCard>
 
         <SectionCard section={sections.premierSalons} onSave={() => handleSave('premierSalons')} isSaving={isSaving.premierSalons || false}>
              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageChange} onHintChange={handleHintChange} onFieldChange={handleFieldChange} />)}
+                {sections.premierSalons.images.map(image => <ImageCard key={image.id} image={image} onImageChange={handleImageUpload} onHintChange={handleHintChange} onFieldChange={handleFieldChange} isUploading={uploadingImageId === image.id} />)}
             </div>
         </SectionCard>
 
@@ -446,5 +461,3 @@ export default function AdminHomepageImagesPage() {
     </div>
   );
 }
-
-    
