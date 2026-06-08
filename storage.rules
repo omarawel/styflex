@@ -1,4 +1,3 @@
-
 rules_version = '2';
 
 service firebase.storage {
@@ -9,10 +8,14 @@ service firebase.storage {
       allow read: if true;
     }
 
-    // Hilfsfunktion zum Prüfen der Admin-Rolle aus Firestore.
+    // Hilfsfunktion zum Prüfen der Admin-Rolle.
+    // Wir prüfen sowohl die 'admins' als auch die 'users' Collection.
     function isAdmin() {
-      return request.auth != null && 
-        firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return request.auth != null && (
+        firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid)) ||
+        (firestore.exists(/databases/(default)/documents/users/$(request.auth.uid)) && 
+         firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role == "admin")
+      );
     }
 
     // Benutzer-Uploads (für Salons und Kunden).

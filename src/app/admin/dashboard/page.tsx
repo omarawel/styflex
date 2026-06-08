@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
@@ -221,13 +220,19 @@ export default function AdminDashboardPage() {
 
         setIsUploadingFavicon(true);
         try {
+            // Path: homepage/favicon_timestamp
             const url = await uploadImage(`homepage/favicon_${Date.now()}`, file);
             setFaviconUrl(url);
             // Save immediately as requested
             await updateSettings({ faviconUrl: url });
             toast({ title: "Hochgeladen!", description: "Website Icon wurde aktualisiert." });
-        } catch (error) {
-            toast({ title: "Fehler", description: "Upload fehlgeschlagen.", variant: "destructive" });
+        } catch (error: any) {
+            console.error("Favicon upload error:", error);
+            toast({ 
+                title: "Upload fehlgeschlagen", 
+                description: "Berechtigungsfehler oder Netzwerkproblem. Bitte prüfen Sie, ob Sie als Admin angemeldet sind.", 
+                variant: "destructive" 
+            });
         } finally {
             setIsUploadingFavicon(false);
         }
@@ -455,7 +460,7 @@ export default function AdminDashboardPage() {
               />
             </div>
 
-            {/* NEW FAVICON SECTION */}
+            {/* FAVICON SECTION */}
             <div className="space-y-4 pt-4 border-t">
                 <Label>Website Icon (Favicon)</Label>
                 <div className="flex items-center gap-4 p-4 border rounded-lg bg-secondary/30">
