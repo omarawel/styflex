@@ -229,6 +229,18 @@ export const translations = {
       { title: "Erhöhte Sichtbarkeit und Premium-Status", text: "Signalisiere höchste Qualität mit unserem Premium-Badge, verbessere dein Ranking in der App und ziehe mehr hochwertige Buchungen an." },
     ],
 
+    // Dashboard Preview
+    dashboardPreviewTitle: "Alles im Blick mit deinem Salon-Cockpit",
+    dashboardPreviewSubtitle: "Verwalte deinen Salon so einfach wie nie zuvor. Unsere Software bietet dir tiefe Einblicke in deinen Erfolg und automatisiert deinen Alltag.",
+    dashboardOverview: "Übersicht",
+    dashboardOrders: "Buchungen",
+    dashboardInventory: "Produkte",
+    dashboardMessages: "Nachrichten",
+    dashboardRevenue: "UMSATZ",
+    dashboardOrdersCount: "TERMINE",
+    dashboardAvgValue: "DURCHSCHN.",
+    dashboardInquiries: "ANFRAGEN",
+
     // Platform Section
     platformTitle: 'Eine innovative Plattform für alle',
     platformSubtitle: 'Wir sind die Ersten, die ein flexibles Abo-Modell für Friseurbesuche mit modernster Technologie verbinden.',
@@ -490,7 +502,7 @@ export const translations = {
     whatMakesUsUniqueTitle: "Was uns einzigartig macht: Das erste echte Abo-Modell für Kunden",
     whatMakesUsUniqueText: "Während klassische Plattformen nur Termine vermitteln, sind wir die Ersten, die ein echtes Abo-Modell wie bei Netflix oder Spotify für die Beauty-Branche etablieren. Das schafft langfristige Kundenbindung für Salons, indem es den Kunden einen unschlagbaren Mehrwert bietet. Gepaart mit smarten digitalen Tools für Salons und Green-Optionen definieren wir den Markt neu.",
     ourInnovationTitle: "Unsere Innovation: Technologie trifft wiederkehrenden Umsatz",
-    ourInnovationText: "Unsere Innovation liegt in der Kombination des Abo-Modells mit moderner Technologie wie NFC/Wallet-Integration für nahtlose Check-ins. Während Kunden von stabilen Preisen profitieren, wachsen Salons durch planbare Einnahmen und datengestützte Analysen. Das ist die Zukunft – technisch fortschrittlich und wirtschaftlich nachhaltig.",
+    ourInnovationText: "Unsere Innovation liegt in der Kombination des Abo-Modells mit moderner Technologie wie NFC/Wallet integration für nahtlose Check-ins. Während Kunden von stabilen Preisen profitieren, wachsen Salons durch planbare Einnahmen und datengestützte Analysen. Das ist die Zukunft – technisch fortschrittlich und wirtschaftlich nachhaltig.",
     howWeChangeTheIndustryTitle: "Wie wir die Branche verändern: Von Einzelterminen zu Partnerschaften",
     howWeChangeTheIndustryText: "Wir transformieren das Geschäftsmodell fundamental: weg von unvorhersehbaren Einzelterminen hin zu planbaren, abonnementbasierten Kundenbeziehungen. Wir reduzieren Leerlauf, fördern Loyalität und digitalisieren den Sektor, was zu mehr Effizienz, stabilem Umsatz und echter Zufriedenheit auf beiden Seiten führt.",
 
@@ -771,6 +783,18 @@ export const translations = {
         { title: "Smart Tools for Your Growth", text: "Use our digital tools for customer data analysis, targeted marketing campaigns, and optimized revenue planning." },
         { title: "Increased Visibility and Premium Status", text: "Signal top quality with our Premium Badge, improve your ranking in the app, and attract more high-value bookings." },
     ],
+
+    // Dashboard Preview
+    dashboardPreviewTitle: "Everything at a glance with your Salon Cockpit",
+    dashboardPreviewSubtitle: "Manage your salon more easily than ever before. Our software gives you deep insights into your success and automates your everyday life.",
+    dashboardOverview: "Overview",
+    dashboardOrders: "Bookings",
+    dashboardInventory: "Products",
+    dashboardMessages: "Messages",
+    dashboardRevenue: "REVENUE",
+    dashboardOrdersCount: "BOOKINGS",
+    dashboardAvgValue: "AVG. VALUE",
+    dashboardInquiries: "INQUIRIES",
 
     // Platform Section
     platformTitle: 'One Platform for Everyone',
@@ -1089,7 +1113,3 @@ export const translations = {
 };
 
 export type TranslationKey = keyof typeof translations.de;
-
-  
-
-    

@@ -20,6 +20,7 @@ import { ContactSection } from "@/components/styflex/contact-section";
 import { FeaturedSalonsSection } from '@/components/styflex/featured-salons-section';
 import { TrendingAndNewSection } from '@/components/styflex/trending-and-new-section';
 import { StatsSection } from '@/components/styflex/stats-section';
+import { DashboardPreviewSection } from '@/components/styflex/dashboard-preview-section';
 
 
 export default function Home() {
@@ -29,6 +30,7 @@ export default function Home() {
       <ServiceCategories />
       <FeaturedSalonsSection />
       <BenefitsSection />
+      <DashboardPreviewSection />
       <TrendingAndNewSection />
       <PlatformSection />
       <IndustryChoice />
