@@ -166,24 +166,24 @@ export function HeroSection() {
               )}
             </div>
             
-            {/* Floating UI Cards */}
-            <div className="absolute -left-6 top-1/4 bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-white/20 p-5 rounded-[2rem] shadow-2xl hidden lg:flex items-center gap-4 animate-bounce [animation-duration:5s]">
-              <div className="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center">
-                <Sparkles className="w-6 h-6 text-green-600" />
+            {/* Floating UI Cards - Smaller sizes */}
+            <div className="absolute -left-6 top-1/4 bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-white/20 p-3 rounded-2xl shadow-2xl hidden lg:flex items-center gap-3 animate-bounce [animation-duration:5s]">
+              <div className="w-9 h-9 rounded-xl bg-green-500/10 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-green-600" />
               </div>
               <div className="text-left">
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-tight">Live Netzwerk</p>
-                <p className="text-base font-bold">120+ Partner Salons</p>
+                <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-tight">Live Netzwerk</p>
+                <p className="text-sm font-bold">120+ Partner Salons</p>
               </div>
             </div>
 
-            <div className="absolute -right-6 bottom-1/4 bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-white/20 p-5 rounded-[2rem] shadow-2xl hidden lg:flex items-center gap-4 animate-bounce [animation-duration:6s] [animation-delay:1s]">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center">
-                <ArrowRight className="w-6 h-6 text-primary" />
+            <div className="absolute -right-6 bottom-1/4 bg-white/90 dark:bg-black/80 backdrop-blur-xl border border-white/20 p-3 rounded-2xl shadow-2xl hidden lg:flex items-center gap-3 animate-bounce [animation-duration:6s] [animation-delay:1s]">
+              <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                <ArrowRight className="w-5 h-5 text-primary" />
               </div>
               <div className="text-left">
-                <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest leading-tight">Abo Vorteil</p>
-                <p className="text-base font-bold">Bis zu 40% günstiger</p>
+                <p className="text-[9px] font-black text-muted-foreground uppercase tracking-widest leading-tight">Abo Vorteil</p>
+                <p className="text-sm font-bold">Bis zu 40% günstiger</p>
               </div>
             </div>
           </div>
