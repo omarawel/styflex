@@ -1,9 +1,9 @@
-
 export const translations = {
   de: {
     // General
     seeMore: 'Mehr sehen',
     error: 'Fehler',
+    favorites: 'Favoriten',
 
     // Header
     navLinks: [
@@ -213,7 +213,7 @@ export const translations = {
 
     // Benefits Section
     benefitsTitle: 'Unsere Vorteile: Das Hansefit für Beauty',
-    benefitsSubtitle: 'StyFlex ist mehr als eine Buchungsplattform. Wir sind das erste Abo-Modell, das Kunden die Freiheit eines Netzwerks bietet und Salons planbare Umsätze sichert.',
+    benefitsSubtitle: 'StyFlex ist mehr als eine Buchungsplattform. Wir sind das erste Abo-Modell, das Kunden die Freiheit eines Netzwerks bietet und Salons planbare Umsätze sichern.',
     forEndCustomers: 'Für Endkunden',
     forSalons: 'Für Salons',
     customerBenefitsList: [
@@ -240,6 +240,16 @@ export const translations = {
     dashboardOrdersCount: "TERMINE",
     dashboardAvgValue: "DURCHSCHN.",
     dashboardInquiries: "ANFRAGEN",
+    
+    // Customer Dashboard Preview
+    customerPreviewTitle: "Dein persönliches Beauty-Cockpit",
+    customerPreviewSubtitle: "Verwalte deine Abos, buche Termine in Sekunden und zeige deinen digitalen Ausweis direkt in der App vor.",
+    customerDashboardBookings: "MEINE TERMINE",
+    customerDashboardPoints: "TREUEPUNKTE",
+    customerDashboardRemaining: "VERBLEIBEND",
+    customerDashboardNext: "NÄCHSTER BESUCH",
+    customerDashboardMembership: "Mitgliedschaft",
+    customerDashboardAccount: "Konto",
 
     // Platform Section
     platformTitle: 'Eine innovative Plattform für alle',
@@ -369,13 +379,13 @@ export const translations = {
     nfcSubtitle: 'Check-in mühelos in den Top-Salons deiner Stadt.',
     standardCard: 'Standard (PVC)',
     standardCardText: 'Langlebig für nahtlose Check-ins.',
-    orderStandard: 'Standard bestellen',
+    orderStandard: 'Order Standard',
     premiumCard: 'Premium (Bambus)',
     premiumCardText: 'Umweltfreundlich und stilvoll.',
-    orderPremium: 'Premium bestellen',
+    orderPremium: 'Order Premium',
     proCard: 'Pro (Metal)',
     proCardText: 'Luxuriös und exklusiv.',
-    orderPro: 'Pro bestellen',
+    orderPro: 'Order Pro',
     
     // Shop Section
     shopTitle: 'Entdecke unsere Beauty Essentials',
@@ -462,7 +472,7 @@ export const translations = {
         },
         {
             question: "Gibt es versteckte Kosten?",
-            answer: "Nein, StyFlex ist transparent. Alle Gebühren werden klar kommuniziert, und es gibt keine versteckten Kosten."
+            answer: "Noch keine, StyFlex ist transparent. Alle Gebühren werden klar kommuniziert, und es gibt keine versteckten Kosten."
         },
         {
             question: "Wie bekommen Salons Geld von den Abo-Plänen der Kunden?",
@@ -502,13 +512,13 @@ export const translations = {
     whatMakesUsUniqueTitle: "Was uns einzigartig macht: Das erste echte Abo-Modell für Kunden",
     whatMakesUsUniqueText: "Während klassische Plattformen nur Termine vermitteln, sind wir die Ersten, die ein echtes Abo-Modell wie bei Netflix oder Spotify für die Beauty-Branche etablieren. Das schafft langfristige Kundenbindung für Salons, indem es den Kunden einen unschlagbaren Mehrwert bietet. Gepaart mit smarten digitalen Tools für Salons und Green-Optionen definieren wir den Markt neu.",
     ourInnovationTitle: "Unsere Innovation: Technologie trifft wiederkehrenden Umsatz",
-    ourInnovationText: "Unsere Innovation liegt in der Kombination des Abo-Modells mit moderner Technologie wie NFC/Wallet integration für nahtlose Check-ins. Während Kunden von stabilen Preisen profitieren, wachsen Salons durch planbare Einnahmen und datengestützte Analysen. Das ist die Zukunft – technisch fortschrittlich und wirtschaftlich nachhaltig.",
+    ourInnovationText: "Unsere Innovation liegt in der Kombination des Abo-Modells mit moderner Technologie wie NFC/Wallet integration für nahtlose Check-ins. Während Kunden von stabilen Preisen profitieren, wachsen Salons durch planbare Einnahmen und datengestützte Analysen. Das ist die Zukunft – technisch fortsrittlich und wirtschaftlich nachhaltig.",
     howWeChangeTheIndustryTitle: "Wie wir die Branche verändern: Von Einzelterminen zu Partnerschaften",
     howWeChangeTheIndustryText: "Wir transformieren das Geschäftsmodell fundamental: weg von unvorhersehbaren Einzelterminen hin zu planbaren, abonnementbasierten Kundenbeziehungen. Wir reduzieren Leerlauf, fördern Loyalität und digitalisieren den Sektor, was zu mehr Effizienz, stabilem Umsatz und echter Zufriedenheit auf beiden Seiten führt.",
 
     // Herrenhaarschnitte Page
     mensHaircutTitle: "Typische Preisspannen für Herrenhaarschnitte",
-    mensHaircutSubtitle: "Ein Überblick über die gängigen Preise und was sie beeinflusst.",
+    mensHaircutSubtitle: "Ein Überblick über die gängigen Preise und what sie beeinflusst.",
     priceRangesTitle: "Preisspannen",
     influencingFactorsTitle: "Faktoren, die den Preis beeinflussen",
     mensHaircutPrices: [
@@ -561,6 +571,7 @@ export const translations = {
     // General
     seeMore: 'See More',
     error: 'Error',
+    favorites: 'Favorites',
 
     // Header
     navLinks: [
@@ -795,6 +806,16 @@ export const translations = {
     dashboardOrdersCount: "BOOKINGS",
     dashboardAvgValue: "AVG. VALUE",
     dashboardInquiries: "INQUIRIES",
+
+    // Customer Dashboard Preview
+    customerPreviewTitle: "Your Personal Beauty Cockpit",
+    customerPreviewSubtitle: "Verwalte deine Abos, buche Termine in Sekunden und zeige deinen digitalen Ausweis direkt in der App vor.",
+    customerDashboardBookings: "MY BOOKINGS",
+    customerDashboardPoints: "LOYALTY POINTS",
+    customerDashboardRemaining: "REMAINING",
+    customerDashboardNext: "NEXT VISIT",
+    customerDashboardMembership: "Membership",
+    customerDashboardAccount: "Account",
 
     // Platform Section
     platformTitle: 'One Platform for Everyone',
@@ -1067,7 +1088,7 @@ export const translations = {
     priceRangesTitle: "Price Ranges",
     influencingFactorsTitle: "Factors That Influence the Price",
     mensHaircutPrices: [
-        { name: "Simple Machine Cut", price: "from approx. €15" },
+        { name: "Simple Sample Cut", price: "from approx. €15" },
         { name: "Dry Cut", price: "from approx. €21-24" },
         { name: "Wash, Cut, Dry/Style", price: "approx. €24-40" },
         { name: "Haircut including Beard Shave", price: "from approx. €35-65" },

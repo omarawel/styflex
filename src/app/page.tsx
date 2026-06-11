@@ -1,4 +1,3 @@
-
 'use client';
 
 import React from 'react';
@@ -21,6 +20,7 @@ import { FeaturedSalonsSection } from '@/components/styflex/featured-salons-sect
 import { TrendingAndNewSection } from '@/components/styflex/trending-and-new-section';
 import { StatsSection } from '@/components/styflex/stats-section';
 import { DashboardPreviewSection } from '@/components/styflex/dashboard-preview-section';
+import { CustomerPreviewSection } from '@/components/styflex/customer-preview-section';
 
 
 export default function Home() {
@@ -31,6 +31,7 @@ export default function Home() {
       <FeaturedSalonsSection />
       <BenefitsSection />
       <DashboardPreviewSection />
+      <CustomerPreviewSection />
       <TrendingAndNewSection />
       <PlatformSection />
       <IndustryChoice />
