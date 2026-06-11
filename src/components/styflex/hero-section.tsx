@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/context/language-context";
 import Image from "next/image";
 import Link from "next/link";
-import { PlayCircle, ArrowRight, Sparkles } from "lucide-react";
+import { PlayCircle, ArrowRight, Sparkles, Home, Calendar, User, Bell, Star, Award, Clock, QrCode } from "lucide-react";
 import { useEffect, useState } from "react";
 import { getHomepageImages } from "@/lib/firebase/homepage-service";
 import { Skeleton } from "../ui/skeleton";
@@ -12,20 +12,11 @@ import { Badge } from "../ui/badge";
 
 export function HeroSection() {
   const { t } = useLanguage();
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function fetchImage() {
-      const imagesData = await getHomepageImages();
-      if (imagesData?.hero?.images?.[0]?.imgSrc) {
-        setImageUrl(imagesData.hero.images[0].imgSrc);
-      } else {
-        setImageUrl("https://images.unsplash.com/photo-1675034743339-0b0747047727?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8QmVhdXR5JTIwc2Fsb24lMjB8ZW58MHx8fHwxNzY0MzMyMTg5fDA&ixlib=rb-4.1.0&q=80&w=1080");
-      }
-      setLoading(false);
-    }
-    fetchImage();
+    const timer = setTimeout(() => setLoading(false), 800);
+    return () => clearTimeout(timer);
   }, []);
 
   return (
@@ -75,25 +66,104 @@ export function HeroSection() {
             </Button>
           </div>
 
-          {/* Main Visual */}
+          {/* Main Visual: Customer Preview Mockup instead of static image */}
           <div className="relative w-full pt-20 animate-in fade-in zoom-in-95 duration-1000 delay-500">
             {/* Visual Frame */}
             <div className="absolute -inset-2 bg-gradient-to-tr from-primary/20 via-transparent to-accent/20 rounded-[3rem] blur-3xl opacity-50"></div>
-            <div className="relative bg-background border-[12px] border-background rounded-[3rem] shadow-[0_50px_100px_-20px_rgba(0,0,0,0.25)] overflow-hidden group">
+            
+            <div className="relative bg-white dark:bg-[#0A0A0A] rounded-[2.5rem] border-[8px] md:border-[12px] border-background shadow-[0_50px_100px_-20px_rgba(0,0,0,0.3)] overflow-hidden flex flex-col md:flex-row min-h-[500px] text-left">
+              
               {loading ? (
-                <Skeleton className="w-full aspect-[16/9]" />
+                <Skeleton className="w-full h-full min-h-[500px]" />
               ) : (
-                <Image 
-                    src={imageUrl || "https://images.unsplash.com/photo-1675034743339-0b0747047727?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8QmVhdXR5JTIwc2Fsb24lMjB8ZW58MHx8fHwxNzY0MzMyMTg5fDA&ixlib=rb-4.1.0&q=80&w=1080"}
-                    alt={t('heroAlt')}
-                    width={1400}
-                    height={780}
-                    className="w-full h-auto object-cover transform group-hover:scale-[1.02] transition-transform duration-700" 
-                    priority
-                />
+                <>
+                  {/* Mini Sidebar */}
+                  <aside className="w-20 border-r border-border p-6 bg-secondary/5 hidden md:flex flex-col items-center gap-8">
+                    <div className="w-10 h-10 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
+                      <Home className="w-6 h-6" />
+                    </div>
+                    <Calendar className="w-6 h-6 text-muted-foreground/40" />
+                    <User className="w-6 h-6 text-muted-foreground/40" />
+                    <div className="mt-auto">
+                      <div className="w-8 h-8 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center text-[10px] font-bold text-accent">AM</div>
+                    </div>
+                  </aside>
+
+                  {/* App Content Area */}
+                  <div className="flex-1 flex flex-col">
+                    <header className="h-16 border-b border-border flex items-center justify-between px-8 bg-background/30 backdrop-blur-md">
+                      <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-[0.2em]">Member App</div>
+                      <Bell className="w-5 h-5 text-muted-foreground" />
+                    </header>
+
+                    <div className="p-8 space-y-8 overflow-y-auto">
+                      {/* Highlights Stats */}
+                      <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="bg-card border border-border p-5 rounded-[2rem]">
+                          <div className="bg-primary/10 text-primary w-8 h-8 rounded-xl flex items-center justify-center mb-3">
+                            <Star className="w-4 h-4" />
+                          </div>
+                          <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Leistungen</div>
+                          <div className="text-2xl font-bold">3 frei</div>
+                        </div>
+                        <div className="bg-card border border-border p-5 rounded-[2rem] hidden sm:block">
+                          <div className="bg-green-500/10 text-green-600 w-8 h-8 rounded-xl flex items-center justify-center mb-3">
+                            <Clock className="w-4 h-4" />
+                          </div>
+                          <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Termin</div>
+                          <div className="text-2xl font-bold">10:00</div>
+                        </div>
+                        <div className="bg-card border border-border p-5 rounded-[2rem]">
+                          <div className="bg-yellow-500/10 text-yellow-600 w-8 h-8 rounded-xl flex items-center justify-center mb-3">
+                            <Award className="w-4 h-4" />
+                          </div>
+                          <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Punkte</div>
+                          <div className="text-2xl font-bold">820</div>
+                        </div>
+                      </div>
+
+                      {/* The Pass & Info */}
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                         {/* Card visual */}
+                        <div className="bg-primary p-8 rounded-[2.5rem] shadow-2xl relative overflow-hidden text-white flex flex-col justify-between group min-h-[240px]">
+                          <div className="absolute top-[-10%] right-[-10%] w-48 h-48 bg-white/10 rounded-full blur-3xl group-hover:scale-125 transition-transform duration-700"></div>
+                          <div className="relative z-10">
+                            <div className="bg-white/20 backdrop-blur-md border border-white/30 px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-[0.2em] mb-3 w-fit">
+                              Premium Member
+                            </div>
+                            <h5 className="text-2xl font-black tracking-tight leading-none">Alex Müller</h5>
+                            <p className="text-xs opacity-60 mt-1">Düsseldorf • #884-219</p>
+                          </div>
+                          <div className="relative z-10 flex justify-between items-end">
+                            <div>
+                              <p className="text-[9px] font-bold opacity-60 uppercase mb-1 tracking-widest">Status</p>
+                              <p className="text-base font-bold">Gold</p>
+                            </div>
+                            <div className="bg-white p-2 rounded-2xl">
+                              <QrCode className="w-8 h-8 text-black" />
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Recent Info */}
+                        <div className="space-y-4">
+                          <div className="bg-secondary/20 border border-border p-6 rounded-[2rem]">
+                            <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2">Letzter Besuch</p>
+                            <p className="font-bold">Herrenschnitt & Bart</p>
+                            <p className="text-sm text-muted-foreground">vor 12 Tagen bei Barberia</p>
+                          </div>
+                          <div className="flex gap-2">
+                             <div className="h-1.5 flex-1 bg-primary/20 rounded-full overflow-hidden">
+                               <div className="h-full bg-primary w-2/3"></div>
+                             </div>
+                             <span className="text-[10px] font-bold text-primary">82%</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </>
               )}
-              {/* Inner Overlay Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
             </div>
             
             {/* Floating UI Cards */}

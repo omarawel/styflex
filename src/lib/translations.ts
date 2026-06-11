@@ -67,7 +67,7 @@ export const translations = {
 
 
     // Hero Section
-    heroTitle: 'Die innovative Software für Salons und Spas',
+    heroTitle: 'StyFlex: Die innovative Software für Salons und Spas',
     heroSubtitle: 'Mehr als nur Buchen: Die erste Plattform mit flexiblen Beauty-Abos für Kunden, die Salons stabile Umsätze sichern.',
     getStarted: 'Jetzt loslegen',
     watchIntro: 'Einführung ansehen',
@@ -514,6 +514,7 @@ export const translations = {
     ourInnovationTitle: "Unsere Innovation: Technologie trifft wiederkehrenden Umsatz",
     ourInnovationText: "Unsere Innovation liegt in der Kombination des Abo-Modells mit moderner Technologie wie NFC/Wallet integration für nahtlose Check-ins. Während Kunden von stabilen Preisen profitieren, wachsen Salons durch planbare Einnahmen und datengestützte Analysen. Das ist die Zukunft – technisch fortsrittlich und wirtschaftlich nachhaltig.",
     howWeChangeTheIndustryTitle: "Wie wir die Branche verändern: Von Einzelterminen zu Partnerschaften",
+    howWeChangeTheIndustryTitle: "Wie wir die Branche verändern: Von Einzelterminen zu Partnerschaften",
     howWeChangeTheIndustryText: "Wir transformieren das Geschäftsmodell fundamental: weg von unvorhersehbaren Einzelterminen hin zu planbaren, abonnementbasierten Kundenbeziehungen. Wir reduzieren Leerlauf, fördern Loyalität und digitalisieren den Sektor, was zu mehr Effizienz, stabilem Umsatz und echter Zufriedenheit auf beiden Seiten führt.",
 
     // Herrenhaarschnitte Page
@@ -634,7 +635,7 @@ export const translations = {
     authAcceptTerms: "Please accept the terms and conditions.",
 
     // Hero Section
-    heroTitle: 'The Innovative Software for Salons and Spas',
+    heroTitle: 'StyFlex: The Innovative Software for Salons and Spas',
     heroSubtitle: 'More than just booking: The first platform with flexible beauty subscriptions for customers, ensuring stable revenues for salons.',
     getStarted: 'Get Started',
     watchIntro: 'Watch Intro',
@@ -950,7 +951,7 @@ export const translations = {
     premiumCardText: 'Eco-friendly and stylish.',
     orderPremium: 'Order Premium',
     proCard: 'Pro (Metal)',
-    proCardText: 'Luxurious and exclusive.',
+    proCardText: 'Luxuriös und exklusiv.',
     orderPro: 'Order Pro',
     
     // Shop Section
